@@ -1,9 +1,2 @@
 # LimpioMarket
-Marketplace local de Limpio, Paraguay.
-
-## Fase 01
-Ruby on Rails, PostgreSQL, Hotwire, Tailwind, Devise, Pundit, Active Storage, Sidekiq y Redis. Monolito modular. No desplegar ni contratar servicios sin aprobación.
-
-El esquema inicial se define mediante migraciones; schema.rb debe generarse contra PostgreSQL. Los importes PYG son enteros. Cada pedido pertenece a un comercio; Checkout agrupa pedidos. El registro público solo crea compradores. La autorización comercial requiere membresía y comercio aprobado. No confiar en precios del cliente. No almacenar secretos en Git.
-
-Estado: inicialización pendiente de validación ejecutable.
+Marketplace local de Limpio, Paraguay. Rails 8.1 / PostgreSQL. Base inicial no validada en ejecución. Ejecutar bundle install, configurar PostgreSQL y completar instaladores de Devise, Active Storage, Hotwire y Tailwind antes de ejecutar. No desplegar todavía. El esquema se genera con db:migrate. Pendientes: checkout transaccional, integridad entre comercios, pruebas, configuración de servicios y UI.
