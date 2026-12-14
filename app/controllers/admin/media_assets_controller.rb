@@ -54,8 +54,32 @@ module Admin
     end
 
     def update
-      if @asset.update(params.require(:media_asset).permit(:name, :alt_text))
-        redirect_to admin_media_assets_path, notice: "Imagen actualizada.", status: :see_other
+      data = params.require(:media_asset)
+      attributes = data.permit(:name, :alt_text)
+      replacement = data[:replacement]
+      if replacement.present?
+        if @asset.used_by.any?
+          @asset.errors.add(:file, "está en uso; no puede reemplazarse sin afectar otros contenidos")
+          return render :edit, status: :unprocessable_entity
+        end
+        unless MediaUploadSafety.valid?(replacement)
+          @asset.errors.add(:file, "debe ser JPG, PNG o WebP de hasta 5 MB")
+          return render :edit, status: :unprocessable_entity
+        end
+        digest = Digest::SHA256.file(replacement.tempfile.path).hexdigest
+        if MediaAsset.where(checksum: digest).where.not(id: @asset.id).exists?
+          @asset.errors.add(:file, "ya existe en la biblioteca")
+          return render :edit, status: :unprocessable_entity
+        end
+        attributes[:checksum] = digest
+        @asset.assign_attributes(attributes)
+        @asset.file.attach(replacement)
+        saved = @asset.save
+      else
+        saved = @asset.update(attributes)
+      end
+      if saved
+        redirect_to admin_media_asset_path(@asset), notice: "Imagen actualizada.", status: :see_other
       else
         render :edit, status: :unprocessable_entity
       end
