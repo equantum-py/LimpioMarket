@@ -12,6 +12,9 @@
 <% if controller_path.start_with?('admin/', 'seller/') && user_signed_in? && (current_user.seller? || current_user.super_admin?) %>
   <%= render layout: "layouts/workspace" do %><%= yield %><% end %>
 <% else %>
+  <% if flash[:notice] || flash[:alert] %>
+    <div class="workspace-flash <%= flash[:notice] || flash[:alert] == "Ya iniciaste sesión." ? "is-success" : "is-danger" %>" data-dismissible-notice role="status"><span><%= flash[:notice] || flash[:alert] %></span><button type="button" class="workspace-flash-dismiss" aria-label="Cerrar notificación" onclick="this.closest('[data-dismissible-notice]').remove()">×</button></div>
+  <% end %>
   <%= yield %>
 <% end %>
 </body>

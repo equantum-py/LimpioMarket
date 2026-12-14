@@ -12,6 +12,11 @@ class AdminWorkspaceTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{admin_users_path}']", text: /Usuarios/
     assert_select "a[href='#{seller_inventory_index_path}']", count: 0
     assert_select ".workspace-kpi", minimum: 8
+    assert_select ".workspace-nav-caption", text: "GENERAL"
+    assert_select ".workspace-nav-caption", text: "COMERCIAL"
+    assert_select ".workspace-nav-caption", text: "CATÁLOGO"
+    assert_select ".workspace-nav-caption", text: "ADMINISTRACIÓN"
+    assert_select "a[href='#{admin_users_path(role: "customer")}']", text: /Clientes/
   end
 
   test "seller only has store modules and user cannot access admin" do

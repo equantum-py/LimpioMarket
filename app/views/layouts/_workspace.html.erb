@@ -47,8 +47,8 @@
         <%= link_to "Ver tienda", root_path, class: "workspace-topbar-store" %>
       </div>
     </header>
-    <% if flash[:notice] %><div class="workspace-flash is-success" role="status" data-dismissible-notice><span><%= flash[:notice] %></span><button type="button" class="workspace-flash-dismiss" aria-label="Cerrar notificación" onclick="this.closest('[data-dismissible-notice]').remove()">×</button></div><% end %>
-    <% if flash[:alert] %><div class="workspace-flash is-danger" role="alert" data-dismissible-notice><span><%= flash[:alert] %></span><button type="button" class="workspace-flash-dismiss" aria-label="Cerrar notificación" onclick="this.closest('[data-dismissible-notice]').remove()">×</button></div><% end %>
+    <% if flash[:notice] || flash[:alert] == "Ya iniciaste sesión." %><div class="workspace-flash is-success" role="status" data-dismissible-notice><span><%= flash[:notice] || flash[:alert] %></span><button type="button" class="workspace-flash-dismiss" aria-label="Cerrar notificación" onclick="this.closest('[data-dismissible-notice]').remove()">×</button></div><% end %>
+    <% if flash[:alert] && flash[:alert] != "Ya iniciaste sesión." %><div class="workspace-flash is-danger" role="alert" data-dismissible-notice><span><%= flash[:alert] %></span><button type="button" class="workspace-flash-dismiss" aria-label="Cerrar notificación" onclick="this.closest('[data-dismissible-notice]').remove()">×</button></div><% end %>
     <div class="workspace-main"><%= yield %></div>
   </div>
 </div>

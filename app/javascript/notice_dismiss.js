@@ -1,4 +1,3 @@
-// Pequeñas confirmaciones descartables; respeta lectores de pantalla.
 const scheduleNotices = () => {
   document.querySelectorAll('[data-dismissible-notice]').forEach((notice) => {
     if (notice.dataset.noticeScheduled) return;

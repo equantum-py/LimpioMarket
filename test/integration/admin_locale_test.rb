@@ -10,6 +10,8 @@ class AdminLocaleTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_equal "Ya iniciaste sesión.", flash[:alert]
+    assert_select ".workspace-flash.is-success", text: /Ya iniciaste sesión/
+    assert_select ".workspace-flash.is-danger", count: 0
     assert_equal :"es-PY", I18n.locale
   end
 
