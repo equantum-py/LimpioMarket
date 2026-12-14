@@ -23,7 +23,7 @@
             <span class="lm-banner-drop-title">Arrastrá una imagen o hacé clic para seleccionar</span>
             <span class="lm-banner-drop-subtitle">Se mostrará una vista previa antes de guardar.</span>
             <span class="lm-banner-drop-preview" data-banner-preview="<%= type %>">
-              <% if file.attached? && StorageReadiness.available? %>
+              <% if file.attached? && file.blob.persisted? && StorageReadiness.available? %>
                 <%= image_tag file, alt: "#{title} actual", loading: "lazy" %>
               <% end %>
             </span>

@@ -1,8 +1,9 @@
-<% if banners.any? %>
-<section class="section lm-banner-section" aria-label="<%= title %>">
-  <div class="section-head"><h2><%= title %></h2></div>
-  <div class="lm-banner-secondary">
-    <% banners.each do |banner| %><%= render "home/commercial_banner", banner: banner %><% end %>
-  </div>
+<% if banners.to_a.any? %>
+<section class="slides" aria-label="<%= title.presence || 'Campañas' %>">
+  <% unless local_assigns[:lead] %><h2><%= title %></h2><% end %>
+  <% banners.each_with_index do |b,i| %>
+    <%= render "home/commercial_banner", banner: b, slide_index: i %>
+  <% end %>
+  <% if banners.size > 1 %><div class="controls"><button aria-label="Anterior">←</button><button>Pausar</button><button aria-label="Siguiente">→</button></div><% end %>
 </section>
 <% end %>
