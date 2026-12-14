@@ -1,0 +1,103 @@
+es-PY:
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      short: "%d/%m/%Y"
+      long: "%d de %B de %Y"
+    day_names: [domingo, lunes, martes, miércoles, jueves, viernes, sábado]
+    abbr_day_names: [dom, lun, mar, mié, jue, vie, sáb]
+    month_names: [~, enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre]
+    abbr_month_names: [~, ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic]
+  time:
+    formats:
+      default: "%d/%m/%Y %H:%M"
+      short: "%d/%m/%Y %H:%M"
+      long: "%d de %B de %Y a las %H:%M"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      accepted: "debe ser aceptado"
+      blank: "no puede quedar vacío"
+      confirmation: "no coincide con la confirmación"
+      empty: "no puede quedar vacío"
+      equal_to: "debe ser igual a %{count}"
+      even: "debe ser par"
+      exclusion: "no está disponible"
+      greater_than: "debe ser mayor que %{count}"
+      greater_than_or_equal_to: "debe ser mayor o igual que %{count}"
+      inclusion: "no es válido"
+      invalid: "no es válido"
+      less_than: "debe ser menor que %{count}"
+      less_than_or_equal_to: "debe ser menor o igual que %{count}"
+      not_a_number: "no es un número"
+      not_an_integer: "debe ser un número entero"
+      odd: "debe ser impar"
+      other_than: "debe ser distinto de %{count}"
+      present: "debe quedar vacío"
+      required: "es obligatorio"
+      taken: "ya está registrado"
+      too_long: "es demasiado largo (máximo %{count} caracteres)"
+      too_short: "es demasiado corto (mínimo %{count} caracteres)"
+      wrong_length: "debe tener %{count} caracteres"
+  activerecord:
+    errors:
+      messages:
+        record_invalid: "No se pudo guardar: %{errors}"
+        restrict_dependent_destroy:
+          has_one: "No se puede eliminar porque existe un registro relacionado"
+          has_many: "No se puede eliminar porque existen registros relacionados"
+    attributes:
+      user:
+        email: "Correo electrónico"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"
+        current_password: "Contraseña actual"
+        role: "Rol"
+      store:
+        name: "Nombre"
+        status: "Estado"
+        commission_bps: "Comisión"
+      product:
+        name: "Nombre"
+        category: "Categoría"
+      product_variant:
+        sku: "SKU"
+        price_pyg: "Precio en guaraníes"
+        stock: "Existencias"
+  devise:
+    failure:
+      already_authenticated: "Ya iniciaste sesión."
+      unauthenticated: "Necesitás iniciar sesión para continuar."
+      unconfirmed: "Tenés que confirmar tu cuenta antes de continuar."
+      invalid: "Correo electrónico o contraseña incorrectos."
+      not_found_in_database: "Correo electrónico o contraseña incorrectos."
+      inactive: "Tu cuenta todavía no está activa."
+      locked: "Tu cuenta está bloqueada."
+      timeout: "Tu sesión venció. Ingresá nuevamente."
+      last_attempt: "Te queda un intento antes de bloquear tu cuenta."
+    sessions:
+      signed_in: "Iniciaste sesión correctamente."
+      signed_out: "Cerraste sesión correctamente."
+      already_signed_out: "La sesión ya estaba cerrada."
+    registrations:
+      signed_up: "Tu cuenta fue creada correctamente."
+      signed_up_but_unconfirmed: "Tu cuenta fue creada. Revisá tu correo para confirmarla."
+      updated: "Tu cuenta fue actualizada."
+      destroyed: "Tu cuenta fue eliminada."
+    passwords:
+      send_instructions: "Te enviamos instrucciones para recuperar la contraseña, si el correo está registrado."
+      updated: "La contraseña fue actualizada."
+      updated_not_active: "Tu contraseña fue actualizada."
+      no_token: "Solo podés acceder desde el enlace de recuperación enviado a tu correo."
+      send_paranoid_instructions: "Si el correo está registrado, te enviaremos instrucciones."
+    confirmations:
+      send_instructions: "Te enviamos instrucciones para confirmar tu cuenta."
+      confirmed: "Tu cuenta fue confirmada."
+    unlocks:
+      send_instructions: "Te enviamos instrucciones para desbloquear tu cuenta."
+      unlocked: "Tu cuenta fue desbloqueada."
+  helpers:
+    submit:
+      create: "Crear %{model}"
+      update: "Guardar %{model}"
+      submit: "Guardar %{model}"

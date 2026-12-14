@@ -1,5 +1,14 @@
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
+  before_action :set_spanish_locale
+
+  private
+
+  def set_spanish_locale
+    I18n.locale = :"es-PY"
+  end
+
+  public
   protect_from_forgery with: :exception
   if Rails.env.production?
     prepend_before_action :require_database_url
