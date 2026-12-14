@@ -4,6 +4,7 @@ class HomeController < ApplicationController
   before_action :basket, except: :suggest
 
   def index
+    response.headers["Cache-Control"] = "private, no-store, max-age=0"
     if params[:q].present? || params[:category].present?
       catalog
       return render :catalog
