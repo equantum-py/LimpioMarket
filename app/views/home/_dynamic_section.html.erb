@@ -15,18 +15,18 @@
 <% when "featured_categories" %>
   <% categories = Category.visible.where(id: section.selected_ids).order(:position, :name).limit(section.item_limit) %>
   <% categories = Category.visible.order(:position, :name).limit(section.item_limit) if categories.empty? && section.selected_ids.empty? %>
-  <% if categories.any? %><section class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Categorías destacadas" %></h2></div><div class="category-grid">
+  <% if categories.any? %><section id="<%= section.id == @first_dynamic_categories ? "categorias" : "seccion-#{section.id}" %>" class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Categorías destacadas" %></h2></div><div class="category-grid">
     <% categories.each do |category| %><%= link_to category.name, root_path(category: category.id, anchor: "productos"), class: "category" %><% end %>
   </div></section><% end %>
 <% when "featured_stores" %>
   <% stores = Store.approved.where(id: section.selected_ids).order(:name).limit(section.item_limit) %>
   <% stores = Store.approved.order(:name).limit(section.item_limit) if stores.empty? && section.selected_ids.empty? %>
-  <% if stores.any? %><section class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Comercios destacados" %></h2></div><div class="category-grid"><% stores.each do |store| %><article class="category"><%= store.name %></article><% end %></div></section><% end %>
+  <% if stores.any? %><section id="<%= section.id == @first_dynamic_stores ? "comercios" : "seccion-#{section.id}" %>" class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Comercios destacados" %></h2></div><div class="category-grid"><% stores.each do |store| %><article class="category"><%= store.name %></article><% end %></div></section><% end %>
 <% when "featured_products", "selected_products", "newest_products" %>
   <% products = Product.joins(:store, :category).where(active: true, stores: {status: Store.statuses[:approved]}, categories: {active: true}) %>
   <% products = products.where(id: section.selected_ids) if section.kind == "selected_products" %>
   <% products = products.order(created_at: :desc).limit(section.item_limit).includes(:store, :product_variants).with_attached_images %>
-  <% if products.any? %><section class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Productos seleccionados" %></h2></div><div class="product-grid">
+  <% if products.any? %><section id="<%= section.id == @first_dynamic_products ? "productos" : "seccion-#{section.id}" %>" class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Productos seleccionados" %></h2></div><div class="product-grid">
   <% products.each do |product| %><article class="product-card">
     <div class="product-image"><% if Rails.configuration.active_storage.service != :disabled && product.images.attached? %><%= image_tag product.images.first, alt: product.name, loading: "lazy" %><% else %><span>Sin fotografía</span><% end %></div>
     <div class="product-info"><small><%= product.store.name %></small><h3><%= product.name %></h3>
