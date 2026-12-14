@@ -1,0 +1,76 @@
+<%# Vista privada: artículos visuales sin asociación con Product, ProductVariant ni Checkout. %>
+<div class="lm-preview" aria-label="Vista comercial privada">
+  <div class="lm-preview-toolbar">
+    <span class="lm-preview-pill">Vista privada · Administración</span>
+    <span>60 artículos · 12 comercios · compras deshabilitadas</span>
+    <%= link_to "Volver al panel", admin_root_path, class: "lm-preview-back" %>
+  </div>
+
+  <div class="lm-preview-intro">
+    <div><span class="lm-preview-eyebrow">LIMPIOMARKET · LIMPIO, PARAGUAY</span>
+      <h1>Todo lo que buscás, en un solo lugar.</h1>
+      <p>Descubrí tecnología, hogar, moda, alimentos y mucho más de los comercios de nuestra ciudad.</p>
+      <div class="lm-preview-actions"><a href="#destacados" class="cta">Explorar productos</a><a href="#comercios-preview" class="lm-preview-secondary-action">Conocé los comercios</a></div>
+    </div>
+    <div class="lm-preview-hero-photo" role="img" aria-label="Artículos de múltiples rubros comerciales">
+      <img src="<%= PreviewCatalog.image('photo-1498049794561-7780e7231661', width: 1100) %>" alt="Tecnología y productos para tu día a día" fetchpriority="high">
+      <span>Tecnología · Hogar · Moda · Más</span>
+    </div>
+  </div>
+
+  <section id="categorias" class="lm-preview-categories">
+    <div class="lm-preview-heading"><h2>Comprá por categoría</h2><span>Elegí lo que necesitás</span></div>
+    <div class="lm-preview-category-rail">
+      <% PreviewCatalog::CATEGORIES.each_with_index do |(name, _subtitle, photo), idx| %>
+        <a href="#sector-<%= idx %>" class="lm-preview-category">
+          <img src="<%= PreviewCatalog.image(photo, width: 200) %>" alt="" loading="lazy">
+          <span><%= @preview_categories.find { |entry| entry.downcase.include?(name.downcase) || name.downcase.include?(entry.downcase) } || name %></span>
+        </a>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="destacados">
+    <div class="lm-preview-heading"><h2>Productos destacados</h2><span>Una selección para vos</span></div>
+    <%= render "preview_products", items: @preview_products.first(12) %>
+  </section>
+
+  <section id="comercios-preview">
+    <div class="lm-preview-heading"><h2>Comercios de Limpio</h2><span>Encontrá lo mejor de tu ciudad</span></div>
+    <div class="lm-preview-stores">
+      <% @preview_stores.each do |store| %>
+        <article class="lm-preview-store" style="--store-accent:<%= store[:color] %>">
+          <div class="lm-preview-store-cover"><img src="<%= store[:image] %>" alt="" loading="lazy"></div>
+          <div class="lm-preview-store-info">
+            <div class="lm-preview-store-logo"><%= store[:initials] %></div>
+            <div><h3><%= store[:name] %></h3><small><%= store[:sector] %> · <%= store[:location] %></small></div>
+          </div>
+          <span class="lm-preview-store-link">Explorá su selección <span aria-hidden="true">↗</span></span>
+        </article>
+      <% end %>
+    </div>
+  </section>
+
+  <section id="ofertas">
+    <div class="lm-preview-heading"><h2>Precios especiales</h2><span>Oportunidades para descubrir</span></div>
+    <%= render "preview_products", items: @preview_products.select { |item| item[:old_price] }.first(12) %>
+  </section>
+
+  <section id="novedades">
+    <div class="lm-preview-heading"><h2>Recién llegados</h2><span>Conocé las novedades</span></div>
+    <%= render "preview_products", items: @preview_products.last(12).reverse %>
+  </section>
+
+  <% [0, 1, 3, 4, 2, 5, 6, 7, 8, 9, 10, 11].each do |idx| %>
+    <section id="sector-<%= idx %>">
+      <div class="lm-preview-heading"><h2><%= PreviewCatalog::CATEGORIES[idx][0] %></h2><span><%= PreviewCatalog::CATEGORIES[idx][1] %></span></div>
+      <%= render "preview_products", items: @preview_products.select { |item| item[:category_id] == idx } %>
+    </section>
+  <% end %>
+
+  <section id="recomendados">
+    <div class="lm-preview-heading"><h2>Elegidos para vos</h2><span>Más productos que te pueden interesar</span></div>
+    <%= render "preview_products", items: @preview_products.values_at(4, 13, 22, 31, 40, 49, 58, 5, 17, 28, 37, 46) %>
+  </section>
+  <p class="lm-preview-disclaimer">Vista comercial privada. Los artículos y comercios de esta pantalla no se pueden comprar ni generan pedidos.</p>
+</div>
