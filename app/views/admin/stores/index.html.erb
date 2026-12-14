@@ -1,0 +1,9 @@
+<main class="admin-content">
+  <h1>Comercios</h1>
+  <p><%= link_to "Panel", admin_root_path %> · <%= link_to "Agregar comercio", new_admin_store_path %></p>
+  <table><thead><tr><th>Comercio</th><th>Estado</th><th>Comisión (bps)</th><th>Administrar</th></tr></thead><tbody>
+    <% @stores.each do |store| %>
+      <tr><td><%= store.name %></td><td><%= store.status %></td><td><%= store.commission_bps %></td><td><%= link_to "Abrir", admin_store_path(store) %></td></tr>
+    <% end %>
+  </tbody></table>
+</main>

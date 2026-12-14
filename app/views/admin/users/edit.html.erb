@@ -1,0 +1,11 @@
+<main class="admin-content">
+  <p><%= link_to "Usuarios", admin_users_path %></p>
+  <h1><%= @user.email %></h1>
+  <%= form_with model: [:admin, @user] do |form| %>
+    <% if @user.errors.any? %><div role="alert"><%= @user.errors.full_messages.to_sentence %></div><% end %>
+    <p><%= form.label :role, "Rol global" %><%= form.select :role, User.roles.keys %></p>
+    <%= form.submit "Guardar usuario" %>
+  <% end %>
+  <h2>Comercios asociados</h2>
+  <% @memberships.each do |membership| %><p><%= membership.store.name %></p><% end %>
+</main>

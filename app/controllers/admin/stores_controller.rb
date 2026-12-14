@@ -1,0 +1,46 @@
+module Admin
+  class StoresController < BaseController
+    before_action :set_store, only: [:show, :edit, :update]
+
+    def index
+      @stores = Store.order(created_at: :desc).limit(100)
+    end
+
+    def show
+      @memberships = @store.store_memberships.includes(:user).order(:id)
+    end
+
+    def new
+      @store = Store.new
+    end
+
+    def create
+      @store = Store.new(store_params)
+      if @store.save
+        redirect_to admin_store_path(@store), notice: "Comercio creado."
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+    def edit; end
+
+    def update
+      if @store.update(store_params)
+        redirect_to admin_store_path(@store), notice: "Comercio actualizado."
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
+    private
+
+    def set_store
+      @store = Store.find(params[:id])
+    end
+
+    def store_params
+      params.require(:store).permit(:name, :status, :commission_bps)
+    end
+  end
+end

@@ -1,0 +1,10 @@
+<main class="admin-content">
+  <p><%= link_to "Comercios", admin_stores_path %></p>
+  <h1><%= @store.name %></h1>
+  <p>Estado: <%= @store.status %> · Comisión: <%= @store.commission_bps %> puntos básicos</p>
+  <p><%= link_to "Editar comercio", edit_admin_store_path(@store) %></p>
+  <h2>Equipo del comercio</h2>
+  <% @memberships.each do |membership| %>
+    <p><%= membership.user.email %> (<%= membership.user.role %>)</p>
+  <% end %>
+</main>

@@ -1,0 +1,7 @@
+<%= form_with model: [:admin, @store] do |form| %>
+  <% if @store.errors.any? %><div role="alert"><%= @store.errors.full_messages.to_sentence %></div><% end %>
+  <p><%= form.label :name, "Nombre" %><%= form.text_field :name, required: true %></p>
+  <p><%= form.label :status, "Estado" %><%= form.select :status, Store.statuses.keys %></p>
+  <p><%= form.label :commission_bps, "Comisión (puntos básicos)" %><%= form.number_field :commission_bps, min: 0, max: 10000, required: true %></p>
+  <%= form.submit "Guardar comercio" %>
+<% end %>

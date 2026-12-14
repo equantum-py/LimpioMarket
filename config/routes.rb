@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   root to: "home#index"
   namespace :admin do
     root to: "dashboard#index"
+    resources :stores, only: [:index, :new, :create, :show, :edit, :update]
+    resources :users, only: [:index, :edit, :update]
   end
   namespace :seller do
     resources :products, only: [:create, :update]
