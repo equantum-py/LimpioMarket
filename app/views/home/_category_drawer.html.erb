@@ -20,9 +20,9 @@
         <details class="lm-category-group">
           <summary><%= category.name %><span aria-hidden="true">›</span></summary>
           <div class="lm-category-links">
-            <%= link_to "Ver todos", catalog_path(category: category.id) %>
+            <%= link_to "Ver todos", catalog_path(category: category.id), class: "category" %>
             <% @categories.select { |child| child.parent_id == category.id }.each do |child| %>
-              <%= link_to child.name, catalog_path(category: child.id) %>
+              <%= link_to child.name, catalog_path(category: child.id), class: "category" %>
             <% end %>
           </div>
         </details>
