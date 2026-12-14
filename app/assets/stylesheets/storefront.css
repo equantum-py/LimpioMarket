@@ -288,3 +288,16 @@ body:has(.lm-shop){background:#f7f8fa}
 .lm-shop .lm-footer-grid details p{line-height:1.5;color:#6b7280}
 .lm-shop .lm-footer-bottom{margin-top:24px;padding-top:13px;border-top:1px solid #e5e7eb;display:flex;justify-content:space-between;gap:10px;color:#6b7280;font-size:11px}
 @media(max-width:767px){.lm-shop .lm-commercial-footer{padding:24px 0 74px}.lm-shop .lm-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.lm-shop .lm-footer-brand{grid-column:1/-1}.lm-shop .lm-footer-bottom{flex-direction:column}}
+
+.lm-shop .lm-demo-original-price{display:block;color:#87918a;font-size:12px;text-decoration:line-through;line-height:1.1}
+.lm-shop .lm-commercial-home .goods .lm-demo-product-card .photo{display:block;overflow:hidden}
+.lm-shop .lm-commercial-home .goods .lm-demo-product-card .photo img{max-height:190px}
+.lm-shop .lm-demo-store-card{display:flex!important;flex-direction:column;align-items:stretch!important;padding:0!important;overflow:hidden;text-decoration:none;text-align:left!important;gap:0!important;border:1px solid #e5e7eb!important}
+.lm-shop .lm-demo-store-cover{width:100%;height:78px;overflow:hidden;background:#edf1ef}
+.lm-shop .lm-demo-store-cover img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;border-radius:0!important}
+.lm-shop .lm-demo-store-brand{display:flex;align-items:center;gap:9px;padding:9px;min-height:70px;flex:1}
+.lm-shop .lm-demo-store-monogram{width:42px;height:42px;flex:none;background:var(--store-accent,#245238);color:white;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:.05em}
+.lm-shop .lm-demo-store-brand strong{display:block;font-size:13px;line-height:1.25;color:#202420}
+.lm-shop .lm-demo-store-brand small{display:block;font-size:10px;color:#6b7280;line-height:1.4;margin-top:3px}
+.lm-shop .lm-demo-store-explore{padding:8px 10px;border-top:1px solid #eef0ef;font-size:11px;font-weight:700;color:#b91820}
+@media(max-width:767px){.lm-shop .lm-demo-store-cover{height:65px}.lm-shop .lm-demo-store-brand{padding:7px;gap:6px}.lm-shop .lm-demo-store-monogram{width:35px;height:35px;font-size:11px}.lm-shop .lm-demo-store-brand strong{font-size:12px}.lm-shop .lm-demo-store-brand small{font-size:10px}}
