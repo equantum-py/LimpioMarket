@@ -9,6 +9,10 @@
 <p><%= f.label :seo_title, "Título SEO" %><%= f.text_field :seo_title, maxlength: 70 %></p>
 <p><%= f.label :meta_description, "Meta descripción" %><%= f.text_area :meta_description, maxlength: 160, rows: 3 %></p>
 <p class="workspace-description">Vista previa del buscador: <%= @page.seo_title.presence || @page.title.presence || "Título" %> · <%= @page.meta_description.presence || "Descripción de la página" %></p>
+<% if MediaAsset.exists? %>
+  <p><%= f.label :share_media_asset_id, "Imagen de portada y redes sociales" %>
+    <%= f.collection_select :share_media_asset_id, MediaAsset.order(:name).limit(200), :id, :name, include_blank: "Sin imagen" %></p>
+<% end %>
 <p><%= f.check_box :published %><%= f.label :published, "Publicar esta página" %></p>
 <%= f.submit "Guardar página" %>
 <% end %></section>

@@ -5,8 +5,8 @@
 <% if @asset.errors.any? %><p role="alert"><%= @asset.errors.full_messages.to_sentence %></p><% end %>
 <p><%= f.label :name, "Nombre" %><%= f.text_field :name, required: true, maxlength: 140 %></p>
 <p><%= f.label :alt_text, "Texto alternativo" %><%= f.text_field :alt_text, maxlength: 250 %></p>
-<% if Rails.configuration.active_storage.service != :disabled && @asset.used_by.empty? && !@asset.home_sections.exists? %>
+<% if Rails.configuration.active_storage.service != :disabled && @asset.used_by.empty? && !@asset.home_sections.exists? && !@asset.shared_pages.exists? %>
 <p><%= f.label :replacement, "Reemplazar archivo (opcional)" %><%= f.file_field :replacement, accept: "image/jpeg,image/png,image/webp" %></p>
-<% elsif @asset.used_by.any? || @asset.home_sections.exists? %><p class="workspace-description">Esta imagen está en uso. Para reemplazarla, desvinculala primero de los banners.</p><% end %>
+<% elsif @asset.used_by.any? || @asset.home_sections.exists? || @asset.shared_pages.exists? %><p class="workspace-description">Esta imagen está en uso. Para reemplazarla, desvinculala primero de los banners.</p><% end %>
 <%= f.submit "Guardar cambios" %>
 <% end %></section></main>

@@ -5,13 +5,14 @@
 <p>Formato: <%= @asset.mime_type %></p>
 <p>Dimensiones: <% metadata = @asset.file.attached? ? @asset.file.blob.metadata : {} %><%= metadata["width"] && metadata["height"] ? "#{metadata["width"]} × #{metadata["height"]} px" : "Aún no analizadas" %></p><p>Tamaño: <%= number_to_human_size(@asset.bytes) %></p>
 <p>Texto alternativo: <%= @asset.alt_text %></p>
-<p>Usos: <%= @asset.used_by.size + @asset.home_sections.count %></p>
+<p>Usos: <%= @asset.used_by.size + @asset.home_sections.count + @asset.shared_pages.count %></p>
 <% @asset.home_sections.each do |section| %><p>Portada: <%= section.title %></p><% end %>
+<% @asset.shared_pages.each do |page| %><p>Página: <%= page.title %></p><% end %>
 <% @asset.used_by.each do |usage| %><p><%= usage.record_type %> #<%= usage.record_id %> · <%= usage.name %></p><% end %>
 <div class="workspace-actions"><%= link_to "Editar datos", edit_admin_media_asset_path(@asset), class: "workspace-button" %>
 <% if @asset.file.attached? %>
 <%= link_to "Abrir archivo", rails_blob_path(@asset.file, disposition: "inline"), class: "workspace-button", target: "_blank", rel: "noopener" %>
 <button type="button" class="workspace-button" data-copy-url="<%= rails_blob_path(@asset.file, disposition: "inline") %>" onclick="navigator.clipboard.writeText(new URL(this.dataset.copyUrl, location.origin).href).then(() => this.textContent = 'Enlace copiado')">Copiar enlace</button>
 <% end %>
-<% if @asset.used_by.empty? && !@asset.home_sections.exists? %><%= button_to "Eliminar", admin_media_asset_path(@asset), method: :delete, form: {data: {turbo_confirm: "¿Eliminar permanentemente esta imagen?"}} %><% end %>
+<% if @asset.used_by.empty? && !@asset.home_sections.exists? && !@asset.shared_pages.exists? %><%= button_to "Eliminar", admin_media_asset_path(@asset), method: :delete, form: {data: {turbo_confirm: "¿Eliminar permanentemente esta imagen?"}} %><% end %>
 </div></section></main>

@@ -4,6 +4,7 @@ class MediaAsset < ApplicationRecord
   has_one_attached :file
   belongs_to :uploaded_by, class_name: "User", optional: true
   has_many :home_sections, dependent: :restrict_with_error
+  has_many :shared_pages, class_name: "ContentPage", foreign_key: :share_media_asset_id, dependent: :restrict_with_error
   validates :name, presence: true, length: { maximum: 140 }
   validates :alt_text, length: { maximum: 250 }, allow_blank: true
   validates :checksum, presence: true, uniqueness: true
@@ -22,7 +23,7 @@ class MediaAsset < ApplicationRecord
   private
 
   def ensure_unused
-    if used_by.any? || home_sections.exists?
+    if used_by.any? || home_sections.exists? || shared_pages.exists?
       errors.add(:base, "La imagen está siendo utilizada en contenido comercial")
       throw :abort
     end

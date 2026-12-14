@@ -193,3 +193,5 @@ button,input[type=submit],.primary,.btn{font-size:var(--type-button);font-weight
 .lm-text-image-section:has(.lm-section-illustration){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:20px;align-items:center}
 .lm-section-illustration{width:100%;max-height:310px;object-fit:cover;border-radius:12px}
 @media(max-width:600px){.lm-text-image-section:has(.lm-section-illustration){grid-template-columns:1fr}.lm-section-illustration{max-height:220px}}
+
+.lm-page-cover{display:block;width:100%;max-height:380px;object-fit:cover;border-radius:12px;margin-bottom:24px}

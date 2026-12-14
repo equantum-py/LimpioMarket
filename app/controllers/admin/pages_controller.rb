@@ -41,7 +41,7 @@ module Admin
       @page = ContentPage.find(params[:id])
     end
     def page_params
-      params.require(:content_page).permit(:title, :slug, :body, :seo_title, :meta_description, :published)
+      params.require(:content_page).permit(:title, :slug, :body, :seo_title, :meta_description, :published, :share_media_asset_id)
     end
   end
 end

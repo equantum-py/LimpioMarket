@@ -1,6 +1,7 @@
 class ContentPage < ApplicationRecord
   RESERVED_SLUGS = %w[admin seller checkouts users assets rails sitemap.xml].freeze
   belongs_to :updated_by, class_name: "User", optional: true
+  belongs_to :share_media_asset, class_name: "MediaAsset", optional: true
   validates :title, presence: true, length: { maximum: 150 }
   validates :slug, presence: true, uniqueness: { case_sensitive: false },
     format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/, message: "solo admite minúsculas, números y guiones" },
