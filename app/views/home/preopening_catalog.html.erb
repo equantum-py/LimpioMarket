@@ -21,6 +21,7 @@
       <button class="cta" type="submit">Aplicar</button><%= link_to "Limpiar", @demo_shop ? shop_path("demo-#{@demo_shop[:id]}") : catalog_path %>
     <% end %>
   </details>
+  <% if @demo_category_notice %><p class="lm-demo-disclaimer"><%= @demo_category_notice %></p><% end %>
   <p class="lm-demo-results"><%= @demo_total %> productos de referencia</p>
   <%= render "grid", items: @demo_items, title: nil %>
   <% if @demo_items.empty? %><p class="lm-home-empty">No hay productos de ejemplo que coincidan con esta búsqueda.</p><% end %>
