@@ -5,7 +5,7 @@ module Admin
     def index
       scope = MarketplaceBanner.order(:placement, :position, :id)
       scope = scope.where(placement: params[:placement]) if MarketplaceBanner::PLACEMENTS.include?(params[:placement])
-      @banners = scope.includes(:category, :store).limit(150)
+      @banners = scope.includes(:category, :store, desktop_image_attachment: :blob, mobile_image_attachment: :blob).limit(150)
     end
 
     def show; end
@@ -154,7 +154,8 @@ module Admin
            ActiveRecord::RecordInvalid, IOError, Timeout::Error => error
       Rails.logger.error("[banner-upload] #{error.class}: #{error.message}")
       banner.update_columns(published: false) if banner.persisted? && banner.published?
-      banner.errors.add(:base, "No se pudieron guardar las imágenes. La campaña no fue publicada.")
+      status = error.message[/Storage (?:insert|read|delete) HTTP \\d+/]
+      banner.errors.add(:base, ["No se pudieron guardar las imágenes.", status, "La campaña no fue publicada."].compact.join(" "))
       render template, status: :unprocessable_entity
     end
 
