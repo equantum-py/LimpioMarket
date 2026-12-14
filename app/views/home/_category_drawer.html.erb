@@ -10,7 +10,7 @@
           <div class="lm-category-links">
             <%= link_to "Ver todos en #{category}", catalog_path(category: index) %>
             <% (PreviewCatalog.subcategories(category)).each do |subcategory| %>
-              <%= link_to subcategory, catalog_path(category: index, q: subcategory) %>
+              <%= link_to subcategory, catalog_path(category: index, sub: subcategory) %>
             <% end %>
           </div>
         </details>
