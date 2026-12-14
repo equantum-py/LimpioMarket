@@ -113,34 +113,41 @@ module Admin
       "Banner #{Time.current.strftime('%d/%m/%Y %H:%M')}"
     end
 
+    # Storage MarketService cannot read/write objects while PostgreSQL is in a
+    # transaction. Always stage a banner as unpublished, commit attachments,
+    # verify the remote bytes, then publish as the final step.
     def persist_banner(banner, template, notice)
-      requested = [:desktop_image, :mobile_image].select { |name| params.dig(:marketplace_banner, name).present? || params["#{name.to_s.sub('_image', '')}_asset_id"].present? }
-      succeeded = false
-      MarketplaceBanner.transaction do
-        if banner.save
-          banner.reload
-          successful_upload = requested.all? do |name|
-            image = banner.public_send(name)
-            image.attached? && image.blob.persisted? && image.blob.service.exist?(image.blob.key)
-          end
-          if successful_upload
-            succeeded = true
-          else
-            banner.errors.add(:base, "No se guardaron todas las imágenes en el almacenamiento.")
-            raise ActiveRecord::Rollback
-          end
+      requested_publication = banner.published?
+      banner.published = false
+      requested = [:desktop_image, :mobile_image].select do |name|
+        params.dig(:marketplace_banner, name).present? ||
+          params["#{name.to_s.sub('_image', '')}_asset_id"].present?
+      end
+
+      unless banner.save
+        return render template, status: :unprocessable_entity
+      end
+
+      banner.reload
+      required_images = requested.dup
+      required_images << :desktop_image if requested_publication
+      required_images.uniq.each do |name|
+        image = banner.public_send(name)
+        unless image.attached? && image.blob.persisted? && image.blob.service.exist?(image.blob.key)
+          banner.errors.add(:base, "No se pudo verificar la imagen #{name == :desktop_image ? 'Desktop' : 'Mobile'} en el almacenamiento. La campaña quedó sin publicar.")
+          return render template, status: :unprocessable_entity
         end
       end
-      if succeeded
-        purge_removed_images(banner)
-        redirect_to admin_banners_path, notice: notice, status: :see_other
-      else
-        render template, status: :unprocessable_entity
-      end
-    rescue ActiveStorage::IntegrityError, ActiveStorage::FileNotFoundError, ActiveRecord::RecordNotSaved,
-           ActiveRecord::RecordInvalid, ActiveStorage::Service::MarketService::Unavailable, Timeout::Error, IOError => error
+
+      banner.update!(published: requested_publication)
+      purge_removed_images(banner)
+      redirect_to admin_banners_path, notice: notice, status: :see_other
+    rescue ActiveStorage::IntegrityError, ActiveStorage::FileNotFoundError,
+           ActiveStorage::Service::MarketService::Unavailable, ActiveRecord::RecordNotSaved,
+           ActiveRecord::RecordInvalid, IOError, Timeout::Error => error
       Rails.logger.error("[banner-upload] #{error.class}: #{error.message}")
-      banner.errors.add(:base, "No se guardaron las imágenes. Revisá el almacenamiento e intentá nuevamente.")
+      banner.update_columns(published: false) if banner.persisted? && banner.published?
+      banner.errors.add(:base, "No se pudieron guardar las imágenes. La campaña no fue publicada.")
       render template, status: :unprocessable_entity
     end
 
