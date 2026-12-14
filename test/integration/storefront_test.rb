@@ -53,7 +53,7 @@ class StorefrontTest < ActionDispatch::IntegrationTest
   test "CMS sections respect product selection and inventory" do
     HomeSection.create!(kind: "selected_products", selected_ids: [@product.id], published: true, title: "Selección")
     get root_path
-    assert_select ".lm-dynamic-section .goods article", 1
+    assert_select ".lm-featured-panel .goods article", 1
     @category.update!(active: false)
     get root_path
     assert_select ".goods article", 0
