@@ -4,6 +4,9 @@
   <p><%= local_assigns[:subtitle] %></p>
   <div class="goods">
     <% items.each do |p| %>
+      <% if p.is_a?(Hash) %>
+        <article><div class="photo"><%= image_tag p[:image], alt: p[:name], loading: "lazy" %></div><span class="merchant"><%= p[:store] %></span><h3><%= p[:name] %></h3><strong><%= guarani(p[:price]) %></strong><small>Vista demostrativa</small><span class="cta" aria-disabled="true">Ver producto</span></article>
+      <% else %>
       <% v = p.product_variants.min_by { |x| [x.stock.zero? ? 1 : 0, x.price_pyg] } %>
       <article>
         <%= button_to shop_icon(:heart), favorite_path(p), class: "save", aria: {label: "Favorito #{p.name}", pressed: @saved.include?(p.id)} %>
@@ -20,6 +23,7 @@
           <%= button_to "Agregar", cart_path, params: {variant: v.id, quantity: 1}, disabled: v.stock.zero?, class: "cta" %>
         <% end %>
       </article>
+      <% end %>
     <% end %>
   </div>
 </section>

@@ -17,13 +17,13 @@
 <div id="productos"></div>
 <% featured = @sections.find { |section| %w[featured_products selected_products].include?(section.kind) } %>
 <% featured_items = featured && featured.selected_ids.any? ? @products.where(id: featured.selected_ids) : @products %>
-<%= render "grid", items: featured_items.order(id: :desc).limit(12), title: "Productos destacados", permanent: true %>
+<%= render "grid", items: (@preview_products ? @preview_products.first(12) : featured_items.order(id: :desc).limit(12)), title: "Productos destacados", permanent: true %>
 <div id="comercios"></div>
-<%= render "shops", stores: @stores.limit(8), title: "Comercios destacados", permanent: true %>
+<%= render "shops", stores: (@preview_stores || @stores.limit(8)), title: "Comercios destacados", permanent: true %>
 <%= render "placement_banners", banners: @banners.where(placement: %w[home_secondary campaign]).limit(6), title: "Campañas" %>
-<section class="lm-home-empty"><h2>Ofertas</h2><p>Consultá las oportunidades disponibles en los comercios.</p><%= link_to "Ver catálogo", catalog_path %></section>
-<%= render "grid", items: @products.order(id: :desc).limit(10), title: "Novedades", permanent: true %>
-<%= render "grid", items: @products.order(:id).limit(10), title: "Recomendaciones", permanent: true %>
+<%= render "grid", items: (@preview_products ? @preview_products.select { |item| item[:old_price] }.first(12) : []), title: "Ofertas", permanent: true %>
+<%= render "grid", items: (@preview_products ? @preview_products.last(10).reverse : @products.order(id: :desc).limit(10)), title: "Novedades", permanent: true %>
+<%= render "grid", items: (@preview_products ? @preview_products.first(10).reverse : @products.order(:id).limit(10)), title: "Recomendaciones", permanent: true %>
 <%= render partial: "dynamic_section", collection: @sections.select { |section| %w[benefits text_image].include?(section.kind) }, as: :section %>
 <section class="invite row" id="vender">
   <%= shop_icon(:shop) %><div><h2>¿Tenés un comercio en Limpio?</h2><p>Si ya te habilitaron como vendedor, ingresá para gestionar tu tienda.</p></div>
