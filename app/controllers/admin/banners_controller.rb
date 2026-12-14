@@ -111,6 +111,7 @@ module Admin
       { desktop_asset_id: :desktop_image, mobile_asset_id: :mobile_image }.each do |param, attachment_name|
         next if params[param].blank?
         asset = MediaAsset.find(params[param])
+        next unless asset.file.attached? && Rails.configuration.active_storage.service != :disabled
         banner.public_send(attachment_name).attach(asset.file.blob)
       end
     end
