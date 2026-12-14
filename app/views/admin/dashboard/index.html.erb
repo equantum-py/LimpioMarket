@@ -1,0 +1,27 @@
+<div class="admin-panel">
+  <header class="admin-header">
+    <strong>LimpioMarket | Administración</strong>
+    <%= link_to "Ver marketplace", root_path %>
+  </header>
+
+  <main class="admin-content">
+    <h1>Panel de control</h1>
+    <p>Resumen general de LimpioMarket</p>
+
+    <div class="admin-grid">
+      <% {
+        "Usuarios" => @users,
+        "Comercios" => @stores,
+        "Comercios aprobados" => @approved_stores,
+        "Comercios pendientes" => @pending_stores,
+        "Productos" => @products,
+        "Pedidos" => @orders
+      }.each do |label, value| %>
+        <article class="admin-card">
+          <span><%= label %></span>
+          <strong><%= value %></strong>
+        </article>
+      <% end %>
+    </div>
+  </main>
+</div>
