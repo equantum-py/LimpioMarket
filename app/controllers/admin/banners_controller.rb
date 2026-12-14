@@ -43,8 +43,9 @@ module Admin
       unless valid_library_assets?(@banner)
         return render :edit, status: :unprocessable_entity
       end
-      if @banner.update(banner_params)
-        attach_library_assets(@banner)
+      @banner.assign_attributes(banner_params)
+      attach_library_assets(@banner)
+      if @banner.save
         purge_removed_images(@banner)
         redirect_to admin_banners_path, notice: "Banner actualizado.", status: :see_other
       else
