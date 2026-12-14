@@ -17,7 +17,7 @@ class HomeController < ApplicationController
     @categories = Category.visible.order(:position, :name).limit(12)
     @products = Product.joins(:store, :category)
       .where(active: true, stores: { status: Store.statuses[:approved] }, categories: { active: true })
-      .includes(:store, :product_variants).with_attached_images.order(created_at: :desc)
+      .includes(:store, :product_variants).order(created_at: :desc)
     @products = @products.where("products.name ILIKE ?", "%#{Product.sanitize_sql_like(params[:q].to_s.strip)}%") if params[:q].present?
     if params[:category].present?
       category = Category.visible.find_by(id: params[:category])
@@ -32,6 +32,8 @@ class HomeController < ApplicationController
       end
       @products = @products.where(category_id: ids)
     end
+    # Never query Active Storage tables if persistent storage is disabled or not migrated.
+    @products = @products.with_attached_images if StorageReadiness.available?
     @products = @products.limit(12)
     @stores = Store.approved.order(:name).limit(8)
   end

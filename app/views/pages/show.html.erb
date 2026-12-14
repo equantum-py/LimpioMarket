@@ -1,13 +1,13 @@
 <% content_for :page_title, @page.seo_title.presence || @page.title %>
 <% content_for :page_description, @page.meta_description.presence || @page.body.to_s.gsub(/<[^>]+>/, " ").squish.first(160) %>
 <% content_for :page_url, request.original_url %>
-<% if @page.share_media_asset&.file&.attached? && Rails.configuration.active_storage.service != :disabled %>
+<% if @page.share_media_asset&.file&.attached? && StorageReadiness.available? %>
   <% content_for :og_image, "#{request.base_url}#{rails_blob_path(@page.share_media_asset.file)}" %>
 <% end %>
 <main class="wrap lm-content-page">
 <nav><%= link_to "Inicio", root_path %> / <%= @page.title %></nav>
 <h1><%= @page.title %></h1>
-<% if @page.share_media_asset&.file&.attached? && Rails.configuration.active_storage.service != :disabled %>
+<% if @page.share_media_asset&.file&.attached? && StorageReadiness.available? %>
   <%= image_tag @page.share_media_asset.file, alt: @page.share_media_asset.alt_text.presence || @page.title, class: "lm-page-cover", loading: "lazy" %>
 <% end %>
 <div class="lm-page-body"><%= @page.safe_body %></div>

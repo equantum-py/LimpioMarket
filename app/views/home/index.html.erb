@@ -8,14 +8,14 @@
 <nav class="wrap nav" aria-label="Navegación principal"><a href="#categorias">Categorías</a><a href="#productos">Productos</a><a href="#comercios">Comercios</a><a href="#vender">Quiero vender</a></nav>
 </header>
 <main class="wrap">
-<section class="hero"><div class="hero-copy"><span class="eyebrow">DE NUESTROS BARRIOS, PARA VOS</span><h1><%= @hero_content&.title.presence || "Todo Limpio, en un solo lugar." %></h1><p><%= @hero_content&.body.presence || "Descubrí productos y negocios de nuestra ciudad. Comprá cerca, apoyá lo nuestro." %></p><a class="primary" href="<%= @hero_content&.button_url.presence || "#productos" %>"><%= @hero_content&.button_label.presence || "Recorré el mercado" %> <span aria-hidden="true">→</span></a></div><div class="market-art" aria-hidden="true"><% if @hero_content&.image&.attached? && Rails.configuration.active_storage.service != :disabled %><%= image_tag @hero_content.image, class: "market-hero-image", alt: "" %><% else %><div class="hero-emblem"><span>LM</span><small>HECHO PARA NUESTRA CIUDAD</small></div><div class="hero-pattern"></div><% end %></div></section>
+<section class="hero"><div class="hero-copy"><span class="eyebrow">DE NUESTROS BARRIOS, PARA VOS</span><h1><%= @hero_content&.title.presence || "Todo Limpio, en un solo lugar." %></h1><p><%= @hero_content&.body.presence || "Descubrí productos y negocios de nuestra ciudad. Comprá cerca, apoyá lo nuestro." %></p><a class="primary" href="<%= @hero_content&.button_url.presence || "#productos" %>"><%= @hero_content&.button_label.presence || "Recorré el mercado" %> <span aria-hidden="true">→</span></a></div><div class="market-art" aria-hidden="true"><% if @hero_content&.image&.attached? && StorageReadiness.available? %><%= image_tag @hero_content.image, class: "market-hero-image", alt: "" %><% else %><div class="hero-emblem"><span>LM</span><small>HECHO PARA NUESTRA CIUDAD</small></div><div class="hero-pattern"></div><% end %></div></section>
 <% if @carousel_banners.any? && !@section_kinds.include?("carousel") %>
 <section class="section lm-banner-section" aria-label="Promociones destacadas">
   <div class="section-head"><h2>Destacados de Limpio</h2></div>
   <div class="lm-banner-track" tabindex="0" aria-label="Carrusel de promociones">
     <% @carousel_banners.each do |banner| %>
     <article class="lm-commercial-banner">
-      <% if Rails.configuration.active_storage.service != :disabled && (banner.desktop_image.attached? || banner.mobile_image.attached?) %>
+      <% if StorageReadiness.available? && (banner.desktop_image.attached? || banner.mobile_image.attached?) %>
       <picture>
         <% if banner.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
         <%= image_tag (banner.desktop_image.attached? ? banner.desktop_image : banner.mobile_image), alt: banner.title, loading: "lazy" %>
@@ -34,7 +34,7 @@
   <div class="lm-banner-secondary">
   <% (@secondary_banners.to_a + (@section_kinds.include?("banners") ? [] : @campaign_banners.to_a)).each do |banner| %>
     <article class="lm-commercial-banner">
-    <% if Rails.configuration.active_storage.service != :disabled && (banner.desktop_image.attached? || banner.mobile_image.attached?) %>
+    <% if StorageReadiness.available? && (banner.desktop_image.attached? || banner.mobile_image.attached?) %>
       <picture><% if banner.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
       <%= image_tag (banner.desktop_image.attached? ? banner.desktop_image : banner.mobile_image), alt: banner.title, loading: "lazy" %></picture>
     <% end %>
@@ -52,7 +52,7 @@
 <%= render "home/placement_banners", banners: @category_banners, title: "Promociones de esta categoría" if @category_banners.any? %>
 <% unless @section_kinds.any? { |kind| kind.in?(%w[featured_products selected_products newest_products]) } %>
 <section id="productos" class="section"><div class="section-head"><div><span class="eyebrow">COMPRÁ LOCAL</span><h2><%= params[:q].present? ? "Resultados de búsqueda" : "Productos del mercado" %></h2></div><%= link_to "Ver todos", root_path(anchor: "productos") %></div>
-<% if @products.any? %><div class="product-grid"><% @products.each do |product| %><article class="product-card"><div class="product-image"><% if Rails.configuration.active_storage.service != :disabled && product.images.attached? %><%= image_tag product.images.first, alt: product.name, loading: "lazy" %><% else %><span>Sin fotografía</span><% end %></div><div class="product-info"><small><%= product.store.name %></small><h3><%= product.name %></h3><% variant = product.product_variants.select { |v| v.stock.positive? }.min_by(&:price_pyg) %><% if variant %><strong>Gs. <%= number_with_delimiter(variant.price_pyg, delimiter: ".") %></strong><% else %><span>Sin stock</span><% end %></div></article><% end %></div><% else %><div class="empty"><h3><%= params[:q].present? ? "No encontramos productos" : "El mercado está tomando forma" %></h3><p><%= params[:q].present? ? "Probá con otra búsqueda." : "Los productos de los comercios aparecerán aquí cuando estén publicados." %></p></div><% end %></section><% end %>
+<% if @products.any? %><div class="product-grid"><% @products.each do |product| %><article class="product-card"><div class="product-image"><% if StorageReadiness.available? && product.images.attached? %><%= image_tag product.images.first, alt: product.name, loading: "lazy" %><% else %><span>Sin fotografía</span><% end %></div><div class="product-info"><small><%= product.store.name %></small><h3><%= product.name %></h3><% variant = product.product_variants.select { |v| v.stock.positive? }.min_by(&:price_pyg) %><% if variant %><strong>Gs. <%= number_with_delimiter(variant.price_pyg, delimiter: ".") %></strong><% else %><span>Sin stock</span><% end %></div></article><% end %></div><% else %><div class="empty"><h3><%= params[:q].present? ? "No encontramos productos" : "El mercado está tomando forma" %></h3><p><%= params[:q].present? ? "Probá con otra búsqueda." : "Los productos de los comercios aparecerán aquí cuando estén publicados." %></p></div><% end %></section><% end %>
 <%= render "home/placement_banners", banners: @store_banners, title: "Ofertas de comercios de Limpio" if @store_banners.any? %>
 <% unless @section_kinds.include?("featured_stores") %>
 <section id="comercios" class="section"><div class="section-head"><div><span class="eyebrow">NUESTROS VECINOS</span><h2>Comercios de Limpio</h2></div></div><% if @stores.any? %><div class="category-grid"><% @stores.each do |store| %><article class="category"><%= store.name %></article><% end %></div><% else %><div class="empty">Próximamente conocerás a los comercios participantes.</div><% end %></section><% end %>

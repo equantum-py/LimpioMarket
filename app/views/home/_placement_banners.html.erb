@@ -1,7 +1,7 @@
 <% if banners.any? %><section class="section lm-banner-section" aria-label="<%= title %>">
 <div class="section-head"><h2><%= title %></h2></div><div class="lm-banner-secondary">
 <% banners.each do |banner| %><article class="lm-commercial-banner">
-<% if Rails.configuration.active_storage.service != :disabled && (banner.desktop_image.attached? || banner.mobile_image.attached?) %>
+<% if StorageReadiness.available? && (banner.desktop_image.attached? || banner.mobile_image.attached?) %>
 <picture><% if banner.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
 <%= image_tag (banner.desktop_image.attached? ? banner.desktop_image : banner.mobile_image), alt: banner.title, loading: "lazy" %></picture><% end %>
 <div class="lm-commercial-banner-copy"><h3><%= banner.title %></h3><p><%= banner.description %></p>
