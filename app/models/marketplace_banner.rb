@@ -12,6 +12,7 @@ class MarketplaceBanner < ApplicationRecord
   validates :button_url, format: { with: %r{\A/(?!/)[^\r\n]*\z}, message: "debe comenzar con / y ser un enlace interno" }, allow_blank: true
   validates :placement, inclusion: { in: PLACEMENTS }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validate :desktop_required_when_published
   validate :valid_schedule
   validate :matching_placement
   validate :validate_image_uploads
@@ -27,6 +28,10 @@ class MarketplaceBanner < ApplicationRecord
   end
 
   private
+
+  def desktop_required_when_published
+    errors.add(:desktop_image, "es obligatoria para publicar el banner") if published? && !desktop_image.attached?
+  end
 
   def valid_schedule
     errors.add(:ends_at, "debe ser posterior al inicio") if starts_at && ends_at && ends_at <= starts_at
