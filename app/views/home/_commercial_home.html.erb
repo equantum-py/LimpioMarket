@@ -31,7 +31,7 @@
 <%= render "categories", categories: @categories.limit(15), demo: @preview_products.present?, title: "Comprá por categoría", permanent: true %>
 <div id="productos"></div>
 <%= render "grid", items: (@preview_products ? @preview_products.values_at(31, 36, 41, 46, 51, 56) : featured_items.order(id: :desc).limit(12)), title: "Productos destacados", permanent: true %>
-<% sector_products = ->(indices, name) { @preview_products ? @preview_products.select { |item| indices.include?(item[:category_id]) } : @products.where(category_id: @categories.where("name ILIKE ?", "%#{Category.sanitize_sql_like(name)}%").select(:id)).order(id: :desc).limit(10) } %>
+<% sector_products = ->(indices, name) { @preview_products ? @preview_products.select { |item| indices.include?(item[:category_id]) && ![31, 32].include?(item[:id]) } : @products.where(category_id: @categories.where("name ILIKE ?", "%#{Category.sanitize_sql_like(name)}%").select(:id)).order(id: :desc).limit(10) } %>
 <%= render "grid", items: sector_products.call([0], "Tecnolog"), title: "Tecnología" %>
 <%= render "secondary_banner_composition", title: "Encontrá lo que necesitás", banners: @banners.where(placement: "home_secondary").limit(3), topics: [0, 1, 4] %>
 <%= render "grid", items: sector_products.call([1], "Electrodomésticos"), title: "Electrodomésticos" %>
@@ -39,7 +39,7 @@
 <%= render "grid", items: sector_products.call([3], "Hogar"), title: "Hogar y muebles" %>
 <%= render "grid", items: sector_products.call([4], "Moda"), title: "Moda y accesorios" %>
 <%= render "grid", items: sector_products.call([2, 6], "Supermercado"), title: "Supermercado y gastronomía" %>
-<% if @preview_products %><%= render "grid", items: @preview_products.select { |item| item[:old_price] }.first(10), title: "Ofertas" %><% end %>
+<% if @preview_products %><%= render "grid", items: @preview_products.values_at(42, 48, 54), title: "Ofertas" %><% end %>
 <%= render "grid", items: (@preview_products ? @preview_products.values_at(52, 53, 55, 57, 58, 59) : @products.order(id: :desc).limit(10)), title: "Novedades", permanent: true %>
 <%= render "grid", items: (@preview_products ? @preview_products.values_at(25, 26, 27, 28, 29) : @products.order(:id).limit(10)), title: "Recomendaciones", permanent: true %>
 <div id="comercios"></div>
