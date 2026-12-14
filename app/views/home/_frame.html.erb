@@ -30,16 +30,14 @@
       <% unless user_signed_in? %><%= link_to "Acceder", new_user_session_path, class: "lm-header-signin" %><% end %>
     </div>
     <nav class="bounds row desk">
-      <details><summary><%= shop_icon(:grid) %> Categorías ⌄</summary><div class="fly">
-        <%= link_to "Todo el catálogo", catalog_path %>
-        <% @categories.each do |c| %><%= link_to c.name, catalog_path(category: c.id), class: "category" %><% end %>
-      </div></details>
-      <%= link_to "Productos", catalog_path %><%= link_to "Comercios", shops_path %>
-      <%= link_to "Vista comercial", commercial_preview_path if current_user&.super_admin? %>
+      <button type="button" class="lm-category-trigger" data-category-open aria-controls="lm-category-drawer" aria-expanded="false"><%= shop_icon(:grid) %> Categorías</button>
+      <%= link_to "¿Cómo comprar?", root_path(anchor: "como-comprar") %>
+      <%= link_to "Comercios", shops_path %>
       <%= link_to "Quiero vender →", root_path(anchor: "vender") %>
     </nav>
   </header>
   <%= render "home/category_drawer" %>
+  <% if @preopening %><div class="lm-preopening-notice" role="status">Estamos preparando LimpioMarket. Explorá nuestra experiencia comercial antes del lanzamiento.</div><% end %>
   <main class="bounds">
     <% if @title %><nav class="crumb"><a href="/">Inicio</a> / <%= link_to "Catálogo", catalog_path %> / <%= @title %></nav><% end %>
     <%= yield %>
@@ -52,7 +50,7 @@
   </div></footer>
   <nav class="dock" aria-label="Navegación móvil">
     <% [[:home,"Inicio","/"],[:grid,"Categorías","/catalogo#filtros"],[:shop,"Comercios","/comercios"],[:bag,"Carrito","/carrito"]].each do |icon,label,path| %>
-      <a href="<%= path %>" class="<%= 'here' if request.path == path.split('#').first %>"><%= shop_icon(icon) %><%= label %></a>
+      <% if label == "Categorías" %><button type="button" data-category-open aria-controls="lm-category-drawer" aria-expanded="false"><%= shop_icon(icon) %><%= label %></button><% else %><a href="<%= path %>" class="<%= 'here' if request.path == path.split('#').first %>"><%= shop_icon(icon) %><%= label %></a><% end %>
     <% end %>
     <button data-account><%= shop_icon(:user) %>Mi cuenta</button>
   </nav>
