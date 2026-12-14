@@ -1,5 +1,6 @@
 class OrderPolicy < ApplicationPolicy
   def show? = manage_store?(record.store) || (user.present? && record.checkout.user_id == user.id)
+  def index? = user.present? && (user.seller? || user.super_admin?)
   def update? = manage_store?(record.store)
   class Scope
     def initialize(user, scope)
