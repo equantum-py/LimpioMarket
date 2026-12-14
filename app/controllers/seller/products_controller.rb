@@ -75,7 +75,14 @@ module Seller
     end
 
     def product_params
-      params.require(:product).permit(:name, :description, :category_id, :active)
+      params.require(:product).permit(:name, :description, :category_id, :active, images: []).tap do |values|
+        files = Array(values.delete(:images)).compact_blank
+        next if files.empty?
+        raise ActionController::BadRequest unless StorageReadiness.available? && files.size <= 8 && files.all? { |file| MediaUploadSafety.valid?(file) }
+        existing = @product&.persisted? ? @product.images.blobs.to_a : []
+        raise ActionController::BadRequest if existing.size + files.size > 8
+        values[:images] = existing + files
+      end
     end
   end
 end

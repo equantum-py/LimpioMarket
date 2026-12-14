@@ -1,0 +1,30 @@
+<% if @shop %>
+  <% if @media && @shop.cover.attached? %><%= image_tag @shop.cover, alt: @title, class: "lm-page-cover" %><% end %>
+  <% if @media && @shop.logo.attached? %><%= image_tag @shop.logo, alt: @title, width: 84 %><% end %>
+  <script type="application/ld+json"><%= raw json_escape({"@context":"https://schema.org","@type":"Store",name:@title,url:shop_url(@shop),address:@shop.address}.compact.to_json) %></script>
+<% end %>
+<h1><%= @title %></h1>
+<% if @shop %>
+  <p><%= @shop.description %></p>
+  <p><%= [@shop.address,@shop.opening_hours,@shop.contact,"Retiro en tienda"].compact_blank.join(" · ") %></p>
+<% end %>
+<%= render "placement_banners", banners: @promos, title: "Destacados" %>
+<details id="filtros" open>
+  <summary>Filtrar y ordenar <%= " · Filtros activos" if params.slice(:category,:brand,:min,:max,:stock,:store).values.any?(&:present?) %></summary>
+  <form class="filters" action="<%= request.path %>">
+    <%= search_field_tag :q, params[:q], placeholder: "Buscar", aria: {label: "Buscar en catálogo"} %>
+    <%= select_tag :category, options_from_collection_for_select(@categories, :id, :name, params[:category]), include_blank: "Categorías", aria: {label: "Categoría"} %>
+    <%= select_tag :store, options_from_collection_for_select(@stores, :id, :name, params[:store]), include_blank: "Comercios", aria: {label: "Comercio"} unless @shop %>
+    <% if @brands.any? %><%= select_tag :brand, options_for_select(@brands,params[:brand]), include_blank: "Marcas", aria: {label: "Marca"} %><% end %>
+    <% %w[min max].each do |k| %><%= number_field_tag k, params[k], min: 0, placeholder: k == "min" ? "Desde Gs." : "Hasta Gs.", aria: {label: "Precio #{k}"} %><% end %>
+    <%= select_tag :sort, options_for_select([["Relevancia",""],["Más nuevos","new"],["Menor precio","asc"],["Mayor precio","desc"]],params[:sort]), aria: {label: "Orden"} %>
+    <label><%= check_box_tag :stock, 1, params[:stock] == "1" %> En stock</label>
+    <button class="cta">Aplicar</button><%= link_to "Limpiar", request.path %>
+  </form>
+</details>
+<%= render "grid", items: @items.first(20), title: nil %>
+<% if @items.empty? %><p class="invite">Sin productos para esta selección. <%= link_to "Ver comercios", shops_path %></p><% end %>
+<div class="row">
+  <%= link_to "← Anterior", url_for(request.query_parameters.merge(page: @page-1).slice("q","min","max","category","store","sort","stock","brand",:page,"page").merge(only_path: true)) if @page > 1 %>
+  <%= link_to "Siguiente →", url_for(request.query_parameters.merge(page: @page+1).slice("q","min","max","category","store","sort","stock","brand",:page,"page").merge(only_path: true)) if @items.size > 20 %>
+</div>

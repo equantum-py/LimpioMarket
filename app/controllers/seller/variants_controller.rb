@@ -30,7 +30,7 @@ module Seller
     end
 
     def variant_params
-      params.require(:product_variant).permit(:sku, :price_pyg, :stock)
+      params.require(:product_variant).permit(:sku, :brand, :price_pyg, :stock)
     end
 
     def persist(variant, attributes)

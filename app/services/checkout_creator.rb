@@ -3,6 +3,7 @@ class CheckoutCreator
 
   def self.call(user:, items:)
     raise InvalidPurchase unless user.customer? && items.present?
+    expected = items.to_h { |i| [(i[:variant_id] || i["variant_id"]).to_s, i[:expected_price]] }
     quantities = Hash.new(0)
     items.each do |item|
       id = item[:variant_id] || item["variant_id"]
@@ -15,6 +16,9 @@ class CheckoutCreator
       variants = ProductVariant.where(id: quantities.keys).order(:id).lock.to_a
       raise InvalidPurchase unless variants.size == quantities.size
       variants.each do |variant|
+        price = expected[variant.id.to_s]
+        raise InvalidPurchase if price && price != variant.price_pyg.to_s
+        raise InvalidPurchase unless Category.visible.exists?(variant.product.category_id)
         raise InvalidPurchase unless variant.product.active? && variant.store.approved? && variant.stock >= quantities.fetch(variant.id)
       end
 

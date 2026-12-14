@@ -1,42 +1,151 @@
 class HomeController < ApplicationController
+  before_action :authenticate_user!, only: :confirm
+  before_action :prepare_market, except: [:suggest, :change, :favorite, :confirm]
+  before_action :basket, except: :suggest
+
   def index
-    @footer_pages = CmsSchema.available?(:content_pages) ? ContentPage.live.order(:title).limit(12) : []
-    @home_sections = CmsSchema.available?(:home_sections) ? HomeSection.live.to_a : []
-    @home_sections.reject! { |s| s.kind.in?(%w[featured_products selected_products newest_products]) } if params[:q].present? || params[:category].present?
-    @section_kinds = @home_sections.map(&:kind)
-    @first_dynamic_categories = @home_sections.find { |s| s.kind == "featured_categories" }&.id
-    @first_dynamic_stores = @home_sections.find { |s| s.kind == "featured_stores" }&.id
-    @first_dynamic_products = @home_sections.find { |s| s.kind.in?(%w[featured_products selected_products newest_products]) }&.id
-    @hero_content = CmsSchema.available?(:marketplace_contents) ? MarketplaceContent.hero : nil
-    @announcement_content = CmsSchema.available?(:marketplace_contents) ? MarketplaceContent.find_by(key: "home_announcement", active: true) : nil
-    @carousel_banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.where(placement: "home_carousel").ordered.limit(8) : []
-    @secondary_banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.where(placement: "home_secondary").ordered.limit(4) : []
-    @campaign_banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.where(placement: "campaign").ordered.limit(4) : []
-    @category_banners = []
-    @store_banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.joins(:store).where(placement: "store", stores: { status: Store.statuses[:approved] }).ordered.limit(4) : []
-    @categories = Category.visible.order(*(Category.column_names.include?("position") ? [:position, :name] : [:name])).limit(12)
-    @products = Product.joins(:store, :category)
-      .where(active: true, stores: { status: Store.statuses[:approved] })
-      .includes(:store, :product_variants).order(created_at: :desc)
-    @products = @products.where(categories: { active: true }) if Category.column_names.include?("active")
-    @products = @products.where("products.name ILIKE ?", "%#{Product.sanitize_sql_like(params[:q].to_s.strip)}%") if params[:q].present?
+    if params[:q].present? || params[:category].present?
+      catalog
+      return render :catalog
+    end
+    @hero_content = MarketplaceContent.hero if CmsSchema.available?(:marketplace_contents)
+    @sections = CmsSchema.available?(:home_sections) ? HomeSection.live.to_a : []
+    @banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.ordered : MarketplaceBanner.none
+    @has_products = listed.exists?
+    @kinds = @sections.map(&:kind)
+  end
+
+  def catalog
+    @shop = Store.approved.find(params[:id]) if params[:id]
+    @category = Category.visible.find_by(id: params[:category])
+    @title = @shop&.name || @category&.name || (params[:q].present? ? "Resultados de búsqueda" : "Catálogo")
+    @items = @products
+    @items = @items.where(store_id: @shop&.id || params[:store]) if @shop || params[:store].present?
     if params[:category].present?
-      category = Category.visible.find_by(id: params[:category])
-      @category_banners = MarketplaceBanner.visible.where(placement: "category", category_id: category.id).ordered.limit(4) if category && CmsSchema.available?(:marketplace_banners)
-      ids = []
-      if category
-        pending = [category.id]
-        while pending.any?
-          ids.concat(pending)
-          break unless Category.column_names.include?("parent_id")
-          pending = Category.visible.where(parent_id: pending).pluck(:id)
+      ids = [@category&.id].compact
+      if Category.column_names.include?("parent_id")
+        loop do
+          more = Category.visible.where(parent_id: ids).pluck(:id) - ids
+          break if more.empty?
+          ids.concat(more)
         end
       end
-      @products = @products.where(category_id: ids)
+      @items = @items.where(category_id: ids)
     end
-    # Never query Active Storage tables if persistent storage is disabled or not migrated.
-    @products = @products.with_attached_images if StorageReadiness.available?
-    @products = @products.limit(12)
-    @stores = Store.approved.order(:name).limit(8)
+    @items = search(@items) if params[:q].present?
+    @brands = ProductVariant.where(product_id: @items.select(:id)).distinct.pluck(Arel.sql("options->>'brand'")).compact_blank.sort
+    variants = ProductVariant.all
+    variants = variants.where("options->>'brand' = ?", params[:brand]) if params[:brand].present?
+    if params[:q].present? && params[:sort].blank?
+      @items = @items.order(Arel.sql(Product.sanitize_sql_array(["CASE WHEN products.name ILIKE ? THEN 0 ELSE 1 END", pattern])))
+    end
+    variants = variants.where("stock > 0") if params[:stock] == "1"
+    variants = variants.where("price_pyg >= ?", params[:min].to_s.to_i) if params[:min].present?
+    variants = variants.where("price_pyg <= ?", params[:max].to_s.to_i) if params[:max].present?
+    @items = @items.joins("JOIN (#{variants.select('product_id, min(price_pyg) AS starting_price').group(:product_id).to_sql}) prices ON prices.product_id = products.id")
+    @items = @items.order(Arel.sql("prices.starting_price #{params[:sort] == 'asc' ? 'ASC' : 'DESC'}")) if %w[asc desc].include?(params[:sort])
+    @page = params[:page].to_s.to_i.clamp(1, 10000)
+    @items = @items.order(id: :desc).offset((@page - 1) * 20).limit(21).to_a
+    @promos = []
+    if (@shop || @category) && CmsSchema.available?(:marketplace_banners)
+      filter = @shop ? {placement: "store", store_id: @shop.id} : {placement: "category", category_id: @category.id}
+      @promos = MarketplaceBanner.visible.ordered.where(filter).limit(6)
+    end
+  end
+
+  def stores
+    @title = "Comercios de Limpio"
+    @stores = @stores.where("name ILIKE ?", pattern) if params[:q].present?
+  end
+
+  def product
+    @product = @products.find(params[:id])
+    @title = @product.name
+    @variants = @product.product_variants.sort_by { |v| [v.stock.zero? ? 1 : 0, v.price_pyg, v.id] }
+    @variant = @variants.find { |v| v.id.to_s == params[:variant] } || @variants.first
+    @related = @products.where.not(id: @product.id)
+  end
+
+  def suggest
+    return render json: [] if params[:q].blank?
+    data = search(listed).limit(5).map { |p| [p.name, product_path(p)] }
+    data += Category.visible.where("name ILIKE ?", pattern).limit(3).map { |c| ["Categoría · #{c.name}", catalog_path(category: c.id)] }
+    data += Store.approved.where("name ILIKE ?", pattern).limit(3).map { |s| ["Comercio · #{s.name}", shop_path(s)] }
+    render json: data
+  end
+
+  def favorites
+    @title = "Favoritos"
+    @items = @products.where(id: @saved)
+  end
+
+  def favorite
+    id = listed.find(params[:id]).id
+    session[:saved] = @saved.include?(id) ? @saved - [id] : (@saved + [id]).first(40)
+    flash[:alert] = "Podés guardar hasta 40 productos." if !@saved.include?(id) && @saved.size >= 40
+    redirect_back_or_to favorites_path, status: :see_other
+  end
+
+  def cart
+    @title = "Carrito"
+    @lines = ProductVariant.includes(product: :store).where(id: @bag.keys, product_id: listed.select(:id))
+  end
+
+  def change
+    key = params[:variant].to_s
+    if params[:remove]
+      @bag.delete(key)
+    else
+      item = ProductVariant.where(product_id: listed.select(:id)).find(key)
+      quantity = Integer(params[:quantity], exception: false).to_i
+      quantity += @bag.fetch(key, 0) unless params[:replace]
+      unless quantity.between?(1, [item.stock, 999].min) && (@bag.key?(key) || @bag.size < 25) && item.id.to_s == key
+        return redirect_back_or_to cart_path, alert: "Revisá el stock y el límite de 25 artículos distintos.", status: :see_other
+      end
+      @bag[key] = quantity
+    end
+    session[:bag] = @bag
+    redirect_to cart_path, status: :see_other
+  end
+
+  def confirm
+    return head :forbidden unless current_user.customer?
+    items = @bag.map { |id, qty| {variant_id: id, quantity: qty, expected_price: params.fetch(:prices, {})[id].to_s} }
+    order = CheckoutCreator.call(user: current_user, items: items)
+    session.delete(:bag)
+    redirect_to cart_path, notice: "Pedido registrado · Compra Nº #{order.id}", status: :see_other
+  rescue CheckoutCreator::InvalidPurchase, ActiveRecord::RecordNotFound
+    redirect_to cart_path, alert: "Cambió la disponibilidad o el precio. Revisá tu carrito.", status: :see_other
+  end
+
+  private
+
+  def listed
+    Product.where(active: true, store_id: Store.approved.select(:id), category_id: Category.visible.select(:id),
+      id: ProductVariant.select(:product_id))
+  end
+
+  def prepare_market
+    @media = StorageReadiness.available?
+    @products = listed.preload(:store, :category, :product_variants)
+    @products = @products.with_attached_images if @media
+    @stores = Store.approved.order(:name)
+    @stores = @stores.with_attached_logo if @media
+    @categories = Category.visible.order(*(Category.column_names.include?("position") ? [:position, :name] : [:name]))
+    @footer_pages = CmsSchema.available?(:content_pages) ? ContentPage.live.order(:title).limit(12) : []
+    @announcement_content = MarketplaceContent.find_by(key: "home_announcement", active: true) if CmsSchema.available?(:marketplace_contents)
+  end
+
+  def basket
+    @saved = session[:saved] || []
+    @bag = session[:bag] || {}
+  end
+
+  def pattern
+    "%#{Product.sanitize_sql_like(params[:q].to_s.strip.first(100))}%"
+  end
+
+  def search(scope)
+    scope.joins(:store, :category).where("products.name ILIKE :q OR stores.name ILIKE :q OR categories.name ILIKE :q", q: pattern)
   end
 end

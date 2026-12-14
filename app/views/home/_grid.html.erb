@@ -1,0 +1,26 @@
+<% if items.to_a.any? %>
+<section>
+  <% if title.present? %><div class="row"><h2><%= title %></h2><%= link_to "Ver catálogo →", catalog_path %></div><% end %>
+  <p><%= local_assigns[:subtitle] %></p>
+  <div class="goods">
+    <% items.each do |p| %>
+      <% v = p.product_variants.min_by { |x| [x.stock.zero? ? 1 : 0, x.price_pyg] } %>
+      <article>
+        <%= button_to shop_icon(:heart), favorite_path(p), class: "save", aria: {label: "Favorito #{p.name}", pressed: @saved.include?(p.id)} %>
+        <%= link_to product_path(p), class: "photo" do %>
+          <%= @media && p.images.any? ? image_tag(p.images.first, alt: p.name, loading: "lazy") : shop_icon(:bag) %>
+        <% end %>
+        <%= link_to p.store.name, shop_path(p.store), class: "merchant" %>
+        <h3><%= link_to p.name, product_path(p) %></h3>
+        <strong><%= guarani(v.price_pyg) %></strong>
+        <small><%= v.stock.positive? ? "Retiro en tienda" : "Agotado" %></small>
+        <% if p.product_variants.size > 1 %>
+          <%= link_to "Ver opciones", product_path(p), class: "cta" %>
+        <% else %>
+          <%= button_to "Agregar", cart_path, params: {variant: v.id, quantity: 1}, disabled: v.stock.zero?, class: "cta" %>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+</section>
+<% end %>

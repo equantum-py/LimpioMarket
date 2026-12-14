@@ -18,7 +18,7 @@ class HealthController < ApplicationController
     metadata = {
       release_marker: "p0-disabled-storage-adapter",
       deployment_sha: ENV["VERCEL_GIT_COMMIT_SHA"].to_s.first(12).presence,
-      storage_configured: Rails.configuration.active_storage.service == :remote,
+      storage_configured: Rails.configuration.active_storage.service.in?([:remote, :market]),
       media_schema_ready: StorageReadiness.available?
     }
 

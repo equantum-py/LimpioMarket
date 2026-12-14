@@ -15,7 +15,7 @@ class CmsSchema
     conn = ActiveRecord::Base.connection
     table = key.to_s
     result = conn.data_source_exists?(table) &&
-      required.all? { |column| conn.column_exists?(table, column) }
+      (required - conn.columns(table).map(&:name)).empty?
     Rails.logger.warn("LimpioMarket CMS schema pending: #{table}; run bin/rails db:migrate") unless result
     result
   end

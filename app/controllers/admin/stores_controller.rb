@@ -45,7 +45,12 @@ module Admin
     end
 
     def store_params
-      params.require(:store).permit(:name, :status, :commission_bps)
+      params.require(:store).permit(:name, :status, :commission_bps, :description, :address, :contact, :opening_hours, :logo, :cover).tap do |values|
+        [:logo, :cover].each do |key|
+          next unless values[key].present?
+          raise ActionController::BadRequest unless StorageReadiness.available? && MediaUploadSafety.valid?(values[key])
+        end
+      end
     end
   end
 end

@@ -1,0 +1,12 @@
+<% available = categories.where(id: @products.select(:category_id)).to_a %>
+<% if available.any? %>
+  <% covers = @media ? @products.where(category_id: available).reselect("DISTINCT ON (products.category_id) products.*").order(:category_id, id: :desc).index_by(&:category_id) : {} %>
+  <section><h2><%= title %></h2><div class="rail">
+    <% available.each do |c| %>
+      <%= link_to catalog_path(category: c.id), class: "tile" do %>
+        <% photo = covers[c.id]&.images&.first %>
+        <%= photo ? image_tag(photo, alt: "", loading: "lazy") : shop_icon(:grid) %><%= c.name %>
+      <% end %>
+    <% end %>
+  </div></section>
+<% end %>

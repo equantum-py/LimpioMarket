@@ -1,0 +1,25 @@
+<h1>Carrito</h1>
+<% if @bag.empty? %><p class="invite">Tu carrito está vacío. <a href="/catalogo">Explorar catálogo →</a></p><% else %>
+  <% @bag.each do |key,qty| %>
+    <% item = @lines.find { |v| v.id.to_s == key } %>
+    <div class="invite row">
+      <% if item %>
+        <div><%= item.product.store.name %> · <%= item.sku %><h2><%= item.product.name %></h2><%= guarani(item.price_pyg * qty) %></div>
+        <%= form_with url: cart_path, class: "row" do |f| %>
+          <%= f.hidden_field :variant, value: key %><%= f.hidden_field :replace, value: 1 %>
+          <%= f.number_field :quantity, value: qty, min: 1, max: item.stock, required: true, aria: {label: "Cantidad"} %>
+          <%= f.submit "Actualizar" %>
+        <% end %>
+      <% else %>Producto fuera del catálogo<% end %>
+      <%= button_to "Quitar", cart_path, params: {variant: key, remove: 1} %>
+    </div>
+  <% end %>
+  <h2>Total <%= guarani(@lines.sum { |v| v.price_pyg * @bag[v.id.to_s] }) %></h2>
+  <p>Retiro y pago en efectivo en cada comercio.</p>
+  <% if @lines.size != @bag.size || @lines.any? { |v| v.stock < @bag[v.id.to_s] } %>
+    <p role="alert">Revisá las cantidades o quitá los artículos sin stock.</p>
+  <% elsif current_user&.customer? %>
+    <%= button_to "Confirmar pedido", confirm_path, params: {prices: @lines.to_h { |v| [v.id,v.price_pyg] }}, class: "cta" %>
+  <% elsif !user_signed_in? %><%= link_to "Ingresar para comprar", new_user_session_path, class: "cta" %>
+  <% else %><p>Necesitás una cuenta de comprador.</p><% end %>
+<% end %>

@@ -3,5 +3,12 @@
   <p><%= form.label :name, "Nombre" %><%= form.text_field :name, required: true %></p>
   <p><%= form.label :status, "Estado" %><%= form.select :status, Store.statuses.keys %></p>
   <p><%= form.label :commission_bps, "Comisión (puntos básicos)" %><%= form.number_field :commission_bps, min: 0, max: 10000, required: true %></p>
+  <p><%= form.label :description, "Descripción pública" %><%= form.text_area :description %></p>
+  <% {address: "Ubicación", opening_hours: "Horarios", contact: "Contacto público"}.each do |key,label| %>
+    <p><%= form.label key, label %><%= form.text_field key, maxlength: 200 %></p>
+  <% end %>
+  <% if StorageReadiness.available? %>
+    <% {logo: "Logo", cover: "Portada"}.each do |key,label| %><p><%= form.label key, label %><%= form.file_field key, accept: "image/jpeg,image/png,image/webp" %></p><% end %>
+  <% end %>
   <%= form.submit "Guardar comercio" %>
 <% end %>

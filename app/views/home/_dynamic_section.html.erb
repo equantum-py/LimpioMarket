@@ -1,48 +1,18 @@
+<% select_items = ->(scope) { (section.selected_ids.any? ? scope.where(id: section.selected_ids) : scope).limit(section.item_limit) } %>
+<div class="lm-dynamic-section">
 <% case section.kind %>
 <% when "carousel", "banners" %>
-  <% banners = MarketplaceBanner.visible.where(placement: section.kind == "carousel" ? "home_carousel" : "campaign").ordered.limit(section.item_limit) %>
-  <% if banners.any? %>
-    <section class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Campañas" %></h2></div>
-    <div class="lm-banner-track" tabindex="0">
-      <% banners.each do |banner| %><article class="lm-commercial-banner">
-        <% if StorageReadiness.available? && (banner.desktop_image.attached? || banner.mobile_image.attached?) %><picture><% if banner.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
-        <%= image_tag (banner.desktop_image.attached? ? banner.desktop_image : banner.mobile_image), alt: banner.title, loading: "lazy" %></picture><% end %>
-        <div class="lm-commercial-banner-copy"><h3><%= banner.title %></h3><p><%= banner.description %></p>
-        <% if banner.button_url.present? %><%= link_to banner.button_label.presence || "Ver", banner.button_url, class: "primary" %><% end %></div>
-      </article><% end %>
-    </div></section>
-  <% end %>
+  <%= render "placement_banners", title: section.title, banners: @banners.where(placement: section.kind == "carousel" ? "home_carousel" : "campaign").limit(section.item_limit), lead: section.kind == "carousel" %>
 <% when "featured_categories" %>
-  <% category_order = Category.column_names.include?("position") ? [:position, :name] : [:name] %>
-  <% categories = Category.visible.where(id: section.selected_ids).order(*category_order).limit(section.item_limit) %>
-  <% categories = Category.visible.order(*category_order).limit(section.item_limit) if categories.empty? && section.selected_ids.empty? %>
-  <% if categories.any? %><section id="<%= section.id == @first_dynamic_categories ? "categorias" : "seccion-#{section.id}" %>" class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Categorías destacadas" %></h2></div><div class="category-grid">
-    <% categories.each do |category| %><%= link_to category.name, root_path(category: category.id, anchor: "productos"), class: "category" %><% end %>
-  </div></section><% end %>
+  <%= render "categories", title: section.title, categories: select_items.call(@categories) %>
 <% when "featured_stores" %>
-  <% stores = Store.approved.where(id: section.selected_ids).order(:name).limit(section.item_limit) %>
-  <% stores = Store.approved.order(:name).limit(section.item_limit) if stores.empty? && section.selected_ids.empty? %>
-  <% if stores.any? %><section id="<%= section.id == @first_dynamic_stores ? "comercios" : "seccion-#{section.id}" %>" class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Comercios destacados" %></h2></div><div class="category-grid"><% stores.each do |store| %><article class="category"><%= store.name %></article><% end %></div></section><% end %>
+  <%= render "shops", title: section.title, stores: select_items.call(@stores) %>
 <% when "featured_products", "selected_products", "newest_products" %>
-  <% products = Product.joins(:store, :category).where(active: true, stores: {status: Store.statuses[:approved]}) %>
-  <% products = products.where(categories: {active: true}) if Category.column_names.include?("active") %>
-  <% products = products.where(id: section.selected_ids) if section.kind == "selected_products" %>
-  <% products = products.order(created_at: :desc).limit(section.item_limit).includes(:store, :product_variants) %>
-  <% products = products.with_attached_images if StorageReadiness.available? %>
-  <% if products.any? %><section id="<%= section.id == @first_dynamic_products ? "productos" : "seccion-#{section.id}" %>" class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title.presence || "Productos seleccionados" %></h2></div><div class="product-grid">
-  <% products.each do |product| %><article class="product-card">
-    <div class="product-image"><% if StorageReadiness.available? && product.images.attached? %><%= image_tag product.images.first, alt: product.name, loading: "lazy" %><% else %><span>Sin fotografía</span><% end %></div>
-    <div class="product-info"><small><%= product.store.name %></small><h3><%= product.name %></h3>
-    <% variant = product.product_variants.select { |v| v.stock.positive? }.min_by(&:price_pyg) %>
-    <% if variant %><strong>Gs. <%= number_with_delimiter(variant.price_pyg, delimiter: ".") %></strong><% else %><span>Sin stock</span><% end %></div>
-  </article><% end %></div></section><% end %>
-<% when "benefits", "text_image" %>
-  <% if section.title.present? || section.description.present? || section.media_asset.present? %>
-  <section class="section lm-dynamic-section lm-text-image-section">
-    <div><div class="section-head"><h2><%= section.title %></h2></div><p><%= section.description %></p></div>
-    <% if section.kind == "text_image" && section.media_asset&.file&.attached? && StorageReadiness.available? %>
-      <%= image_tag section.media_asset.file, alt: section.media_asset.alt_text.presence || section.title, loading: "lazy", class: "lm-section-illustration" %>
-    <% end %>
-  </section>
+  <% unless section.kind == "selected_products" && section.selected_ids.empty? %>
+    <%= render "grid", items: select_items.call(@products.order(id: :desc)), title: section.title, subtitle: section.description %>
+  <% end %>
+<% else %>
+  <section class="invite"><h2><%= section.title %></h2><p><%= section.description %></p>
+  <% if @media && section.media_asset&.file&.attached? %><%= image_tag section.media_asset.file, alt: section.media_asset.alt_text, loading: "lazy" %><% end %></section>
 <% end %>
-<% end %>
+</div>

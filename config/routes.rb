@@ -1,6 +1,19 @@
 Rails.application.routes.draw do
+  if Rails.configuration.active_storage.service == :market
+    post "/rails/active_storage/direct_uploads", to: ->(_env) { [404, {}, []] }
+  end
   devise_for :users, controllers: { registrations: "registrations" }
   root to: "home#index"
+  get "catalogo", to: "home#catalog", as: :catalog
+  get "productos/:id", to: "home#product", as: :product
+  get "comercios", to: "home#stores", as: :shops
+  get "comercios/:id", to: "home#catalog", as: :shop
+  get "sugerencias", to: "home#suggest"
+  get "favoritos", to: "home#favorites", as: :favorites
+  post "favoritos/:id", to: "home#favorite", as: :favorite
+  get "carrito", to: "home#cart", as: :cart
+  post "carrito", to: "home#change"
+  post "confirmar", to: "home#confirm", as: :confirm
   get "healthz", to: "health#show"
   namespace :admin do
     root to: "dashboard#index"

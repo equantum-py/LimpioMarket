@@ -1,0 +1,3 @@
+<h1>Favoritos</h1>
+<%= render "grid", items: @items, title: nil %>
+<% if @items.empty? %><p class="invite">Guardá tus productos con el corazón. <a href="/catalogo">Explorar catálogo →</a></p><% end %>

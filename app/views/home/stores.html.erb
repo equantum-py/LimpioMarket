@@ -1,0 +1,4 @@
+<h1><%= @title %></h1>
+<form class="filters"><%= search_field_tag :q, params[:q], placeholder: "Nombre del comercio", aria: {label: "Nombre del comercio"} %><button class="cta">Buscar</button></form>
+<%= render "shops", stores: @stores, title: nil %>
+<% if @stores.empty? %><p class="invite">No hay comercios para mostrar. <a href="/#vender">Conocé el acceso para vendedores →</a></p><% end %>

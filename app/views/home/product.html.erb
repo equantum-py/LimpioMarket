@@ -1,0 +1,32 @@
+<% photos = @media ? @product.images.to_a : [] %>
+<% content_for :og_image, url_for(photos.first) if photos.any? %>
+<section class="detail">
+  <div>
+    <% if photos.any? %>
+      <button class="photo" data-zoom aria-label="Ampliar foto"><%= image_tag photos.first, alt: @title %></button>
+      <div class="rail"><% photos.each do |photo| %><button data-thumb><%= image_tag photo, alt: @title, width: 72, loading: "lazy" %></button><% end %></div>
+      <dialog><button onclick="this.parentNode.close()">Cerrar ×</button><%= image_tag photos.first, alt: @title %></dialog>
+    <% else %><div class="photo"><%= shop_icon(:bag) %></div><% end %>
+  </div>
+  <div>
+    <%= link_to @product.store.name, shop_path(@product.store), class: "merchant" %>
+    <h1><%= @title %></h1>
+    <strong><%= guarani(@variant.price_pyg) %></strong>
+    <p><%= @product.description %></p>
+    <div class="rail">
+      <% @variants.each do |v| %><%= link_to v.options.present? ? v.options.values.join(" · ") : v.sku, product_path(@product, variant: v.id), class: "tile", aria: {current: @variant == v} %><% end %>
+    </div>
+    <p><%= @variant.stock.positive? ? "#{@variant.stock} disponibles · Retiro en tienda" : "Agotado" %></p>
+    <%= button_to @saved.include?(@product.id) ? "Quitar de favoritos" : "Guardar en favoritos", favorite_path(@product) %>
+    <% if @variant.stock.positive? %>
+      <%= form_with url: cart_path, class: "purchase row" do |f| %>
+        <%= f.hidden_field :variant, value: @variant.id %>
+        <%= f.number_field :quantity, min: 1, max: [999,@variant.stock].min, value: 1, required: true, aria: {label: "Cantidad"} %>
+        <%= f.submit "Agregar al carrito", class: "cta" %>
+      <% end %>
+    <% end %>
+  </div>
+</section>
+<%= render "grid", items: @related.where(store_id: @product.store_id).limit(5), title: "Más de este comercio" %>
+<%= render "grid", items: @related.where(category_id: @product.category_id).where.not(store_id: @product.store_id).limit(5), title: "Productos relacionados" %>
+<script type="application/ld+json"><%= raw json_escape({"@context":"https://schema.org","@type":"Product",name:@title,image:photos.map { |photo| url_for(photo) },sku:@variant.sku,offers:{"@type":"Offer",priceCurrency:"PYG",price:@variant.price_pyg,availability:"https://schema.org/#{@variant.stock.positive? ? 'InStock' : 'OutOfStock'}"}}.to_json) %></script>

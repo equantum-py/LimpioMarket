@@ -1,0 +1,54 @@
+<script type="application/ld+json"><%= raw json_escape({"@context":"https://schema.org","@type":"Organization",name:"LimpioMarket",url:root_url}.to_json) %></script>
+<% if @title %>
+<script type="application/ld+json"><%= raw json_escape({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Inicio",item:root_url},{"@type":"ListItem",position:2,name:@title,item:request.original_url}]}.to_json) %></script>
+<% end %>
+<div class="lm-shop">
+  <div class="lm-strip"><div class="bounds row"><span>Limpio, Paraguay</span><%= @announcement_content&.title.presence || "Comprá cerca, comprá local" %></div></div>
+  <header>
+    <div class="bounds row mast">
+      <a class="wordmark" href="/"><%= shop_icon(:bag) %>Limpio<b>Market</b></a>
+      <form action="<%= catalog_path %>" class="finder" role="search">
+        <input type="search" name="q" value="<%= params[:q] %>" placeholder="Buscar productos, categorías o comercios" aria-label="Buscar productos, categorías o comercios" autocomplete="off" maxlength="100">
+        <button aria-label="Buscar"><%= shop_icon(:search) %></button><div class="suggest" aria-live="polite" hidden></div>
+      </form>
+      <details class="profile"><summary><%= shop_icon(:user) %><span>Mi cuenta</span></summary>
+        <div class="fly">
+          <% if user_signed_in? %>
+            <%= link_to "Administración", admin_root_path if current_user.super_admin? %>
+            <%= link_to "Mi comercio", seller_root_path if current_user.seller? %>
+            <%= link_to "Editar perfil", edit_user_registration_path %>
+            <%= button_to "Salir", destroy_user_session_path, method: :delete %>
+          <% else %>
+            <%= link_to "Ingresar", new_user_session_path %><%= link_to "Crear cuenta", new_user_registration_path %>
+          <% end %>
+        </div>
+      </details>
+      <a href="/favoritos" aria-label="Favoritos"><%= shop_icon(:heart) %><sup><%= @saved.size %></sup></a>
+      <a href="/carrito" aria-label="Carrito"><%= shop_icon(:bag) %><sup><%= @bag.values.sum %></sup></a>
+    </div>
+    <nav class="bounds row desk">
+      <details><summary><%= shop_icon(:grid) %> Categorías ⌄</summary><div class="fly">
+        <%= link_to "Todo el catálogo", catalog_path %>
+        <% @categories.each do |c| %><%= link_to c.name, catalog_path(category: c.id), class: "category" %><% end %>
+      </div></details>
+      <%= link_to "Productos", catalog_path %><%= link_to "Comercios", shops_path %>
+      <%= link_to "Quiero vender →", root_path(anchor: "vender") %>
+    </nav>
+  </header>
+  <main class="bounds">
+    <% if @title %><nav class="crumb"><a href="/">Inicio</a> / <%= link_to "Catálogo", catalog_path %> / <%= @title %></nav><% end %>
+    <%= yield %>
+  </main>
+  <footer><div class="bounds row">
+    <details><summary>Cómo comprar</summary><p>Elegí los productos, revisá el carrito e ingresá con tu cuenta de comprador. Confirmá el pedido y pagá en efectivo al retirar en cada comercio.</p></details>
+    <strong>LimpioMarket · Paraguay</strong>
+    <a href="/catalogo">Catálogo</a><a href="/comercios">Comercios</a><a href="/#vender">Vender en Limpio</a>
+    <% @footer_pages.each do |p| %><%= link_to p.title, public_page_path(slug: p.slug) %><% end %>
+  </div></footer>
+  <nav class="dock" aria-label="Navegación móvil">
+    <% [[:home,"Inicio","/"],[:grid,"Categorías","/catalogo#filtros"],[:shop,"Comercios","/comercios"],[:bag,"Carrito","/carrito"]].each do |icon,label,path| %>
+      <a href="<%= path %>" class="<%= 'here' if request.path == path.split('#').first %>"><%= shop_icon(icon) %><%= label %></a>
+    <% end %>
+    <button data-account><%= shop_icon(:user) %>Mi cuenta</button>
+  </nav>
+</div>

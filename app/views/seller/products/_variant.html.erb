@@ -1,4 +1,5 @@
 <%= form_with model: variant, url: (variant.persisted? ? seller_product_variant_path(@product, variant) : seller_product_variants_path(@product)) do |f| %>
+  <p><%= f.label :brand, "Marca" %><%= f.text_field :brand, maxlength: 80 %></p>
   <p><%= f.label :sku, "SKU" %><%= f.text_field :sku, required: true %></p>
   <p><%= f.label :price_pyg, "Precio Gs." %><%= f.number_field :price_pyg, min: 0, step: 1, required: true %></p>
   <% if variant.persisted? %>

@@ -1,4 +1,5 @@
 class ProductVariant < ApplicationRecord
+  store_accessor :options, :brand
   belongs_to :product
   belongs_to :store
   has_many :inventory_movements, dependent: :restrict_with_error
