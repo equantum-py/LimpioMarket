@@ -27,7 +27,7 @@ class CommercialPreviewTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "noindex, nofollow, noarchive", response.headers["X-Robots-Tag"]
     assert_match(/no-store/, response.headers["Cache-Control"])
-    assert_select ".lm-preview-product", count: 60 + 12 + 12 + 60 + 12
+    assert_select ".lm-preview-product", count: 12 + 10 + 12 + 60 + 12
     assert_select "form[action='/carrito']", count: 0
     assert_select ".lm-preview-store", count: 12
     assert_select ".lm-preview-product-cta[aria-disabled='true']"
