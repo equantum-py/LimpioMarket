@@ -1,6 +1,6 @@
 <section class="workspace-surface workspace-form-surface">
   <h2>Configuración de la sección</h2>
-  <%= form_with model: [:admin, @content] do |form| %>
+  <%= form_with model: @content, url: (@content.persisted? ? admin_content_path(@content) : admin_contents_path), method: (@content.persisted? ? :patch : :post) do |form| %>
     <% if @content.errors.any? %><p role="alert"><%= @content.errors.full_messages.to_sentence %></p><% end %>
     <% if @content.persisted? %><p><strong><%= @content.key == "home_hero" ? "Banner principal" : "Aviso superior" %></strong></p><% else %>
       <%= form.hidden_field :key %>
