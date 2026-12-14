@@ -107,6 +107,9 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert_select "source[media='(max-width: 768px)']", minimum: 1
     assert_select "a.lm-banner-image-link[href='/#productos']", minimum: 1
     assert_select ".lm-commercial-banner.lm-banner-with-image .lm-commercial-banner-copy", count: 0
+    patch admin_banner_path(banner), params: {marketplace_banner: {published: "1"}, remove_desktop_image: "1"}
+    assert_response :unprocessable_entity
+    assert banner.reload.desktop_image.attached?
 
     patch admin_banner_path(banner), params: {marketplace_banner: {
       desktop_image: upload.call("desktop-nuevo.png"),
