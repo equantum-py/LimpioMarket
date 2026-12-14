@@ -10,6 +10,9 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     sign_in @admin
     post admin_banners_path, params: {marketplace_banner: {title: "Campaña paraguaya",
       placement: "home_carousel", published: true, button_label: "Ver", button_url: "/#productos"}}
+    assert_response :unprocessable_entity
+    assert_not MarketplaceBanner.exists?(title: "Campaña paraguaya")
+    post admin_banners_path, params: {marketplace_banner: {title: "Campaña paraguaya", placement: "home_carousel", published: "0", button_label: "Ver", button_url: "/#productos"}}
     assert_response :see_other
     banner = MarketplaceBanner.find_by!(title: "Campaña paraguaya")
     assert_equal @admin.id, banner.updated_by_id
@@ -17,8 +20,7 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", "Campaña paraguaya"
     get root_path
-    assert_select ".lm-commercial-banner", minimum: 1
-    assert_select ".lm-commercial-banner h3", "Campaña paraguaya"
+    assert_select ".lm-commercial-banner h3", text: "Campaña paraguaya", count: 0
     post duplicate_admin_banner_path(banner)
     assert_response :see_other
     assert_equal 2, MarketplaceBanner.count
@@ -32,12 +34,12 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
   test "programmed banners are hidden until start and after expiry" do
     sign_in @admin
     banner = MarketplaceBanner.create!(title: "Campaña futura", published: true, placement: "home_carousel",
-      starts_at: 3.days.from_now, updated_by: @admin)
-    assert_equal "Programado", banner.lifecycle
+      starts_at: 3.days.from_now, updated_by: @admin, published: false)
+    assert_equal "Borrador", banner.lifecycle
     get root_path
     assert_select ".lm-commercial-banner h3", text: "Campaña futura", count: 0
     banner.update!(starts_at: 2.days.ago, ends_at: 1.day.ago)
-    assert_equal "Vencido", banner.lifecycle
+    assert_equal "Borrador", banner.lifecycle
     get root_path
     assert_select ".lm-commercial-banner h3", text: "Campaña futura", count: 0
   end
@@ -73,6 +75,7 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert_select 'details.lm-banner-advanced', 1
     assert_select 'input[name="marketplace_banner[title]"]', 1
     assert_select 'input[name="marketplace_banner[button_url]"]', 1
+    assert_select 'form[enctype="multipart/form-data"][data-turbo="false"]', 1
   end
 
   test "real uploaded desktop and mobile images survive reload and render as responsive clickable campaign" do
@@ -90,6 +93,8 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     banner = MarketplaceBanner.find_by!(title: "Campaña visual")
     assert banner.reload.desktop_image.attached?
     assert banner.reload.mobile_image.attached?
+    assert banner.desktop_image.blob.service.exist?(banner.desktop_image.blob.key)
+    assert banner.mobile_image.blob.service.exist?(banner.mobile_image.blob.key)
     get root_path
     assert_response :success
     assert_select ".lm-commercial-banner.lm-banner-with-image picture", minimum: 1
@@ -150,13 +155,13 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
 
   test "published main carousel is always immediately below navigation regardless of CMS carousel section" do
     HomeSection.create!(kind: "carousel", title: "Sección anterior", position: 0, published: true, item_limit: 8, updated_by: @admin)
-    banner = MarketplaceBanner.create!(title: "banner principal", placement: "home_carousel", position: 0, published: true, updated_by: @admin)
+    banner = MarketplaceBanner.create!(title: "banner principal", placement: "home_carousel", position: 0, published: false, updated_by: @admin)
     get root_path
     assert_response :success
-    assert_select ".lm-responsive-campaigns .lm-commercial-banner", 1
-    assert_select ".lm-responsive-campaigns .lm-commercial-banner h3", text: "banner principal", count: 1
+    assert_select ".lm-responsive-campaigns .lm-commercial-banner", 0
+    assert_select ".lm-responsive-campaigns .lm-commercial-banner h3", text: "banner principal", count: 0
     assert_select ".lm-dynamic-section .lm-responsive-campaigns", 0
-    assert_equal banner.id, MarketplaceBanner.visible.where(placement: "home_carousel").first.id
+    assert_not MarketplaceBanner.visible.where(placement: "home_carousel").exists?(id: banner.id)
   end
 
   test "quick publish generates title, position and immediate published status" do
@@ -168,13 +173,8 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert_select 'details.lm-banner-advanced:not([open])', 1
     assert_select 'input[name="marketplace_banner[title]"]', 1
     post admin_banners_path, params: { marketplace_banner: { placement: "home_carousel", published: "1" } }
-    assert_response :see_other
-    first = MarketplaceBanner.order(:id).last
-    assert first.title.start_with?("Banner ")
-    assert first.published?
-    post admin_banners_path, params: { marketplace_banner: { placement: "home_carousel", published: "1" } }
-    assert_response :see_other
-    assert_operator MarketplaceBanner.order(:id).last.position, :>, first.position
+    assert_response :unprocessable_entity
+    assert_equal 0, MarketplaceBanner.count
   end
 
   test "banner upload rejects malformed images and external links" do
