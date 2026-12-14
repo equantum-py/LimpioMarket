@@ -1,0 +1,31 @@
+<section class="lm-preopening-catalog" aria-label="Catálogo demostrativo">
+  <% if @demo_shop %>
+    <div class="lm-demo-store-hero">
+      <%= image_tag @demo_shop[:image], alt: "", loading: "eager" %>
+      <div><small>Comercio de ejemplo</small><h1><%= @demo_shop[:name] %></h1>
+        <p><%= @demo_shop[:sector] %> · Ubicación de referencia: Limpio, Paraguay</p>
+        <p>Esta tienda es demostrativa. No recibe pedidos.</p>
+      </div>
+    </div>
+  <% else %><h1>Explorá el catálogo</h1><% end %>
+  <p class="lm-demo-disclaimer">Catálogo de demostración · Precios de referencia · No se realizan compras ni pedidos.</p>
+  <details id="filtros" open>
+    <summary>Buscar, filtrar y ordenar</summary>
+    <%= form_with url: (@demo_shop ? shop_path("demo-#{@demo_shop[:id]}") : catalog_path), method: :get, class: "filters", data: {turbo: false} do %>
+      <%= search_field_tag :q, params[:q], placeholder: "Buscar productos", aria: {label: "Buscar productos"} %>
+      <%= select_tag :category, options_for_select(@demo_categories.each_with_index.map { |c, i| [c[0], i] }, params[:category]), include_blank: "Todas las categorías", aria: {label: "Categoría"} %>
+      <% unless @demo_shop %><%= select_tag :store, options_for_select(@demo_stores.map { |s| [s[:name], s[:id]] }, params[:store]), include_blank: "Todos los comercios", aria: {label: "Comercio"} %><% end %>
+      <%= number_field_tag :min, params[:min], min: 0, placeholder: "Desde Gs.", aria: {label: "Precio mínimo"} %>
+      <%= number_field_tag :max, params[:max], min: 0, placeholder: "Hasta Gs.", aria: {label: "Precio máximo"} %>
+      <%= select_tag :sort, options_for_select([["Relevancia", ""], ["Más nuevos", "new"], ["Menor precio", "asc"], ["Mayor precio", "desc"]], params[:sort]), aria: {label: "Orden"} %>
+      <button class="cta" type="submit">Aplicar</button><%= link_to "Limpiar", @demo_shop ? shop_path("demo-#{@demo_shop[:id]}") : catalog_path %>
+    <% end %>
+  </details>
+  <p class="lm-demo-results"><%= @demo_total %> productos de referencia</p>
+  <%= render "grid", items: @demo_items, title: nil %>
+  <% if @demo_items.empty? %><p class="lm-home-empty">No hay productos de ejemplo que coincidan con esta búsqueda.</p><% end %>
+  <nav class="row" aria-label="Paginación">
+    <% if @page > 1 %><%= link_to "← Anterior", url_for(request.query_parameters.merge(page: @page - 1).merge(only_path: true)) %><% end %>
+    <% if @demo_total > @page * 20 %><%= link_to "Siguiente →", url_for(request.query_parameters.merge(page: @page + 1).merge(only_path: true)) %><% end %>
+  </nav>
+</section>
