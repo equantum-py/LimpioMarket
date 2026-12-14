@@ -13,6 +13,6 @@ class SessionTest < ActionDispatch::IntegrationTest
     delete destroy_user_session_path
     assert_response :redirect
     get root_path
-    assert_select "a[href=?]", new_user_session_path, text: "Ingresar"
+    assert_select "a[href=?]", new_user_session_path, text: "Acceder"
   end
 end
