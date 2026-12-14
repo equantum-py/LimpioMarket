@@ -8,7 +8,7 @@ class Category < ApplicationRecord
   validate :prevent_cycles
 
   # Compatibility with the original category schema until the additive hierarchy migration runs.
-  scope :visible, -> { column_names.include?("active") ? where(active: true) : all }
+  scope :visible, -> { Category.column_names.include?("active") ? where(active: true) : all }
 
   private
 
