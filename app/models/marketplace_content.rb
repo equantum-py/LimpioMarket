@@ -1,5 +1,5 @@
 class MarketplaceContent < ApplicationRecord
-  KEYS = %w[home_hero home_announcement].freeze
+  KEYS = %w[home_hero home_announcement preopening_mode].freeze
   has_one_attached :image
   validate :storage_ready_for_image
   belongs_to :updated_by, class_name: "User", optional: true
