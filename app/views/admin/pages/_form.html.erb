@@ -1,0 +1,14 @@
+<section class="workspace-surface workspace-form-surface">
+<%= form_with model: @page, url: (@page.persisted? ? admin_page_path(@page) : admin_pages_path), method: (@page.persisted? ? :patch : :post) do |f| %>
+<% if @page.errors.any? %><p role="alert"><%= @page.errors.full_messages.to_sentence %></p><% end %>
+<h2>Contenido</h2>
+<p><%= f.label :title, "Título" %><%= f.text_field :title, maxlength: 150, required: true %></p>
+<p><%= f.label :slug, "URL amigable" %><%= f.text_field :slug, placeholder: "como-comprar", required: true %></p>
+<p><%= f.label :body, "Contenido HTML permitido: párrafos, títulos, listas y enlaces" %><%= f.text_area :body, rows: 15, maxlength: 30000 %></p>
+<h2>SEO</h2>
+<p><%= f.label :seo_title, "Título SEO" %><%= f.text_field :seo_title, maxlength: 70 %></p>
+<p><%= f.label :meta_description, "Meta descripción" %><%= f.text_area :meta_description, maxlength: 160, rows: 3 %></p>
+<p class="workspace-description">Vista previa del buscador: <%= @page.seo_title.presence || @page.title.presence || "Título" %> · <%= @page.meta_description.presence || "Descripción de la página" %></p>
+<p><%= f.check_box :published %><%= f.label :published, "Publicar esta página" %></p>
+<%= f.submit "Guardar página" %>
+<% end %></section>

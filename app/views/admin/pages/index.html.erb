@@ -1,0 +1,8 @@
+<% content_for :workspace_title, "Páginas" %><main class="admin-content">
+<div class="workspace-section-head"><div><h1>Páginas informativas</h1><p class="workspace-description">Información pública, preguntas frecuentes y políticas. Publicá textos legales solo después de su aprobación.</p></div><%= link_to "+ Nueva página", new_admin_page_path, class: "workspace-button primary" %></div>
+<section class="workspace-surface" style="padding:0">
+<% if @pages.empty? %><div class="workspace-empty"><strong>Sin páginas</strong>Creá un borrador para comenzar.</div><% else %>
+<div class="workspace-table-shell"><table><thead><tr><th>Página</th><th>URL</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+<% @pages.each do |page| %><tr><td><strong><%= page.title %></strong></td><td>/paginas/<%= page.slug %></td><td><%= admin_status(page.published? ? "active" : "inactive") %></td>
+<td><div class="workspace-actions"><%= link_to "Editar", edit_admin_page_path(page) %><%= link_to "Previsualizar", admin_page_path(page) %><%= button_to "Eliminar", admin_page_path(page), method: :delete, form: { data: {turbo_confirm: "¿Eliminar esta página?"} } %></div></td></tr><% end %></tbody></table></div><% end %>
+</section></main>

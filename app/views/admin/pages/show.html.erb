@@ -1,0 +1,2 @@
+<% content_for :workspace_title, "Previsualización" %><main class="admin-content"><div class="workspace-section-head"><h1><%= @page.title %></h1><%= link_to "Editar", edit_admin_page_path(@page), class: "workspace-button" %></div>
+<section class="workspace-surface"><p><%= admin_status(@page.published? ? "active" : "inactive") %></p><div class="lm-page-body"><%= @page.safe_body %></div></section></main>

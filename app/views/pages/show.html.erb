@@ -1,0 +1,8 @@
+<% content_for :page_title, @page.seo_title.presence || @page.title %>
+<% content_for :page_description, @page.meta_description.presence || @page.body.to_s.gsub(/<[^>]+>/, " ").squish.first(160) %>
+<% content_for :page_url, request.original_url %>
+<main class="wrap lm-content-page">
+<nav><%= link_to "Inicio", root_path %> / <%= @page.title %></nav>
+<h1><%= @page.title %></h1>
+<div class="lm-page-body"><%= @page.safe_body %></div>
+</main>
