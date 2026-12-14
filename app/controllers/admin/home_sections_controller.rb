@@ -73,7 +73,7 @@ module Admin
     end
 
     def section_params
-      params.require(:home_section).permit(:kind, :title, :description, :position, :item_limit, :published, :selected_ids)
+      params.require(:home_section).permit(:kind, :title, :description, :position, :item_limit, :published, :selected_ids, selected_ids: [])
     end
   end
 end

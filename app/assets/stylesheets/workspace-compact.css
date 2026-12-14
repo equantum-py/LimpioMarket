@@ -67,3 +67,9 @@ body:not(.workspace-page) .workspace-flash-dismiss{background:transparent;border
 .workspace-media-upload-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px}
 .workspace-media-upload-item span{display:block;margin-top:4px;overflow-wrap:anywhere}
 .workspace-drop-target.is-drop-hover{border-color:#28543a!important;background:#e9f6ee!important}
+
+[data-cms-section-picker]{display:grid;gap:12px;margin-bottom:12px}
+[data-picker-kind] select[multiple]{width:100%;min-height:150px;border-radius:8px;border:1px solid #cdd8d0;padding:5px;font-size:13px}
+[data-picker-kind] select[multiple] option{padding:6px 8px}
+[data-picker-kind] input[type=search]{width:100%;margin-bottom:8px}
+[data-picker-kind][hidden]{display:none!important}

@@ -6,6 +6,24 @@
 <p><%= f.label :description, "Descripción" %><%= f.text_area :description, maxlength: 700 %></p>
 <p><%= f.label :position, "Orden" %><%= f.number_field :position, min: 0 %></p>
 <p><%= f.label :item_limit, "Cantidad máxima" %><%= f.number_field :item_limit, min: 1, max: 24 %></p>
-<p><%= label_tag "home_section_selected_ids", "IDs seleccionados (productos, categorías o comercios según el bloque, separados por comas)" %><%= text_field_tag "home_section[selected_ids]", @section.selected_ids.join(", "), id: "home_section_selected_ids", placeholder: "Ejemplo: 12, 15, 27" %></p>
+<div data-cms-section-picker>
+  <p class="workspace-description">Elegí los registros que querés destacar. Los bloques automáticos se completan con contenido real del marketplace.</p>
+  <input type="hidden" name="home_section[selected_ids][]" value="">
+  <div data-picker-kind="selected_products" <%= "hidden" unless @section.kind == "selected_products" %>>
+    <label for="cms-selected-products">Seleccionar productos</label>
+    <input type="search" data-picker-search placeholder="Filtrar productos por nombre" aria-label="Filtrar productos">
+    <%= select_tag "home_section[selected_ids][]", options_from_collection_for_select(Product.joins(:store).where(stores: {status: Store.statuses[:approved]}).order(:name).limit(500), :id, :name, @section.kind == "selected_products" ? @section.selected_ids : []), multiple: true, size: 8, id: "cms-selected-products", data: {picker_options: "true"}, disabled: @section.kind != "selected_products" %>
+  </div>
+  <div data-picker-kind="featured_categories" <%= "hidden" unless @section.kind == "featured_categories" %>>
+    <label for="cms-selected-categories">Seleccionar categorías</label>
+    <input type="search" data-picker-search placeholder="Filtrar categorías" aria-label="Filtrar categorías">
+    <%= select_tag "home_section[selected_ids][]", options_from_collection_for_select(Category.visible.order(:name), :id, :name, @section.kind == "featured_categories" ? @section.selected_ids : []), multiple: true, size: 8, id: "cms-selected-categories", data: {picker_options: "true"}, disabled: @section.kind != "featured_categories" %>
+  </div>
+  <div data-picker-kind="featured_stores" <%= "hidden" unless @section.kind == "featured_stores" %>>
+    <label for="cms-selected-stores">Seleccionar comercios</label>
+    <input type="search" data-picker-search placeholder="Filtrar comercios" aria-label="Filtrar comercios">
+    <%= select_tag "home_section[selected_ids][]", options_from_collection_for_select(Store.approved.order(:name), :id, :name, @section.kind == "featured_stores" ? @section.selected_ids : []), multiple: true, size: 8, id: "cms-selected-stores", data: {picker_options: "true"}, disabled: @section.kind != "featured_stores" %>
+  </div>
+</div>
 <p><%= f.check_box :published %><%= f.label :published, "Publicar esta sección" %></p><%= f.submit "Guardar" %>
 <% end %></section>
