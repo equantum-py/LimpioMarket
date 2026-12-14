@@ -1,0 +1,9 @@
+<% content_for :workspace_title, "Editar imagen" %>
+<main class="admin-content"><div class="workspace-section-head"><h1>Editar imagen</h1><%= link_to "Volver", admin_media_assets_path, class: "workspace-button" %></div>
+<section class="workspace-surface workspace-form-surface">
+<%= form_with model: @asset, url: admin_media_asset_path(@asset), method: :patch do |f| %>
+<% if @asset.errors.any? %><p role="alert"><%= @asset.errors.full_messages.to_sentence %></p><% end %>
+<p><%= f.label :name, "Nombre" %><%= f.text_field :name, required: true, maxlength: 140 %></p>
+<p><%= f.label :alt_text, "Texto alternativo" %><%= f.text_field :alt_text, maxlength: 250 %></p>
+<%= f.submit "Guardar cambios" %>
+<% end %></section></main>

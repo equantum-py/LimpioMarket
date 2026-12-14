@@ -33,6 +33,7 @@
       <div class="workspace-nav-group"><span class="workspace-nav-caption">CONTENIDO</span>
         <%= admin_nav_link("Contenido", admin_contents_path, :layers, active: controller_path == "admin/contents") %>
         <%= admin_nav_link("Banners", admin_banners_path, :layers, active: controller_path == "admin/banners") %>
+        <%= admin_nav_link("Biblioteca multimedia", admin_media_assets_path, :box, active: controller_path == "admin/media_assets") %>
       </div>
     <% end %>
     <div class="workspace-nav-footer">
