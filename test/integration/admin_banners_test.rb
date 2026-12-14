@@ -205,6 +205,9 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     post admin_banners_path, params: { marketplace_banner: { placement: "home_carousel", published: "1" } }
     assert_response :unprocessable_entity
     assert_equal 0, MarketplaceBanner.count
+    post admin_banners_path, params: { marketplace_banner: { placement: "home_carousel" } }
+    assert_response :unprocessable_entity
+    assert_equal 0, MarketplaceBanner.count
   end
 
   test "banner upload rejects malformed images and external links" do
