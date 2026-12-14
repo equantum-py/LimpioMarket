@@ -1,10 +1,15 @@
 <% content_for :workspace_title, "Comercios" %>
 <main class="admin-content">
   <div class="workspace-section-head"><div><h1>Comercios</h1><p class="workspace-description">Gestioná las tiendas participantes y sus condiciones comerciales.</p></div><%= link_to "+ Agregar comercio", new_admin_store_path, class: "workspace-button primary" %></div>
-  <div class="workspace-surface" style="padding:0">
+  <%= form_with url: admin_stores_path, method: :get, class: "workspace-filters" do |f| %>
+  <p><%= f.label :q, "Buscar comercio" %><%= f.search_field :q, value: params[:q], placeholder: "Nombre del comercio" %></p>
+  <p><%= f.label :status, "Estado" %><%= f.select :status, [["Todos", ""]] + Store.statuses.keys.map { |s| [s.humanize, s] }, selected: params[:status] %></p>
+  <%= f.submit "Filtrar" %><%= link_to "Limpiar", admin_stores_path, class: "workspace-button" %>
+<% end %>
+<div class="workspace-surface" style="padding:0">
     <% if @stores.empty? %><div class="workspace-empty"><strong>Sin comercios registrados</strong>Creá tu primer comercio para comenzar.</div><% else %>
     <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Comercio</th><th>Estado</th><th>Comisión</th><th></th></tr></thead><tbody>
       <% @stores.each do |store| %><tr><td><strong><%= store.name %></strong></td><td><%= admin_status(store.status) %></td><td><%= number_to_percentage(store.commission_bps / 100.0, precision: 2) %></td><td><%= link_to "Administrar", admin_store_path(store) %></td></tr><% end %>
     </tbody></table></div><% end %>
   </div>
-</main>
+<%= render "layouts/pagination", page: @page, total: @total_stores, path: admin_stores_path %></main>

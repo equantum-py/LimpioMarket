@@ -1,39 +1,20 @@
-
-<div class="lm-auth">
-  <div class="lm-auth-card">
-    <a href="/" class="lm-auth-brand">Limpio<span>Market</span></a>
-    <h1>Creá tu cuenta</h1>
-    <p class="lm-auth-subtitle">Comprá en los comercios de Limpio</p>
-    
-
-<%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-  <%= render "devise/shared/error_messages", resource: resource %>
-
-  <div class="field">
-    <p><%= f.label :email, "Correo electrónico" %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
-  </div>
-
-  <div class="field">
-    <p><%= f.label :password, "Contraseña" %></p>
-    <% if @minimum_password_length %>
-      <p><em>(<%= @minimum_password_length %> characters minimum)</em></p>
+<div class="lm-auth lm-auth-v2">
+  <aside class="lm-auth-story" aria-label="LimpioMarket">
+    <%= link_to root_path, class: "lm-auth-story-brand" do %><span class="lm-auth-story-monogram">L</span><strong>Limpio<span>Market</span></strong><% end %>
+    <div class="lm-auth-story-message"><span class="lm-auth-story-eyebrow">COMPRÁ CERCA, COMPRÁ EN LIMPIO</span><h2>Descubrí más.<br>Comprá local.</h2><p>Encontrá comercios y productos de nuestra ciudad desde un solo lugar.</p></div>
+    <span class="lm-auth-story-foot">Limpio · Paraguay</span>
+  </aside>
+  <main class="lm-auth-card">
+    <div class="lm-auth-card-head"><span class="lm-auth-card-tag">NUEVA CUENTA</span><h1>Creá tu cuenta</h1><p class="lm-auth-subtitle">Registrate para comprar en LimpioMarket.</p></div>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+      <div class="field"><%= f.label :email, "Correo electrónico" %><%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, placeholder: "nombre@correo.com" %></div>
+      <div class="field"><%= f.label :password, "Contraseña" %><%= f.password_field :password, autocomplete: "new-password", required: true, placeholder: "Creá una contraseña" %>
+        <% if @minimum_password_length %><small class="lm-auth-hint">Mínimo <%= @minimum_password_length %> caracteres.</small><% end %></div>
+      <div class="field"><%= f.label :password_confirmation, "Confirmar contraseña" %><%= f.password_field :password_confirmation, autocomplete: "new-password", required: true, placeholder: "Repetí tu contraseña" %></div>
+      <div class="actions"><%= f.submit "Crear cuenta" %></div>
     <% end %>
-    <p><%= f.password_field :password, autocomplete: "new-password" %></p>
-  </div>
-
-  <div class="field">
-    <p><%= f.label :password_confirmation, "Confirmar contraseña" %></p>
-    <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
-  </div>
-
-  <div class="actions">
-    <%= f.submit "Registrarme" %>
-  </div>
-<% end %>
-
-<%= render "devise/shared/links" %>
-
-    <a href="/" class="lm-auth-back">Volver al marketplace</a>
-  </div>
+    <div class="lm-auth-secondary"><%= render "devise/shared/links" %></div>
+    <%= link_to "Volver al marketplace", root_path, class: "lm-auth-back" %>
+  </main>
 </div>
