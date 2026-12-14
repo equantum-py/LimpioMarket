@@ -39,7 +39,7 @@
 <%= render "grid", items: sector_products.call([3], "Hogar"), title: "Hogar y muebles" %>
 <%= render "grid", items: sector_products.call([4], "Moda"), title: "Moda y accesorios" %>
 <%= render "grid", items: sector_products.call([2, 6], "Supermercado"), title: "Supermercado y gastronomía" %>
-<% if @preview_products %><%= render "grid", items: @preview_products.select { |item| item[:old_price] }.first(10), title: "Ofertas de ejemplo" %><% end %>
+<% if @preview_products %><%= render "grid", items: @preview_products.select { |item| item[:old_price] }.first(10), title: "Ofertas" %><% end %>
 <%= render "grid", items: (@preview_products ? @preview_products.last(10).reverse : @products.order(id: :desc).limit(10)), title: "Novedades", permanent: true %>
 <%= render "grid", items: (@preview_products ? @preview_products.values_at(11, 12, 25, 26, 42, 43) : @products.order(:id).limit(10)), title: "Recomendaciones", permanent: true %>
 <div id="comercios"></div>
