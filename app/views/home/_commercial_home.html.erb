@@ -18,7 +18,9 @@
 <% featured = @sections.find { |section| %w[featured_products selected_products].include?(section.kind) } %>
 <% featured_items = featured && featured.selected_ids.any? ? @products.where(id: featured.selected_ids) : @products %>
 <div class="lm-dynamic-section">
+  <div class="lm-dynamic-section">
   <%= render "grid", items: (@preview_products ? @preview_products.first(12) : featured_items.order(id: :desc).limit(12)), title: "Productos destacados", permanent: true %>
+</div>
 </div>
 <div id="comercios"></div>
 <%= render "shops", stores: (@preview_stores || @stores.limit(8)), title: "Comercios destacados", permanent: true %>
