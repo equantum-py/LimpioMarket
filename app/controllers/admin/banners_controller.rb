@@ -17,7 +17,9 @@ module Admin
     def edit; end
 
     def create
-      @banner = MarketplaceBanner.new(banner_params)
+      attributes = banner_params
+      attributes[:published] = true unless params.require(:marketplace_banner).key?(:published)
+      @banner = MarketplaceBanner.new(attributes)
       @banner.title = generated_title if @banner.title.blank?
       @banner.position = MarketplaceBanner.where(placement: @banner.placement).maximum(:position).to_i + 1 if params.dig(:marketplace_banner, :position).blank?
       @banner.updated_by = current_user
