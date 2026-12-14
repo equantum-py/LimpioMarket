@@ -121,6 +121,10 @@ module Admin
     # transaction. Always stage a banner as unpublished, commit attachments,
     # verify the remote bytes, then publish as the final step.
     def persist_banner(banner, template, notice, requested_publication:)
+      if requested_publication && !banner.desktop_image.attached?
+        banner.errors.add(:desktop_image, "es obligatoria para publicar. Seleccioná una imagen Desktop.")
+        return render template, status: :unprocessable_entity
+      end
       banner.published = false
       requested = [:desktop_image, :mobile_image].select do |name|
         params.dig(:marketplace_banner, name).present? ||
