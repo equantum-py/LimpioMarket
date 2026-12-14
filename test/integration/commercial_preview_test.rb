@@ -28,9 +28,15 @@ class CommercialPreviewTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "noindex, nofollow, noarchive", response.headers["X-Robots-Tag"]
     assert_match(/no-store/, response.headers["Cache-Control"])
-    assert_select ".lm-preview-product", count: 12 + 10 + 12 + 60 + 12
+    assert_select ".goods article", minimum: 32
     assert_select "form[action='/carrito']", count: 0
-    assert_select ".lm-preview-store", count: 12
-    assert_select ".lm-preview-product-cta[aria-disabled='true']"
+    assert_select "#comercios + section .tiles .tile", count: 12
+    assert_select ".goods .cta[aria-disabled='true']"
+    headings = css_select("h2").map(&:text)
+    %w[Ofertas Novedades Recomendaciones].each { |title| assert_includes headings, title }
+    get root_path
+    assert_response :success
+    assert_select ".goods .cta[aria-disabled='true']", count: 0
+    assert_select ".lm-home-benefits", 1
   end
 end
