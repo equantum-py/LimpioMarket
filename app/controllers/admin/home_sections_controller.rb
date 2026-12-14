@@ -38,6 +38,19 @@ module Admin
       redirect_to admin_home_sections_path, notice: "Sección eliminada.", status: :see_other
     end
 
+    def reorder
+      supplied = params[:ids]
+      return head :unprocessable_entity unless supplied.is_a?(Array)
+      ids = supplied.map(&:to_s)
+      return head :unprocessable_entity unless ids.all? { |id| id.match?(/\A[1-9]\d*\z/) }
+      HomeSection.transaction do
+        current = HomeSection.order(:position, :id).lock.pluck(:id)
+        return head :unprocessable_entity unless ids.map(&:to_i).sort == current.sort
+        ids.each_with_index { |id, position| HomeSection.where(id: id).update_all(position: position, updated_by_id: current_user.id, updated_at: Time.current) }
+      end
+      head :no_content
+    end
+
     def move
       return head :unprocessable_entity unless params[:direction].in?(%w[up down])
       HomeSection.transaction do

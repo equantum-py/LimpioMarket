@@ -53,6 +53,22 @@ module Admin
       redirect_to edit_admin_banner_path(copy), notice: "Copia guardada como borrador.", status: :see_other
     end
 
+    def reorder
+      placement = params[:group].to_s
+      supplied = params[:ids]
+      return head :unprocessable_entity unless MarketplaceBanner::PLACEMENTS.include?(placement) && supplied.is_a?(Array)
+      ids = supplied.map(&:to_s)
+      return head :unprocessable_entity unless ids.all? { |id| id.match?(/\A[1-9]\d*\z/) }
+      MarketplaceBanner.transaction do
+        existing = MarketplaceBanner.where(placement: placement).order(:position, :id).lock.pluck(:id)
+        return head :unprocessable_entity unless ids.map(&:to_i).sort == existing.sort
+        ids.each_with_index do |id, index|
+          MarketplaceBanner.where(id: id).update_all(position: index, updated_by_id: current_user.id, updated_at: Time.current)
+        end
+      end
+      head :no_content
+    end
+
     def move
       direction = params[:direction].to_s
       return head :unprocessable_entity unless %w[up down].include?(direction)

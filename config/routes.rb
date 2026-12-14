@@ -12,9 +12,11 @@ Rails.application.routes.draw do
     resources :media_assets, only: [:index, :new, :create, :show, :edit, :update, :destroy]
     resources :pages
     resources :home_sections do
+      collection { patch :reorder }
       member { patch :move }
     end
     resources :banners do
+      collection { patch :reorder }
       member do
         post :duplicate
         patch :move
