@@ -67,16 +67,24 @@ jobs:
             c = ActiveRecord::Base.connection
             abort "P0 SAFETY: wrong schema; migration cancelled" unless c.select_value("SELECT current_schema()") == "market"
             abort "P0 SAFETY: missing original tables" unless %w[users stores categories products].all? { |t| c.data_source_exists?(t) }
-            sql = "SELECT md5(string_agg(c.oid::text || " + c.quote(":") +
-              " || c.relfilenode::text, " + c.quote(",") +
-              " ORDER BY c.relname, c.oid)) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace " +
-              "WHERE n.nspname=" + c.quote("market") + " AND c.relkind IN (" +
-              c.quote("r") + "," + c.quote("p") + ")"
-            fingerprint = c.select_value(sql)
-            abort "P0 SAFETY: wrong PostgreSQL database fingerprint; migration cancelled" unless fingerprint == "680171113881e41d4ec97a37f7e7be92"
-            puts "P0: existing production database identity verified."
+            fully_migrated = CmsSchema.pending_tables.empty? &&
+              %w[parent_id position active].all? { |col| Category.column_names.include?(col) }
+            if fully_migrated
+              File.open(ENV.fetch("GITHUB_ENV"), "a") { |file| file.puts("P0_ALREADY_COMPLETE=true") }
+              puts "P0: previously completed production migrations verified; no re-run needed."
+            else
+              sql = "SELECT md5(string_agg(c.oid::text || " + c.quote(":") +
+                " || c.relfilenode::text, " + c.quote(",") +
+                " ORDER BY c.relname, c.oid)) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace " +
+                "WHERE n.nspname=" + c.quote("market") + " AND c.relkind IN (" +
+                c.quote("r") + "," + c.quote("p") + ")"
+              fingerprint = c.select_value(sql)
+              abort "P0 SAFETY: wrong PostgreSQL database fingerprint; migration cancelled" unless fingerprint == "680171113881e41d4ec97a37f7e7be92"
+              puts "P0: existing production database identity verified."
+            end
           '
           bin/rails db:migrate:status
+          if grep -q "^P0_ALREADY_COMPLETE=true$" "$GITHUB_ENV"; then exit 0; fi
           echo "P0_PREFLIGHT_OK=true" >> "$GITHUB_ENV"
 
       - name: P0 create encrypted backup of existing production market schema
