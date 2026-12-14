@@ -10,6 +10,9 @@ Rails.application.routes.draw do
     resources :inventory, only: [:index]
     resources :contents, only: [:index, :new, :create, :edit, :update]
     resources :media_assets, only: [:index, :new, :create, :show, :edit, :update, :destroy]
+    resources :home_sections do
+      member { patch :move }
+    end
     resources :banners do
       member do
         post :duplicate
