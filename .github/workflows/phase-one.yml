@@ -95,8 +95,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run --rm -e DATABASE_URL -v "$RUNNER_TEMP:/p0-backup" postgres:17 \
-            sh -ec 'pg_dump --schema=market --format=custom --no-owner --no-acl --file=/p0-backup/limpiomarket-market.dump "$DATABASE_URL"'
+          docker run --rm --user "$(id -u):$(id -g)" -e DATABASE_URL -v "$RUNNER_TEMP:/p0-backup" postgres:17 \
+            sh -ec 'pg_dump --schema=market --format=custom --no-owner --no-acl --file=/p0-backup/limpiomarket-market.dump "$DATABASE_URL" && pg_restore --list /p0-backup/limpiomarket-market.dump >/dev/null'
           openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
             -pass env:LIMPIOMARKET_BACKUP_PASSPHRASE \
             -in "$RUNNER_TEMP/limpiomarket-market.dump" \
