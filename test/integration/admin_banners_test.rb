@@ -178,6 +178,22 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert_not MarketplaceBanner.visible.where(placement: "home_carousel").exists?(id: banner.id)
   end
 
+  test "legacy image-less published campaign remains editable but never appears in the public carousel" do
+    sign_in @admin
+    campaign = MarketplaceBanner.create!(title: "Banner 14/12/2026 17:05", placement: "home_carousel", published: false)
+    campaign.update_columns(published: true)
+    assert_equal "Sin imagen", campaign.reload.lifecycle
+    get admin_banners_path
+    assert_response :success
+    assert_select ".lm-banner-campaign-info h2", text: campaign.title
+    assert_select ".lm-banner-campaign-status", text: /Sin imagen/
+    get root_path
+    assert_response :success
+    assert_select ".lm-responsive-campaigns .lm-commercial-banner h3", text: campaign.title, count: 0
+    patch admin_banner_path(campaign), params: { marketplace_banner: { published: "1" } }
+    assert_response :unprocessable_entity
+  end
+
   test "quick publish generates title, position and immediate published status" do
     sign_in @admin
     get new_admin_banner_path
