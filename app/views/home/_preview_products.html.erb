@@ -1,0 +1,20 @@
+<div class="lm-preview-goods">
+  <% items.each do |item| %>
+    <article class="lm-preview-product">
+      <div class="lm-preview-product-photo">
+        <img src="<%= item[:image] %>" alt="<%= item[:name] %>" loading="lazy">
+        <% if item[:label].present? %><span class="lm-preview-product-label"><%= item[:label] %></span><% end %>
+      </div>
+      <div class="lm-preview-product-body">
+        <span class="lm-preview-product-merchant"><%= item[:store] %></span>
+        <h3><%= item[:name] %></h3>
+        <div class="lm-preview-prices">
+          <% if item[:old_price] %><del><%= guarani(item[:old_price]) %></del><% end %>
+          <strong><%= guarani(item[:price]) %></strong>
+        </div>
+        <small>Consultá en el comercio</small>
+        <span class="lm-preview-product-cta" aria-disabled="true">Ver producto</span>
+      </div>
+    </article>
+  <% end %>
+</div>
