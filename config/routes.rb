@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   end
   devise_for :users, controllers: { registrations: "registrations" }
   root to: "home#index"
+  get "admin/vista-comercial", to: "home#commercial_preview", as: :commercial_preview
   get "catalogo", to: "home#catalog", as: :catalog
   get "productos/:id", to: "home#product", as: :product
   get "comercios", to: "home#stores", as: :shops
