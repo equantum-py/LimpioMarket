@@ -13,7 +13,8 @@ class ApplicationController < ActionController::Base
   end
 
   def database_unavailable(error = nil)
-    Rails.logger.error(error ? error.class.name : "DATABASE_URL missing")
+    reason = error ? [error.class.name, error.cause&.class&.name].compact.join(" / ") : "DATABASE_URL missing"
+    Rails.logger.error("PostgreSQL unavailable: #{reason}")
     response.headers["Retry-After"] = "60"
     response.headers["Cache-Control"] = "no-store"
     render plain: "LimpioMarket está en mantenimiento. Volvé a intentar en unos minutos.", status: :service_unavailable

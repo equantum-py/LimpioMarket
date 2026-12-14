@@ -12,5 +12,6 @@ production:
   <<: *default
   url: <%= ENV["DATABASE_URL"].presence&.inspect %>
   sslmode: require
+  schema_search_path: market
   connect_timeout: 5
   prepared_statements: <%= ENV.fetch("DB_PREPARED_STATEMENTS", "true") == "true" %>
