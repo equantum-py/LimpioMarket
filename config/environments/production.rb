@@ -1,3 +1,6 @@
+require_relative "../vercel_database"
+VercelDatabase.configure(ENV)
+
 Rails.application.configure do
   config.enable_reloading = false
   config.eager_load = true

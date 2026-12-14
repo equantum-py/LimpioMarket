@@ -9,6 +9,9 @@ test:
   <<: *default
   database: limpiomarket_test
 production:
+  idle_timeout: 30
+  reaping_frequency: 10
+  checkout_timeout: 5
   <<: *default
   url: <%= ENV["DATABASE_URL"].presence&.inspect %>
   sslmode: require

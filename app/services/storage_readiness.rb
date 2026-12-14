@@ -5,7 +5,6 @@ class StorageReadiness
     service = Rails.configuration.active_storage.service
     return false if service.nil? || service == :disabled
 
-    connection = ActiveRecord::Base.connection
-    %w[active_storage_blobs active_storage_attachments].all? { |table| connection.data_source_exists?(table) }
+    %w[active_storage_blobs active_storage_attachments].all? { |table| MarketSchema.columns(table).any? }
   end
 end

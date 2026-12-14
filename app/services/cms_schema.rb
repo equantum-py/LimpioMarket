@@ -12,10 +12,8 @@ class CmsSchema
   def self.available?(name)
     key = name.to_sym
     required = REQUIRED.fetch(key)
-    conn = ActiveRecord::Base.connection
     table = key.to_s
-    result = conn.data_source_exists?(table) &&
-      (required - conn.columns(table).map(&:name)).empty?
+    result = (required - MarketSchema.columns(table)).empty?
     Rails.logger.warn("LimpioMarket CMS schema pending: #{table}; run bin/rails db:migrate") unless result
     result
   end
