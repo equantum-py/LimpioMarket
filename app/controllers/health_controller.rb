@@ -15,8 +15,16 @@ class HealthController < ApplicationController
       table if columns.any? { |column| !connection.column_exists?(table, column) }
     end
     pending_cms = CmsSchema.pending_tables
+    # Read-only database identity proof, without disclosing hostnames or credentials.
+    database_fingerprint = connection.select_value(<<~SQL)
+      SELECT md5(string_agg(c.oid::text || ':' || c.relfilenode::text, ',' ORDER BY c.relname, c.oid))
+      FROM pg_class c
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname = 'market' AND c.relkind IN ('r','p')
+    SQL
     metadata = {
       release_marker: "p0-disabled-storage-adapter",
+      database_fingerprint: database_fingerprint,
       deployment_sha: ENV["VERCEL_GIT_COMMIT_SHA"].to_s.first(12).presence,
       storage_configured: Rails.configuration.active_storage.service == :remote,
       media_schema_ready: StorageReadiness.available?
