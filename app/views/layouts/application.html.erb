@@ -14,6 +14,7 @@
 <% if content_for?(:og_image) %><meta property="og:image" content="<%= yield(:og_image) %>"><% end %>
 <meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<% if controller_name == "home" && action_name == "commercial_preview" %><meta name="robots" content="noindex,nofollow,noarchive"><% end %>
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>
 <%= stylesheet_link_tag "tailwind", "market", "workspace", "workspace-compact", "data-turbo-track": "reload" %>
