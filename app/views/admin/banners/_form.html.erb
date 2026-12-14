@@ -1,5 +1,5 @@
 <section class="workspace-surface lm-banner-editor lm-banner-quick" data-banner-editor>
-  <%= form_with model: @banner, url: (@banner.persisted? ? admin_banner_path(@banner) : admin_banners_path), method: (@banner.persisted? ? :patch : :post), html: {multipart: true} do |f| %>
+  <%= form_with model: @banner, url: (@banner.persisted? ? admin_banner_path(@banner) : admin_banners_path), method: (@banner.persisted? ? :patch : :post), html: {multipart: true, data: {turbo: false}} do |f| %>
     <% if @banner.errors.any? %>
       <div class="lm-banner-errors" role="alert"><strong>No se pudo guardar el banner.</strong><p><%= @banner.errors.full_messages.to_sentence %></p></div>
     <% end %>
