@@ -61,6 +61,20 @@ class PreviewCatalog
     matched.presence
   end
 
+  # Individually matched, free-to-use Unsplash product photography.
+  # No paid Unsplash+ assets. Keep sources for licensing verification.
+  PRODUCT_PHOTOS = {
+    0 => ["photo-1739764575613-ecc078ed173d", "https://unsplash.com/photos/x0wRdYOUxB8"],
+    1 => ["photo-1724997816595-c235dc27c2ef", "https://unsplash.com/photos/6WTXdiNAuZM"],
+    2 => ["photo-1790013339698-d2f999a638eb", "https://unsplash.com/photos/TGlwUoFhkik"],
+    3 => ["photo-1768511565468-7d868e91fdca", "https://unsplash.com/photos/g3D1s6FQYfU"],
+    4 => ["photo-1773147030665-8653046b99ab", "https://unsplash.com/photos/yUu1bgbTJ00"],
+    5 => ["photo-1667011140255-de6f52e4823a", "https://unsplash.com/photos/-AXMFJlYc88"],
+    7 => ["photo-1624666343635-79c8d045408c", "https://unsplash.com/photos/PhSpgrpSzoY"],
+    8 => ["photo-1704428381387-3b457403131d", "https://unsplash.com/photos/MSsr73R8it8"],
+    9 => ["photo-1633450083431-a111627f6df2", "https://unsplash.com/photos/p67id_rMTBU"]
+  }.freeze
+
   STORES = [
     ["Nexo Digital", 0, "#173F5F", "Tecnología"],
     ["Casa Nova", 3, "#9A6734", "Hogar y decoración"],
@@ -140,8 +154,9 @@ class PreviewCatalog
     ["Organizador para baúl", 99000, 11, 11]
   ].freeze
 
-  def self.image(photo_id, width: 500)
-    "https://images.unsplash.com/#{photo_id}?auto=format&fit=crop&w=#{width}&q=76"
+  def self.image(photo_id, width: 500, square: false)
+    shape = square ? "&h=#{width}&fit=pad&bg=ffffff" : "&fit=crop"
+    "https://images.unsplash.com/#{photo_id}?fm=webp&w=#{width}&q=76#{shape}"
   end
 
   def self.stores
@@ -156,7 +171,7 @@ class PreviewCatalog
     PRODUCTS.each_with_index.map do |(name, price, store_idx, category_idx), index|
       { id: index + 1, name: name, price: price, old_price: (index % 6).zero? ? (price * 1.18).round(-3) : nil,
         store: STORES[store_idx][0], category: CATEGORIES[category_idx][0],
-        image: image(CATEGORIES[category_idx][2]), category_id: category_idx, store_id: store_idx + 1,
+        image: image(PRODUCT_PHOTOS.dig(index, 0) || CATEGORIES[category_idx][2], square: true), category_id: category_idx, store_id: store_idx + 1,
         label: (index % 6).zero? ? "Precio especial" : (index % 5).zero? ? "Nuevo" : nil }
     end
   end
