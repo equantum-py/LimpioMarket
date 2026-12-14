@@ -111,6 +111,42 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert banner.desktop_image.attached?
   end
 
+  test "admins can select and replace existing images from the visual library" do
+    sign_in @admin
+    file_data = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO8foqkAAAAASUVORK5CYII=")
+    assets = %w[foto-uno.png foto-dos.png].map do |name|
+      asset = MediaAsset.new(name: name, checksum: Digest::SHA256.hexdigest(name), uploaded_by: @admin)
+      asset.file.attach(io: StringIO.new(file_data), filename: name, content_type: "image/png")
+      asset.save!
+      asset
+    end
+
+    get new_admin_banner_path
+    assert_response :success
+    assert_select '[data-banner-library-open="desktop"]', 1
+    assert_select '[data-banner-library-dialog="mobile"]', 1
+    assert_select 'option[data-preview]', minimum: 2
+
+    post admin_banners_path, params: {
+      marketplace_banner: { title: "Banner de biblioteca", placement: "home_carousel", published: "1", button_url: "/#productos" },
+      desktop_asset_id: assets.first.id,
+      mobile_asset_id: assets.last.id
+    }
+    assert_response :see_other
+    banner = MarketplaceBanner.find_by!(title: "Banner de biblioteca")
+    assert_equal assets.first.file.blob_id, banner.reload.desktop_image.blob_id
+    assert_equal assets.last.file.blob_id, banner.mobile_image.blob_id
+
+    patch admin_banner_path(banner), params: {
+      marketplace_banner: { title: "Banner de biblioteca", placement: "home_carousel", published: "1" },
+      desktop_asset_id: assets.last.id
+    }
+    assert_response :see_other
+    assert_equal assets.last.file.blob_id, banner.reload.desktop_image.blob_id
+    assert_equal assets.last.file.blob_id, banner.mobile_image.blob_id
+    assert assets.first.reload.file.attached?
+  end
+
   test "banner upload rejects malformed images and external links" do
     sign_in @admin
     bad = Rack::Test::UploadedFile.new(StringIO.new("not a real PNG"), "image/png", original_filename: "bad.png")
