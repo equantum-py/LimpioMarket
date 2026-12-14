@@ -1,0 +1,21 @@
+<main class="admin-content">
+<h1>Pedidos de mis comercios</h1>
+<nav><%= link_to "Panel", seller_root_path %> · <%= link_to "Inventario", seller_inventory_index_path %></nav>
+<%= form_with url: seller_orders_path, method: :get, class: "admin-card" do |f| %>
+  <p><%= f.label :q, "Buscar pedido, cliente, SKU o producto" %> <%= f.search_field :q, value: params[:q] %></p>
+  <p><%= f.label :status, "Estado" %> <%= f.select :status, [["Todos", ""]] + Order::STATUSES.map { |s| [s.humanize, s] }, selected: params[:status] %></p>
+  <p><%= f.label :from, "Desde" %> <%= f.date_field :from, value: params[:from] %> <%= f.label :to, "Hasta" %> <%= f.date_field :to, value: params[:to] %></p>
+  <%= f.submit "Aplicar filtros" %> <%= link_to "Limpiar", seller_orders_path %>
+<% end %>
+<% if @orders.empty? %><p role="status">No se encontraron pedidos.</p><% end %>
+<div class="admin-grid">
+<% @orders.each do |order| %>
+<article class="admin-card">
+<h2><%= link_to "Pedido ##{order.id}", seller_order_path(order) %></h2>
+<p><%= order.store.name %> · <%= l(order.created_at, format: :short) %></p>
+<p><strong><%= order.status.humanize %></strong> · <%= order.checkout.user.email %></p>
+<p>Gs. <%= number_with_delimiter(order.total_pyg, delimiter: ".") %></p>
+</article>
+<% end %>
+</div>
+</main>

@@ -1,0 +1,39 @@
+<main class="admin-content">
+<nav><%= link_to "Pedidos", seller_orders_path %> · <%= link_to "Panel", seller_root_path %></nav>
+<h1>Pedido #<%= @order.id %></h1>
+<% if flash[:notice] %><p role="status"><%= flash[:notice] %></p><% end %>
+<% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+<div class="admin-grid">
+<article class="admin-card">
+<h2>Datos del pedido</h2>
+<p>Comercio: <%= @order.store.name %></p><p>Comprador: <%= @order.checkout.user.email %></p>
+<p>Estado: <strong><%= @order.status.humanize %></strong></p>
+<p>Pago: <%= @order.payment_method.humanize %></p><p>Entrega: <%= @order.fulfillment.humanize %></p>
+<p>Subtotal: Gs. <%= number_with_delimiter(@order.subtotal_pyg, delimiter: ".") %></p>
+<p>Envío: Gs. <%= number_with_delimiter(@order.delivery_pyg, delimiter: ".") %></p>
+<p>Comisión: Gs. <%= number_with_delimiter(@order.commission_pyg, delimiter: ".") %></p>
+<p>Total: <strong>Gs. <%= number_with_delimiter(@order.total_pyg, delimiter: ".") %></strong></p>
+<p>Neto comercio: Gs. <%= number_with_delimiter(@order.net_pyg, delimiter: ".") %></p>
+</article>
+<article class="admin-card"><h2>Actualizar estado</h2>
+<% if OrderTransition.allowed(@order).empty? %><p>No hay más transiciones disponibles.</p><% else %>
+<%= form_with url: seller_order_path(@order), method: :patch, data: { turbo_confirm: "¿Confirmás este cambio de estado?" } do |f| %>
+<%= f.fields_for :order do |o| %><%= o.label :status, "Nuevo estado" %><%= o.select :status, OrderTransition.allowed(@order).map { |s| [s.humanize, s] } %><% end %>
+<%= f.submit "Confirmar cambio", class: "primary" %>
+<% end %><% end %>
+</article>
+</div>
+<h2>Productos</h2><div class="admin-grid">
+<% @order.order_items.each do |item| %><article class="admin-card">
+<strong><%= item.product_name %></strong><p>SKU: <%= item.product_variant.sku %></p>
+<p>Cantidad: <%= item.quantity %></p>
+<p>Precio unitario: Gs. <%= number_with_delimiter(item.unit_price_pyg, delimiter: ".") %></p>
+<p>Total línea: Gs. <%= number_with_delimiter(item.unit_price_pyg * item.quantity, delimiter: ".") %></p>
+</article><% end %>
+</div>
+<h2>Historial</h2>
+<% if @order.order_events.empty? %><p>Aún no hay cambios de estado.</p><% end %>
+<% @order.order_events.order(created_at: :desc).each do |event| %>
+<p><%= l(event.created_at, format: :short) %> · <%= event.from_status.humanize %> → <%= event.to_status.humanize %> · <%= event.user.email %></p>
+<% end %>
+</main>

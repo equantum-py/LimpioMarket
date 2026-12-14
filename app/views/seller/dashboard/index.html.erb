@@ -2,11 +2,21 @@
   <h1>Mi comercio</h1>
   <%= link_to "Marketplace", root_path %> ·
   <%= link_to "Administrar productos", seller_products_path %> ·
-  <%= link_to "Control de inventario", seller_inventory_index_path %>
+  <%= link_to "Control de inventario", seller_inventory_index_path %> · <%= link_to "Pedidos", seller_orders_path %>
   <div class="admin-grid">
     <article class="admin-card">Productos <strong><%= @products.size %></strong></article>
     <article class="admin-card">Pedidos <strong><%= @orders %></strong></article>
     <article class="admin-card">Variantes con stock bajo <strong><%= @low_stock %></strong></article>
+  </div>
+  <h2>Indicadores comerciales</h2>
+  <% values = Order.where(store_id: @stores.select(:id)) %>
+  <% valid_sales = values.where.not(status: "cancelled") %>
+  <div class="admin-grid">
+    <article class="admin-card">Recibidos hoy <strong><%= values.where(created_at: Time.zone.today.all_day).count %></strong></article>
+    <% %w[pending preparing delivered cancelled].each do |status| %><article class="admin-card"><%= status.humanize %> <strong><%= values.where(status: status).count %></strong></article><% end %>
+    <article class="admin-card">Ventas <strong>Gs. <%= number_with_delimiter(valid_sales.sum("subtotal_pyg + delivery_pyg"), delimiter: ".") %></strong></article>
+    <article class="admin-card">Comisiones <strong>Gs. <%= number_with_delimiter(valid_sales.sum(:commission_pyg), delimiter: ".") %></strong></article>
+    <article class="admin-card">Neto comercios <strong>Gs. <%= number_with_delimiter(valid_sales.sum("subtotal_pyg + delivery_pyg - commission_pyg"), delimiter: ".") %></strong></article>
   </div>
   <h2>Mis comercios</h2>
   <% if @stores.empty? %><p>No tenés comercios aprobados asignados.</p><% end %>

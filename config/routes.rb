@@ -13,7 +13,7 @@ Rails.application.routes.draw do
       resources :variants, only: [:create, :update, :destroy]
     end
     resources :inventory, only: [:index, :update]
-    resources :orders, only: [:show]
+    resources :orders, only: [:index, :show, :update]
   end
   resources :checkouts, only: [:create]
 end
