@@ -141,3 +141,8 @@
 .lm-shop .lm-responsive-campaigns .lm-banner-with-image picture{position:static;inset:auto;z-index:auto;display:block;width:100%}
 .lm-shop .lm-responsive-campaigns .lm-banner-with-image picture img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}
 .lm-shop .lm-responsive-campaigns .lm-banner-with-image::after{content:none}
+
+.lm-shop .lm-home-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0;padding:12px;background:white;border:1px solid var(--line);border-radius:10px;text-align:center;font-weight:650;color:var(--green)}
+.lm-shop .lm-home-empty{padding:14px 18px;margin:12px 0;border:1px solid var(--line);border-radius:10px;background:white;min-height:0}
+.lm-shop .lm-home-empty h2{margin:0 0 5px;font-size:19px}.lm-shop .lm-home-empty p{margin:0 0 5px}.lm-shop .lm-home-empty a{font-size:13px;font-weight:650}
+@media(max-width:600px){.lm-shop .lm-home-benefits{font-size:11px;padding:9px 5px;gap:5px}.lm-shop .lm-home-empty{padding:12px}.lm-shop .lm-home-empty h2{font-size:16px}}
