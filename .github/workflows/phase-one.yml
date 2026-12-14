@@ -144,7 +144,7 @@ jobs:
           printf '%s' "$health_payload" | ruby -rjson -e '
             begin
               data = JSON.parse(STDIN.read)
-              fields = %w[status release_marker deployment_sha storage_configured cms_migrations_pending catalog_migrations_pending]
+              fields = %w[status release_marker deployment_sha storage_configured media_schema_ready cms_migrations_pending catalog_migrations_pending]
               puts "P0 LIVE HEALTH DIAGNOSTIC: " + fields.map { |key| "#{key}=#{data[key].inspect}" }.join(" ")
             rescue JSON::ParserError
               puts "P0 LIVE HEALTH DIAGNOSTIC: response is not JSON"
