@@ -11,7 +11,7 @@ module Admin
       @average_ticket = @sales_scope.count.zero? ? 0 : @total_sales / @sales_scope.count
       @approved_stores = Store.approved.count
       @pending_stores = Store.pending.count
-      @published_products = Product.where(active: true).count
+      @published_products = Product.joins(:store).where(active: true, stores: { status: Store.statuses[:approved] }).count
       @users = User.count
       @recent_orders = @orders_scope.includes(:store).order(created_at: :desc).limit(6)
       @top_stores = Store.joins(:orders).where(orders: { created_at: @since..Time.current })
@@ -25,6 +25,9 @@ module Admin
       @timeline = @sales_scope.group(Arel.sql("DATE(orders.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Asuncion')"))
         .order(Arel.sql("DATE(orders.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Asuncion')"))
         .sum("subtotal_pyg + delivery_pyg")
+      @orders_timeline = @orders_scope.group(Arel.sql("DATE(orders.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Asuncion')"))
+        .order(Arel.sql("DATE(orders.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'America/Asuncion')"))
+        .count
       @pending_orders = @orders_scope.where(status: "pending").count
       @out_of_stock = ProductVariant.where(stock: 0).count
     end

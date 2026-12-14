@@ -31,6 +31,7 @@ class DashboardReportingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Report own"
     assert_includes response.body, "Report product own"
     assert_select ".workspace-bars .workspace-bar", minimum: 1
+    assert_select ".workspace-orders-chart .workspace-bar", minimum: 1
   end
 
   test "seller dashboard excludes foreign commerce even under forged filter" do

@@ -34,6 +34,22 @@
         <% end %>
       </div>
     <% end %>
+    <details class="workspace-report-disclosure">
+      <summary>Evolución de pedidos <span>Ver gráfico</span></summary>
+      <% if @orders_timeline.empty? %>
+        <div class="workspace-empty"><strong>Sin pedidos registrados</strong>No se recibieron pedidos en este período.</div>
+      <% else %>
+        <% maximum_orders = @orders_timeline.values.max.to_f %>
+        <div class="workspace-bars workspace-orders-chart" role="img" aria-label="Cantidad de pedidos por día">
+          <% @orders_timeline.each do |date, total| %>
+            <div class="workspace-bar-col" title="<%= date %>: <%= total %> pedidos">
+              <span class="workspace-bar" style="height: <%= [(total.to_f / maximum_orders * 100).round, 3].max %>%"></span>
+              <small><%= date.strftime("%d/%m") %></small>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </details>
   </section>
   <section class="workspace-surface">
     <div class="workspace-surface-heading"><h2>Alertas y pendientes</h2></div>
@@ -48,7 +64,7 @@
     <div class="workspace-surface-heading"><h2>Últimos pedidos</h2><%= link_to "Ver pedidos", seller_orders_path %></div>
     <% if @recent_orders.empty? %><div class="workspace-empty"><strong>Sin pedidos recientes</strong>Los nuevos pedidos aparecerán aquí.</div><% end %>
     <% @recent_orders.each do |order| %>
-      <div class="workspace-data-row"><div><strong>Pedido #<%= order.id %> · <%= order.store.name %></strong><small><%= l(order.created_at, format: :short) %></small></div><div><%= admin_status(order.status) %><small><%= admin_money(order.total_pyg) %></small></div></div>
+      <div class="workspace-data-row"><div><strong><%= link_to "Pedido ##{order.id} · #{order.store.name}", seller_order_path(order) %></strong><small><%= l(order.created_at, format: :short) %></small></div><div><%= admin_status(order.status) %><small><%= admin_money(order.total_pyg) %></small></div></div>
     <% end %>
   </section>
   <section class="workspace-surface">
