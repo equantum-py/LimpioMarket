@@ -14,10 +14,11 @@ class HomeController < ApplicationController
     @campaign_banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.where(placement: "campaign").ordered.limit(4) : []
     @category_banners = []
     @store_banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.joins(:store).where(placement: "store", stores: { status: Store.statuses[:approved] }).ordered.limit(4) : []
-    @categories = Category.visible.order(:position, :name).limit(12)
+    @categories = Category.visible.order(*(Category.column_names.include?("position") ? [:position, :name] : [:name])).limit(12)
     @products = Product.joins(:store, :category)
-      .where(active: true, stores: { status: Store.statuses[:approved] }, categories: { active: true })
+      .where(active: true, stores: { status: Store.statuses[:approved] })
       .includes(:store, :product_variants).order(created_at: :desc)
+    @products = @products.where(categories: { active: true }) if Category.column_names.include?("active")
     @products = @products.where("products.name ILIKE ?", "%#{Product.sanitize_sql_like(params[:q].to_s.strip)}%") if params[:q].present?
     if params[:category].present?
       category = Category.visible.find_by(id: params[:category])
@@ -27,6 +28,7 @@ class HomeController < ApplicationController
         pending = [category.id]
         while pending.any?
           ids.concat(pending)
+          break unless Category.column_names.include?("parent_id")
           pending = Category.visible.where(parent_id: pending).pluck(:id)
         end
       end
