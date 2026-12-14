@@ -8,7 +8,7 @@ module Admin
     private
 
     def cms_module?
-      %w[banners contents media_assets home_sections pages].include?(controller_name)
+      %w[banners contents media_assets home_sections pages preopening].include?(controller_name)
     end
 
     def authorize_cms!
@@ -19,6 +19,7 @@ module Admin
       table = {
         "banners" => :marketplace_banners,
         "contents" => :marketplace_contents,
+        "preopening" => :marketplace_contents,
         "media_assets" => :media_assets,
         "home_sections" => :home_sections,
         "pages" => :content_pages
