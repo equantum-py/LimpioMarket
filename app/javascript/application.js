@@ -3,3 +3,4 @@ import { Application } from "@hotwired/stimulus"
 import "notice_dismiss"
 
 Application.start()
+import "cms_sort"

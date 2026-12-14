@@ -2,8 +2,8 @@
 <main class="admin-content"><div class="workspace-section-head"><div><h1>Constructor de inicio</h1><p class="workspace-description">Organizá las secciones comerciales. Las secciones no publicadas no aparecen en el marketplace.</p></div><%= link_to "+ Nueva sección", new_admin_home_section_path, class: "workspace-button primary" %></div>
 <section class="workspace-surface" style="padding:0">
 <% if @sections.empty? %><div class="workspace-empty"><strong>Sin secciones personalizadas</strong>La portada original permanece visible hasta que configures bloques.</div><% else %>
-<div class="workspace-table-shell"><table><thead><tr><th>Sección</th><th>Tipo</th><th>Estado</th><th>Orden</th><th>Acciones</th></tr></thead><tbody>
-<% @sections.each do |section| %><tr><td><strong><%= section.title %></strong></td><td><%= section.kind.humanize %></td><td><%= admin_status(section.published? ? "active" : "inactive") %></td><td><%= section.position %></td><td><div class="workspace-actions">
+<div class="workspace-table-shell"><table><thead><tr><th>Sección</th><th>Tipo</th><th>Estado</th><th>Orden</th><th>Acciones</th></tr></thead><tbody data-sortable-cms data-sort-url="<%= reorder_admin_home_sections_path %>">
+<% @sections.each do |section| %><tr data-sort-id="<%= section.id %>" data-sort-group="all" draggable="true" aria-label="Arrastrar sección para ordenar"><td><strong><%= section.title %></strong></td><td><%= section.kind.humanize %></td><td><%= admin_status(section.published? ? "active" : "inactive") %></td><td><%= section.position %></td><td><div class="workspace-actions">
 <%= link_to "Editar", edit_admin_home_section_path(section) %><%= link_to "Vista previa", admin_home_section_path(section) %>
 <%= button_to "Subir", move_admin_home_section_path(section, direction: "up"), method: :patch %>
 <%= button_to "Bajar", move_admin_home_section_path(section, direction: "down"), method: :patch %>

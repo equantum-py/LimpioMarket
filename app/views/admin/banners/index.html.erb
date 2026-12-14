@@ -4,8 +4,8 @@
   <%= form_with url: admin_banners_path, method: :get, class: "workspace-filters" do |f| %><p><%= f.label :placement, "Ubicación" %><%= f.select :placement, [["Todas", ""]] + MarketplaceBanner::PLACEMENTS.map { |k| [k.humanize, k] }, selected: params[:placement] %></p><%= f.submit "Filtrar" %><%= link_to "Limpiar", admin_banners_path, class: "workspace-button" %><% end %>
   <section class="workspace-surface" style="padding:0">
     <% if @banners.empty? %><div class="workspace-empty"><strong>Sin banners</strong>Creá tu primera campaña desde el botón superior.</div><% else %>
-      <div class="workspace-table-shell"><table><thead><tr><th>Banner</th><th>Ubicación</th><th>Vigencia</th><th>Orden</th><th>Acciones</th></tr></thead><tbody>
-      <% @banners.each do |banner| %><tr>
+      <div class="workspace-table-shell"><table><thead><tr><th>Banner</th><th>Ubicación</th><th>Vigencia</th><th>Orden</th><th>Acciones</th></tr></thead><tbody data-sortable-cms data-sort-url="<%= reorder_admin_banners_path %>">
+      <% @banners.each do |banner| %><tr data-sort-id="<%= banner.id %>" data-sort-group="<%= banner.placement %>" draggable="true" aria-label="Arrastrar banner para ordenar">
         <td><strong><%= banner.title %></strong></td><td><%= banner.placement.humanize %></td>
         <td><%= admin_status(banner.lifecycle) %></td><td><%= banner.position %></td>
         <td><div class="workspace-actions"><%= link_to "Editar", edit_admin_banner_path(banner) %><%= link_to "Vista previa", admin_banner_path(banner) %>
