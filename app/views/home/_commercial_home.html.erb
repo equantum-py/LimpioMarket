@@ -40,8 +40,8 @@
 <%= render "grid", items: sector_products.call([4], "Moda"), title: "Moda y accesorios" %>
 <%= render "grid", items: sector_products.call([2, 6], "Supermercado"), title: "Supermercado y gastronomía" %>
 <% if @preview_products %><%= render "grid", items: @preview_products.select { |item| item[:old_price] }.first(10), title: "Ofertas" %><% end %>
-<%= render "grid", items: (@preview_products ? @preview_products.last(10).reverse : @products.order(id: :desc).limit(10)), title: "Novedades", permanent: true %>
-<%= render "grid", items: (@preview_products ? @preview_products.values_at(11, 12, 25, 26, 42, 43) : @products.order(:id).limit(10)), title: "Recomendaciones", permanent: true %>
+<%= render "grid", items: (@preview_products ? @preview_products.values_at(52, 53, 55, 57, 58, 59) : @products.order(id: :desc).limit(10)), title: "Novedades", permanent: true %>
+<%= render "grid", items: (@preview_products ? @preview_products.values_at(25, 26, 27, 28, 29) : @products.order(:id).limit(10)), title: "Recomendaciones", permanent: true %>
 <div id="comercios"></div>
 <%= render "shops", stores: (@preview_stores || @stores.limit(8)), title: "Comercios destacados", permanent: true %>
 <%= render partial: "dynamic_section", collection: @sections.select { |section| %w[benefits text_image].include?(section.kind) }, as: :section %>
