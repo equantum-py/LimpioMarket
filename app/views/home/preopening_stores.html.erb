@@ -1,0 +1,9 @@
+<section class="lm-preopening-stores"><h1>Comercios para explorar</h1>
+  <p class="lm-demo-disclaimer">Estos 12 comercios son ejemplos de la experiencia de LimpioMarket; no representan negocios activos.</p>
+  <%= form_with url: shops_path, method: :get, class: "filters", data: {turbo: false} do %>
+    <%= search_field_tag :q, params[:q], placeholder: "Buscar comercio", aria: {label: "Buscar comercio"} %>
+    <button class="cta">Buscar</button><%= link_to "Limpiar", shops_path %>
+  <% end %>
+  <%= render "shops", stores: @demo_stores, title: "Comercios demostrativos" %>
+  <% if @demo_stores.empty? %><p>No hay comercios que coincidan con la búsqueda.</p><% end %>
+</section>
