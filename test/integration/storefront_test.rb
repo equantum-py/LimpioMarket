@@ -4,6 +4,7 @@ class StorefrontTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
   setup do
+    MarketplaceContent.create!(key: "preopening_mode", title: "Modo preapertura", active: false)
     @shop = Store.create!(name: "Prueba local", status: :approved, address: "Ubicación de prueba")
     @category = Category.create!(name: "Almacén de prueba")
     @product = @shop.products.create!(category: @category, name: "Café prueba", active: true)
