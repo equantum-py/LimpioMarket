@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   post "confirmar", to: "home#confirm", as: :confirm
   get "healthz", to: "health#show"
   namespace :admin do
+    patch "preapertura", to: "preopening#update", as: :preopening
     root to: "dashboard#index"
     resources :stores, only: [:index, :new, :create, :show, :edit, :update]
     resources :users, only: [:index, :edit, :update]
