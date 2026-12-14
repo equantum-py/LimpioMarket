@@ -1,6 +1,7 @@
 module Admin
   class CategoriesController < BaseController
     before_action :set_category, only: [:edit, :update, :destroy]
+    before_action :require_category_hierarchy_columns!
 
     def index
       @categories = Category.includes(:parent).order(:position, :name)
@@ -38,6 +39,15 @@ module Admin
     end
 
     private
+
+    def require_category_hierarchy_columns!
+      needed = %w[parent_id position active]
+      return if needed.all? { |name| Category.column_names.include?(name) }
+
+      response.headers["Retry-After"] = "60"
+      response.headers["Cache-Control"] = "no-store"
+      render plain: "Categorías temporalmente en mantenimiento: la migración de jerarquía aún no fue aplicada en PostgreSQL de producción.", status: :service_unavailable
+    end
 
     def set_category
       @category = Category.find(params[:id])
