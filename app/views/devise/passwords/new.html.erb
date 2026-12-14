@@ -1,0 +1,26 @@
+
+<div class="lm-auth">
+  <div class="lm-auth-card">
+    <a href="/" class="lm-auth-brand">Limpio<span>Market</span></a>
+    <h1>Recuperá tu contraseña</h1>
+    <p class="lm-auth-subtitle">Te enviaremos las instrucciones</p>
+    
+
+<%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
+  <%= render "devise/shared/error_messages", resource: resource %>
+
+  <div class="field">
+    <p><%= f.label :email, "Correo electrónico" %></p>
+    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
+  </div>
+
+  <div class="actions">
+    <%= f.submit "Send me password reset instructions" %>
+  </div>
+<% end %>
+
+<%= render "devise/shared/links" %>
+
+    <a href="/" class="lm-auth-back">Volver al marketplace</a>
+  </div>
+</div>
