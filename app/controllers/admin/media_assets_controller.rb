@@ -11,6 +11,11 @@ module Admin
     end
 
     def show; end
+
+    def lookup
+      @assets = MediaAsset.with_attached_file.order(created_at: :desc).limit(60)
+      render :lookup, layout: false
+    end
     def edit; end
     def new
       @asset = MediaAsset.new

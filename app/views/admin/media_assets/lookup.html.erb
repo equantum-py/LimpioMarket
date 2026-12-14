@@ -1,0 +1,3 @@
+<section class="workspace-surface"><h2>Imágenes de la biblioteca</h2>
+<% @assets.each do |asset| %><p><strong><%= asset.name %></strong> · ID <%= asset.id %> · <%= number_to_human_size(asset.bytes) %></p><% end %>
+</section>

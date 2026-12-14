@@ -3,7 +3,7 @@
 <section class="workspace-surface workspace-form-surface"><% if @error_message %><p role="alert"><%= @error_message %></p><% end %>
 <% if Rails.configuration.active_storage.service == :disabled %><div class="workspace-empty"><strong>Almacenamiento no disponible</strong>Se requiere activar el almacenamiento persistente existente para cargar archivos.</div><% else %>
 <%= form_with url: admin_media_assets_path, method: :post, multipart: true do |f| %>
-  <p><%= label_tag "media_asset_files", "Seleccionar imágenes" %><%= file_field_tag "media_asset[files][]", multiple: true, accept: "image/jpeg,image/png,image/webp", required: true %></p>
+  <p><%= label_tag "media_asset_files", "Seleccionar imágenes" %><%= file_field_tag "media_asset[files][]", multiple: true, accept: "image/jpeg,image/png,image/webp", required: true, class: "workspace-drop-target" %></p>
   <p><%= label_tag "media_asset_alt_text", "Texto alternativo" %><%= text_field_tag "media_asset[alt_text]", nil, maxlength: 250 %></p>
   <%= f.submit "Subir imágenes" %>
 <% end %><% end %>

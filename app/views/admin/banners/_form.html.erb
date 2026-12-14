@@ -6,6 +6,12 @@
   <p><%= f.label :placement, "Ubicación comercial" %><%= f.select :placement, MarketplaceBanner::PLACEMENTS.map { |p| [p.humanize, p] } %></p>
   <p><%= f.label :category_id, "Categoría (para banners de categoría)" %><%= f.collection_select :category_id, Category.order(:name), :id, :name, include_blank: "Sin categoría" %></p>
   <p><%= f.label :store_id, "Comercio (para banners de comercio)" %><%= f.collection_select :store_id, Store.approved.order(:name), :id, :name, include_blank: "Sin comercio" %></p>
+  <% if Rails.configuration.active_storage.service != :disabled && MediaAsset.exists? %>
+    <p><%= label_tag :desktop_asset_id, "Reutilizar imagen de escritorio" %>
+       <%= select_tag :desktop_asset_id, options_from_collection_for_select(MediaAsset.order(:name), :id, :name), include_blank: "Sin cambios" %></p>
+    <p><%= label_tag :mobile_asset_id, "Reutilizar imagen móvil" %>
+       <%= select_tag :mobile_asset_id, options_from_collection_for_select(MediaAsset.order(:name), :id, :name), include_blank: "Sin cambios" %></p>
+  <% end %>
   <p><%= f.label :button_label, "Texto del botón" %><%= f.text_field :button_label, maxlength: 50 %></p>
   <p><%= f.label :button_url, "Enlace interno" %><%= f.text_field :button_url, placeholder: "/?category=1#productos" %></p>
   <p><%= f.label :position, "Orden" %><%= f.number_field :position, min: 0 %></p>

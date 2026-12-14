@@ -19,6 +19,7 @@ module Admin
     def create
       @banner = MarketplaceBanner.new(banner_params)
       @banner.updated_by = current_user
+      attach_library_assets(@banner)
       if @banner.save
         redirect_to admin_banners_path, notice: "Banner guardado.", status: :see_other
       else
@@ -28,6 +29,7 @@ module Admin
 
     def update
       @banner.updated_by = current_user
+      attach_library_assets(@banner)
       if @banner.update(banner_params)
         redirect_to admin_banners_path, notice: "Banner actualizado.", status: :see_other
       else
@@ -79,6 +81,14 @@ module Admin
 
     def find_banner
       @banner = MarketplaceBanner.find(params[:id])
+    end
+
+    def attach_library_assets(banner)
+      { desktop_asset_id: :desktop_image, mobile_asset_id: :mobile_image }.each do |param, attachment_name|
+        next if params[param].blank?
+        asset = MediaAsset.find(params[param])
+        banner.public_send(attachment_name).attach(asset.file.blob)
+      end
     end
 
     def banner_params
