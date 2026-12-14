@@ -25,6 +25,25 @@ jobs:
         with:
           name: generated-schema
           path: db/schema.rb
+      - name: P0 verify production Rails boot without S3
+        env:
+          RAILS_ENV: production
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset S3_ENDPOINT S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY
+          export SECRET_KEY_BASE="$(openssl rand -hex 64)"
+          bin/rails runner -e production '
+            adapter = ActiveStorage::Blob.service
+            abort "P0: unavailable-storage adapter not loaded" unless adapter.is_a?(ActiveStorage::Service::DisabledService)
+            abort "P0: disabled storage exposed a file" if adapter.exist?("p0-smoke")
+            begin
+              adapter.upload("p0-smoke", StringIO.new("blocked"))
+              abort "P0: disabled storage unexpectedly accepted a write"
+            rescue ActiveStorage::Service::DisabledService::StorageUnavailable
+              puts "P0 verified: production boots and rejects non-persistent uploads."
+            end
+          '
       - run: bin/rails test
       - name: P0 production database migration (existing database only)
         if: github.ref == 'refs/heads/main'
