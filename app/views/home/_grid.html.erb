@@ -5,7 +5,15 @@
   <div class="goods">
     <% items.each do |p| %>
       <% if p.is_a?(Hash) %>
-        <article><div class="photo"><%= image_tag p[:image], alt: p[:name], loading: "lazy" %></div><span class="merchant"><%= p[:store] %></span><h3><%= p[:name] %></h3><strong><%= guarani(p[:price]) %></strong><small>Vista demostrativa</small><span class="cta" aria-disabled="true">Ver producto</span></article>
+        <article class="lm-demo-product-card">
+          <%= link_to product_path("demo-#{p[:id]}"), class: "photo" do %><%= image_tag p[:image], alt: p[:name], loading: "lazy" %><% end %>
+          <span class="merchant"><%= p[:store] %></span>
+          <h3><%= link_to p[:name], product_path("demo-#{p[:id]}") %></h3>
+          <% if p[:old_price] %><del class="lm-demo-original-price"><%= guarani(p[:old_price]) %></del><% end %>
+          <strong><%= guarani(p[:price]) %></strong>
+          <small>Precio referencial · Demostración</small>
+          <%= link_to "Ver producto", product_path("demo-#{p[:id]}"), class: "cta" %>
+        </article>
       <% else %>
       <% v = p.product_variants.min_by { |x| [x.stock.zero? ? 1 : 0, x.price_pyg] } %>
       <article>
