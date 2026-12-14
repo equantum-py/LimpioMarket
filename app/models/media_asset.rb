@@ -3,6 +3,7 @@ class MediaAsset < ApplicationRecord
   FORMATS = %w[image/png image/jpeg image/webp].freeze
   has_one_attached :file
   belongs_to :uploaded_by, class_name: "User", optional: true
+  has_many :home_sections, dependent: :restrict_with_error
   validates :name, presence: true, length: { maximum: 140 }
   validates :alt_text, length: { maximum: 250 }, allow_blank: true
   validates :checksum, presence: true, uniqueness: true
@@ -21,7 +22,7 @@ class MediaAsset < ApplicationRecord
   private
 
   def ensure_unused
-    if used_by.any?
+    if used_by.any? || home_sections.exists?
       errors.add(:base, "La imagen está siendo utilizada en contenido comercial")
       throw :abort
     end

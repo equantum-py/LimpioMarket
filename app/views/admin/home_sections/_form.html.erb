@@ -24,6 +24,14 @@
     <input type="search" data-picker-search placeholder="Filtrar comercios" aria-label="Filtrar comercios">
     <%= select_tag "home_section[selected_ids][]", options_from_collection_for_select(Store.approved.order(:name), :id, :name, @section.kind == "featured_stores" ? @section.selected_ids : []), multiple: true, size: 8, id: "cms-selected-stores", data: {picker_options: "true"}, disabled: @section.kind != "featured_stores" %>
   </div>
+  <div data-picker-kind="text_image" <%= "hidden" unless @section.kind == "text_image" %>>
+    <p><%= f.label :media_asset_id, "Imagen de la biblioteca" %>
+    <% if MediaAsset.exists? %>
+      <%= f.collection_select :media_asset_id, MediaAsset.order(:name).limit(200), :id, :name, include_blank: "Sin imagen" %>
+    <% else %>
+      <span class="workspace-description">Todavía no hay imágenes. <%= link_to "Ir a la biblioteca", admin_media_assets_path %></span>
+    <% end %></p>
+  </div>
 </div>
 <p><%= f.check_box :published %><%= f.label :published, "Publicar esta sección" %></p><%= f.submit "Guardar" %>
 <% end %></section>

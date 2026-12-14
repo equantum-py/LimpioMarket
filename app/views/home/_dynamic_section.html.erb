@@ -34,5 +34,12 @@
     <% if variant %><strong>Gs. <%= number_with_delimiter(variant.price_pyg, delimiter: ".") %></strong><% else %><span>Sin stock</span><% end %></div>
   </article><% end %></div></section><% end %>
 <% when "benefits", "text_image" %>
-  <% if section.title.present? || section.description.present? %><section class="section lm-dynamic-section"><div class="section-head"><h2><%= section.title %></h2></div><p><%= section.description %></p></section><% end %>
+  <% if section.title.present? || section.description.present? || section.media_asset.present? %>
+  <section class="section lm-dynamic-section lm-text-image-section">
+    <div><div class="section-head"><h2><%= section.title %></h2></div><p><%= section.description %></p></div>
+    <% if section.kind == "text_image" && section.media_asset&.file&.attached? && Rails.configuration.active_storage.service != :disabled %>
+      <%= image_tag section.media_asset.file, alt: section.media_asset.alt_text.presence || section.title, loading: "lazy", class: "lm-section-illustration" %>
+    <% end %>
+  </section>
+<% end %>
 <% end %>

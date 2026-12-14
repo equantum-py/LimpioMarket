@@ -58,7 +58,7 @@ module Admin
       attributes = data.permit(:name, :alt_text)
       replacement = data[:replacement]
       if replacement.present?
-        if @asset.used_by.any?
+        if @asset.used_by.any? || @asset.home_sections.exists?
           @asset.errors.add(:file, "está en uso; no puede reemplazarse sin afectar otros contenidos")
           return render :edit, status: :unprocessable_entity
         end
