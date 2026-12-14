@@ -87,3 +87,9 @@
 .lm-shop .lm-banner-with-image .lm-banner-public-copy .cta{font-size:12px;min-height:36px}
 .lm-shop .lm-commercial-banner:not(.lm-banner-with-image) .lm-banner-public-copy{padding:16px}
 @media(max-width:640px){.lm-shop .lm-banner-with-image .lm-banner-public-copy{padding:11px 13px}.lm-shop .lm-banner-with-image .lm-banner-public-copy h3{font-size:15px}}
+
+/* Estabilidad visual de campañas responsive y foco accesible */
+.lm-banner-dropzone:focus-visible{outline:3px solid #28543a;outline-offset:3px}
+.lm-banner-with-image picture img{aspect-ratio:16/5;object-fit:contain}
+@media(max-width:640px){.lm-banner-with-image picture img{aspect-ratio:64/75}}
+.lm-banner-with-image .lm-banner-public-copy:empty{display:none}

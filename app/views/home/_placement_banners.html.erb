@@ -9,7 +9,7 @@
         <% if b.button_url.present? %><%= link_to b.button_url, class: "lm-banner-image-link", "aria-label": "Ver campaña: #{b.title}" do %>
           <picture>
             <% if b.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(b.mobile_image) %>"><% end %>
-            <%= image_tag(b.desktop_image.attached? ? b.desktop_image : b.mobile_image, alt: b.title, loading: i.zero? ? "eager" : "lazy", decoding: "async") %>
+            <%= image_tag(b.desktop_image.attached? ? b.desktop_image : b.mobile_image, alt: b.title, loading: i.zero? ? "eager" : "lazy", decoding: "async", fetchpriority: i.zero? ? "high" : "auto") %>
           </picture>
         <% end %>
         <% else %>
@@ -21,9 +21,9 @@
       <% end %>
       <% if !image_ready || b.description.present? || b.button_label.present? %>
         <div class="lm-banner-public-copy">
-          <h3><%= b.title %></h3>
+          <% if !image_ready %><h3><%= b.title %></h3><% end %>
           <% if b.description.present? %><p><%= b.description %></p><% end %>
-          <% if b.button_url.present? %><%= link_to b.button_label.presence || "Ver más", b.button_url, class: "cta" %><% end %>
+          <% if b.button_url.present? && (!image_ready || b.button_label.present?) %><%= link_to b.button_label.presence || "Ver más", b.button_url, class: "cta" %><% end %>
         </div>
       <% end %>
     </article>

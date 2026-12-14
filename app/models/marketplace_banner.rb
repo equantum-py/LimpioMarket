@@ -15,6 +15,7 @@ class MarketplaceBanner < ApplicationRecord
   validate :valid_schedule
   validate :matching_placement
   validate :validate_image_uploads
+  validate :published_campaign_has_image
 
   scope :visible, ->(now = Time.current) { where(published: true).where("starts_at IS NULL OR starts_at <= ?", now).where("ends_at IS NULL OR ends_at > ?", now) }
   scope :ordered, -> { order(:position, :id) }
@@ -35,6 +36,13 @@ class MarketplaceBanner < ApplicationRecord
   def matching_placement
     errors.add(:category, "es obligatoria para esta ubicación") if placement == "category" && !category
     errors.add(:store, "es obligatorio para esta ubicación") if placement == "store" && !store
+  end
+
+  def published_campaign_has_image
+    return unless published?
+    return if desktop_image.attached? || mobile_image.attached?
+
+    errors.add(:base, "Para publicar, adjuntá al menos una imagen Desktop o Mobile")
   end
 
   def validate_image_uploads

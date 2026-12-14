@@ -11,7 +11,7 @@
       <div class="lm-banner-field"><%= f.label :title, "Nombre interno de la campaña" %><%= f.text_field :title, required: true, maxlength: 150, placeholder: "Ej.: Ofertas de verano", autocomplete: "off" %><small>Identificá la campaña en el panel administrativo.</small></div>
       <div class="lm-banner-field"><%= f.label :placement, "Ubicación comercial" %><%= f.select :placement, MarketplaceBanner::PLACEMENTS.map { |p| [({"home_carousel"=>"Carrusel principal","home_secondary"=>"Banners secundarios","category"=>"Por categoría","store"=>"Comercio destacado","campaign"=>"Campaña comercial"}[p] || p.humanize),p] }, {}, data: {banner_placement: true} %></div>
     </div>
-    <% unless StorageReadiness.available? %><div class="lm-banner-storage-warning" role="status"><strong>Almacenamiento no disponible</strong><span>Podés preparar la campaña, pero las imágenes requieren la conexión S3 persistente de producción. No se guardarán archivos en el servidor.</span></div><% end %>
+    <% unless StorageReadiness.available? %><div class="lm-banner-storage-warning" role="status"><strong>Almacenamiento no disponible</strong><span>Podés guardar un borrador, pero las imágenes necesitan almacenamiento persistente configurado. No se guardarán en Vercel.</span></div><% end %>
     <div class="lm-banner-upload-grid">
       <% { desktop_image: ["Imagen Desktop", "1920 × 600 px", "desktop"], mobile_image: ["Imagen Mobile", "768 × 900 px", "mobile"] }.each do |field, info| %>
         <% title, dimensions, type = info %>

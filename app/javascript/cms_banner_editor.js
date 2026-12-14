@@ -103,30 +103,6 @@ const initBannerEditors = () => {
   });
 };
 
-const initBannerCarousels = () => {
-  document.querySelectorAll("[data-banner-carousel]").forEach((track) => {
-    if (track.dataset.carouselReady) return;
-    track.dataset.carouselReady = "true";
-    const slides = Array.from(track.querySelectorAll(".lm-commercial-banner"));
-    if (slides.length < 2) return;
-    let index = 0;
-    let interval;
-    const run = () => {
-      if (document.hidden || track.matches(":hover") || track.contains(document.activeElement)) return;
-      index = (index + 1) % slides.length;
-      slides[index].scrollIntoView({ inline: "start", block: "nearest", behavior: "smooth" });
-    };
-    const start = () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || interval) return;
-      interval = window.setInterval(run, 5000);
-    };
-    const stop = () => { if (interval) window.clearInterval(interval); interval = null; };
-    track.addEventListener("pointerdown", stop, { passive: true });
-    track.addEventListener("pointerup", start, { passive: true });
-    document.addEventListener("turbo:before-cache", stop, { once: true });
-    start();
-  });
-};
-
-document.addEventListener("turbo:load", () => { initBannerEditors(); initBannerCarousels(); });
-document.addEventListener("DOMContentLoaded", () => { initBannerEditors(); initBannerCarousels(); });
+// La tienda pública ya administra el carrusel en storefront.js.
+document.addEventListener("turbo:load", () => { initBannerEditors(); });
+document.addEventListener("DOMContentLoaded", () => { initBannerEditors(); });
