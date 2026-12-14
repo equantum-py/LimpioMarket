@@ -26,3 +26,34 @@ jobs:
           name: generated-schema
           path: db/schema.rb
       - run: bin/rails test
+      - name: P0 production database migration (existing database only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          RAILS_ENV: production
+          DATABASE_URL: ${{ secrets.LIMPIOMARKET_PRODUCTION_DATABASE_URL || secrets.LIMPIOMARKET_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "::warning::Production migrations NOT applied: no LimpioMarket PostgreSQL URL is available to this workflow. This does not verify production."
+            echo "P0: production DB migration skipped — no scoped repository secret." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          export SECRET_KEY_BASE="$(openssl rand -hex 64)"
+          bin/rails runner -e production '
+            conn = ActiveRecord::Base.connection
+            schema = conn.select_value("SELECT current_schema()")
+            base_tables = %w[users stores categories products]
+            unless schema == "market" && base_tables.all? { |table| conn.data_source_exists?(table) }
+              abort "P0 safety stop: unexpected database/schema. No migration executed."
+            end
+            puts "P0 verified existing LimpioMarket schema: market."
+          '
+          bin/rails db:migrate
+          bin/rails runner -e production '
+            remaining = CmsSchema.pending_tables
+            abort "P0 CMS schema incomplete after migration: #{remaining.join(", ")}" if remaining.any?
+            puts "P0 CMS migrations verified against existing production database."
+          '
+          echo "P0: production CMS migrations verified in existing market schema." >> "$GITHUB_STEP_SUMMARY"
+
