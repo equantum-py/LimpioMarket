@@ -1,5 +1,5 @@
 source "https://rubygems.org"
-gem "rails", "~> 8.1"
+gem "rails", "~> 8.1.0"
 gem "pg", "~> 1.5"
 gem "puma"
 gem "propshaft"
@@ -12,3 +12,4 @@ gem "pundit"
 gem "sidekiq"
 gem "aws-sdk-s3", require: false
 gem "bcrypt"
+gem "image_processing", "~> 1.2"

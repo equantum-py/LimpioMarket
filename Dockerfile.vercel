@@ -2,11 +2,11 @@ FROM ruby:3.4.9-slim
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev libpq5 git libvips && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV RAILS_ENV=production BUNDLE_WITHOUT=development:test PORT=80
-COPY Gemfile ./
-RUN bundle install
+COPY Gemfile Gemfile.lock ./
+RUN bundle config set --local frozen true && bundle install
 COPY . .
-RUN SECRET_KEY_BASE_DUMMY=1 bundle exec rails tailwindcss:build && SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile
-RUN mkdir -p tmp/pids log && chown -R 10001:10001 /app
-USER 10001:10001
+RUN SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin market && mkdir -p tmp/pids log && chown -R 10001:10001 tmp log
+USER market
 EXPOSE 80
 CMD ["sh","-c","exec bundle exec rails server -b 0.0.0.0 -p ${PORT:-80}"]

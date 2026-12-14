@@ -5,3 +5,6 @@
 /tmp/*
 /storage/*
 /vendor/bundle
+
+/app/assets/builds/*.css
+/public/assets/

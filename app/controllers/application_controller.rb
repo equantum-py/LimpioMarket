@@ -1,4 +1,21 @@
 class ApplicationController < ActionController::Base
   include Pundit::Authorization
   protect_from_forgery with: :exception
+  if Rails.env.production?
+    prepend_before_action :require_database_url
+    rescue_from ActiveRecord::ConnectionNotEstablished, ActiveRecord::ConnectionTimeoutError, with: :database_unavailable
+  end
+
+  private
+
+  def require_database_url
+    database_unavailable if ENV["DATABASE_URL"].blank?
+  end
+
+  def database_unavailable(error = nil)
+    Rails.logger.error(error ? error.class.name : "DATABASE_URL missing")
+    response.headers["Retry-After"] = "60"
+    response.headers["Cache-Control"] = "no-store"
+    render plain: "LimpioMarket está en mantenimiento. Volvé a intentar en unos minutos.", status: :service_unavailable
+  end
 end

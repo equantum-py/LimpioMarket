@@ -10,4 +10,7 @@ test:
   database: limpiomarket_test
 production:
   <<: *default
-  url: <%= ENV["DATABASE_URL"] %>
+  url: <%= ENV["DATABASE_URL"].presence&.inspect %>
+  sslmode: require
+  connect_timeout: 5
+  prepared_statements: <%= ENV.fetch("DB_PREPARED_STATEMENTS", "true") == "true" %>
