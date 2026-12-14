@@ -19,6 +19,10 @@ module Admin
     def create
       @banner = MarketplaceBanner.new(banner_params)
       @banner.updated_by = current_user
+      unless valid_image_parameters?
+        @banner.errors.add(:base, "Imagen inválida: usá JPG, PNG o WebP de hasta 5 MB.")
+        return render :new, status: :unprocessable_entity
+      end
       attach_library_assets(@banner)
       if @banner.save
         redirect_to admin_banners_path, notice: "Banner guardado.", status: :see_other
@@ -29,6 +33,10 @@ module Admin
 
     def update
       @banner.updated_by = current_user
+      unless valid_image_parameters?
+        @banner.errors.add(:base, "Imagen inválida: usá JPG, PNG o WebP de hasta 5 MB.")
+        return render :edit, status: :unprocessable_entity
+      end
       attach_library_assets(@banner)
       if @banner.update(banner_params)
         redirect_to admin_banners_path, notice: "Banner actualizado.", status: :see_other
@@ -104,6 +112,14 @@ module Admin
         next if params[param].blank?
         asset = MediaAsset.find(params[param])
         banner.public_send(attachment_name).attach(asset.file.blob)
+      end
+    end
+
+    def valid_image_parameters?
+      attrs = params[:marketplace_banner]
+      return false unless attrs
+      [:desktop_image, :mobile_image].all? do |key|
+        attrs[key].blank? || MediaUploadSafety.valid?(attrs[key])
       end
     end
 

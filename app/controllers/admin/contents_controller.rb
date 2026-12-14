@@ -16,6 +16,10 @@ module Admin
     def create
       @content = MarketplaceContent.new(content_params)
       @content.updated_by = current_user
+      unless valid_image_upload?
+        @content.errors.add(:image, "debe ser JPG, PNG o WebP y pesar 5 MB o menos")
+        return render :new, status: :unprocessable_entity
+      end
       if @content.save
         redirect_to admin_contents_path, notice: "Contenido guardado correctamente.", status: :see_other
       else
@@ -27,6 +31,10 @@ module Admin
 
     def update
       @content.updated_by = current_user
+      unless valid_image_upload?
+        @content.errors.add(:image, "debe ser JPG, PNG o WebP y pesar 5 MB o menos")
+        return render :edit, status: :unprocessable_entity
+      end
       if @content.update(content_params.except(:key))
         redirect_to admin_contents_path, notice: "Contenido actualizado.", status: :see_other
       else
@@ -38,6 +46,11 @@ module Admin
 
     def set_content
       @content = MarketplaceContent.find(params[:id])
+    end
+
+    def valid_image_upload?
+      upload = params.dig(:marketplace_content, :image)
+      upload.blank? || MediaUploadSafety.valid?(upload)
     end
 
     def content_params

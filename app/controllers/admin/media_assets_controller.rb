@@ -29,7 +29,7 @@ module Admin
       rejected = []
       saved = []
       files.each do |upload|
-        unless upload.respond_to?(:tempfile) && upload.content_type.in?(MediaAsset::FORMATS) && upload.size <= MediaAsset::MAX_SIZE
+        unless upload.respond_to?(:tempfile) && MediaUploadSafety.valid?(upload)
           rejected << upload.original_filename
           next
         end
