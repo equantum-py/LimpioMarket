@@ -1,5 +1,6 @@
 class HomeController < ApplicationController
-  before_action :authenticate_user!, only: :confirm
+  before_action :authenticate_user!, only: [:confirm, :commercial_preview]
+  before_action :require_commercial_preview_admin!, only: :commercial_preview
   before_action :prepare_market, except: [:suggest, :change, :favorite, :confirm]
   before_action :basket, except: :suggest
 
@@ -14,6 +15,18 @@ class HomeController < ApplicationController
     @banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.ordered.with_attached_desktop_image.with_attached_mobile_image : MarketplaceBanner.none
     @has_products = listed.exists?
     @kinds = @sections.map(&:kind)
+  end
+
+  def commercial_preview
+    response.headers["Cache-Control"] = "private, no-store, max-age=0"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+    @title = "Vista comercial"
+    @preview_stores = PreviewCatalog.stores
+    @preview_products = PreviewCatalog.products
+    @preview_categories = Category.visible.order(*(Category.column_names.include?("position") ? [:position, :name] : [:name])).pluck(:name)
+    @preview_sections = CmsSchema.available?(:home_sections) ? HomeSection.live.to_a : []
+    @preview_banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.ordered.where(placement: %w[home_carousel home_secondary campaign]).limit(8).to_a : []
+    render :commercial_preview
   end
 
   def catalog
@@ -120,6 +133,10 @@ class HomeController < ApplicationController
   end
 
   private
+
+  def require_commercial_preview_admin!
+    head :forbidden unless current_user&.super_admin?
+  end
 
   def listed
     Product.where(active: true, store_id: Store.approved.select(:id), category_id: Category.visible.select(:id),
