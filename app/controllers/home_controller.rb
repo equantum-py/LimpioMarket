@@ -10,16 +10,13 @@ class HomeController < ApplicationController
       catalog
       return render :catalog
     end
-    @hero_content = MarketplaceContent.hero if CmsSchema.available?(:marketplace_contents)
-    @sections = CmsSchema.available?(:home_sections) ? HomeSection.live.to_a : []
-    @banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.ordered.with_attached_desktop_image.with_attached_mobile_image : MarketplaceBanner.none
-    @has_products = listed.exists?
-    @kinds = @sections.map(&:kind)
+    prepare_commercial_home
   end
 
   def commercial_preview
     response.headers["Cache-Control"] = "private, no-store, max-age=0"
     response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+    prepare_commercial_home
     @title = "Vista comercial"
     @preview_stores = PreviewCatalog.stores
     @preview_products = PreviewCatalog.products
@@ -133,6 +130,14 @@ class HomeController < ApplicationController
   end
 
   private
+
+  def prepare_commercial_home
+    @hero_content = MarketplaceContent.hero if CmsSchema.available?(:marketplace_contents)
+    @sections = CmsSchema.available?(:home_sections) ? HomeSection.live.to_a : []
+    @banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.ordered.with_attached_desktop_image.with_attached_mobile_image : MarketplaceBanner.none
+    @has_products = listed.exists?
+    @kinds = @sections.map(&:kind)
+  end
 
   def require_commercial_preview_admin!
     head :forbidden unless current_user&.super_admin?
