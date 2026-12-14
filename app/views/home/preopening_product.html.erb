@@ -1,0 +1,13 @@
+<section class="lm-preopening-product detail" aria-label="Ficha demostrativa">
+  <div class="lm-demo-product-photo"><%= image_tag @demo_product[:image], alt: @demo_product[:name], loading: "eager" %></div>
+  <div>
+    <p class="lm-demo-disclaimer">Producto de demostración · No disponible para compra</p>
+    <%= link_to @demo_product[:store], shop_path("demo-#{@demo_product[:store_id]}"), class: "merchant" %>
+    <h1><%= @demo_product[:name] %></h1>
+    <strong class="lm-demo-price"><%= guarani(@demo_product[:price]) %></strong>
+    <p>Precio referencial para explorar el diseño de LimpioMarket. Este producto no representa inventario real.</p>
+    <div class="lm-demo-cta-row"><span class="cta" aria-disabled="true">Compras disponibles después del lanzamiento</span></div>
+    <%= link_to "← Volver al catálogo", catalog_path(category: @demo_product[:category_id]) %>
+  </div>
+</section>
+<%= render "grid", items: @demo_related, title: "Más productos de ejemplo" %>
