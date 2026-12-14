@@ -1,13 +1,28 @@
-<% available = categories.to_a %>
-<% if available.any? %>
-  <% covers = @media ? @products.where(category_id: available).reselect("DISTINCT ON (products.category_id) products.*").order(:category_id, id: :desc).index_by(&:category_id) : {} %>
-  <section class="lm-category-section"><h2><%= title %></h2><div class="rail lm-category-rail">
-    <% available.each do |c| %>
-      <%= link_to catalog_path(category: c.id), class: "tile" do %>
-        <% photo = covers[c.id]&.images&.first %>
-        <%= photo ? image_tag(photo, alt: "", loading: "lazy") : shop_icon(:grid) %><span><%= c.name %></span>
+<% if local_assigns[:demo] %>
+  <%# Demo categories are display-only and never reference public catalog IDs. %>
+  <section class="lm-category-section" aria-label="Categorías demostrativas">
+    <div class="row"><h2><%= title %></h2><small>Vista demostrativa</small></div>
+    <div class="rail lm-category-rail">
+      <% PreviewCatalog::CATEGORIES.each do |name, _description, photo_id| %>
+        <div class="tile">
+          <%= image_tag PreviewCatalog.image(photo_id, width: 240), alt: name, loading: "lazy" %>
+          <span><%= name %></span>
+        </div>
       <% end %>
-    <% end %>
-  </div></section>
-<% elsif local_assigns[:permanent] %><section class="lm-home-empty"><h2><%= title %></h2><p>Las categorías estarán disponibles a medida que se habiliten los comercios.</p><%= link_to "Explorar", catalog_path %></section>
+    </div>
+  </section>
+<% else %>
+  <% available = categories.to_a %>
+  <% if available.any? %>
+    <% covers = @media ? @products.where(category_id: available).reselect("DISTINCT ON (products.category_id) products.*").order(:category_id, id: :desc).index_by(&:category_id) : {} %>
+    <section class="lm-category-section"><h2><%= title %></h2><div class="rail lm-category-rail">
+      <% available.each do |c| %>
+        <%= link_to catalog_path(category: c.id), class: "tile" do %>
+          <% photo = covers[c.id]&.images&.first %>
+          <%= photo ? image_tag(photo, alt: "", loading: "lazy") : shop_icon(:grid) %><span><%= c.name %></span>
+        <% end %>
+      <% end %>
+    </div></section>
+  <% elsif local_assigns[:permanent] %><section class="lm-home-empty"><h2><%= title %></h2><p>Las categorías estarán disponibles a medida que se habiliten los comercios.</p><%= link_to "Explorar", catalog_path %></section>
+  <% end %>
 <% end %>
