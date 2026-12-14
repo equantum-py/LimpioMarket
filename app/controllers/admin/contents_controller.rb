@@ -6,6 +6,7 @@ module Admin
       @contents = MarketplaceContent.where.not(key: PreopeningMode::KEY).order(:position, :key)
       @available_keys = (MarketplaceContent::KEYS - [PreopeningMode::KEY]) - @contents.pluck(:key)
       @mode_history = MarketplaceModeChange.table_exists? ? MarketplaceModeChange.includes(:user).order(created_at: :desc).limit(8) : []
+      @mode_fallback_history = PreopeningMode.recent_history.reverse
     end
 
     def new
