@@ -1,0 +1,11 @@
+<%= form_with model: [:admin, category] do |f| %>
+  <% if category.errors.any? %>
+    <p role="alert"><%= category.errors.full_messages.to_sentence %></p>
+  <% end %>
+  <p><%= f.label :name, "Nombre" %><%= f.text_field :name, required: true %></p>
+  <p><%= f.label :parent_id, "Categoría superior" %>
+    <%= f.collection_select :parent_id, Category.where.not(id: category.id).order(:name), :id, :name, { include_blank: "Sin categoría superior" } %></p>
+  <p><%= f.label :position, "Orden" %><%= f.number_field :position, min: 0, step: 1 %></p>
+  <p><%= f.check_box :active %><%= f.label :active, "Visible en el marketplace" %></p>
+  <%= f.submit "Guardar categoría", class: "primary" %>
+<% end %>

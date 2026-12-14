@@ -3,11 +3,10 @@
     <strong>LimpioMarket | Administración</strong>
     <%= link_to "Ver marketplace", root_path %>
   </header>
-
   <main class="admin-content">
     <h1>Panel de control</h1>
     <p>Resumen general de LimpioMarket</p>
-
+    <p><%= link_to "Administrar comercios", admin_stores_path %> · <%= link_to "Administrar usuarios", admin_users_path %> · <%= link_to "Categorías", admin_categories_path %></p>
     <div class="admin-grid">
       <% {
         "Usuarios" => @users,

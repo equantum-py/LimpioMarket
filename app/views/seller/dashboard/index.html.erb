@@ -1,6 +1,8 @@
 <main class="admin-content">
   <h1>Mi comercio</h1>
-  <%= link_to "Marketplace", root_path %> · <%= link_to "Administrar productos", seller_products_path %>
+  <%= link_to "Marketplace", root_path %> ·
+  <%= link_to "Administrar productos", seller_products_path %> ·
+  <%= link_to "Control de inventario", seller_inventory_index_path %>
   <div class="admin-grid">
     <article class="admin-card">Productos <strong><%= @products.size %></strong></article>
     <article class="admin-card">Pedidos <strong><%= @orders %></strong></article>

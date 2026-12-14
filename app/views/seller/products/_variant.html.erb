@@ -1,1 +1,10 @@
-<%= form_with model: variant, url: (variant.persisted? ? seller_product_variant_path(@product, variant) : seller_product_variants_path(@product)) do |f| %><p><%= f.label :sku, "SKU" %><%= f.text_field :sku, required: true %></p><p><%= f.label :price_pyg, "Precio Gs." %><%= f.number_field :price_pyg, min: 0, step: 1, required: true %></p><p><%= f.label :stock, "Stock" %><%= f.number_field :stock, min: 0, step: 1, required: true %></p><%= f.submit "Guardar variante" %><% end %>
+<%= form_with model: variant, url: (variant.persisted? ? seller_product_variant_path(@product, variant) : seller_product_variants_path(@product)) do |f| %>
+  <p><%= f.label :sku, "SKU" %><%= f.text_field :sku, required: true %></p>
+  <p><%= f.label :price_pyg, "Precio Gs." %><%= f.number_field :price_pyg, min: 0, step: 1, required: true %></p>
+  <% if variant.persisted? %>
+    <p>Existencia actual: <strong><%= variant.stock %></strong> · <%= link_to "Ajustar stock", seller_inventory_index_path %></p>
+  <% else %>
+    <p><%= f.label :stock, "Stock inicial" %><%= f.number_field :stock, min: 0, step: 1, required: true %></p>
+  <% end %>
+  <%= f.submit "Guardar variante" %>
+<% end %>

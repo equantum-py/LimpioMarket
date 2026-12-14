@@ -1,0 +1,32 @@
+<main class="admin-content">
+  <h1>Inventario de mis comercios</h1>
+  <nav aria-label="Inventario">
+    <%= link_to "Panel", seller_root_path %> ·
+    <%= link_to "Productos", seller_products_path %> ·
+    <%= link_to "Todos", seller_inventory_index_path %> ·
+    <%= link_to "Stock bajo", seller_inventory_index_path(filter: "low") %> ·
+    <%= link_to "Agotados", seller_inventory_index_path(filter: "empty") %>
+  </nav>
+  <% if flash[:notice] %><p role="status"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+  <% if @variants.empty? %><p class="empty">No hay variantes para este filtro.</p><% end %>
+  <div class="admin-grid">
+    <% @variants.each do |variant| %>
+      <article class="admin-card">
+        <h2><%= variant.product.name %></h2>
+        <p><%= variant.product.store.name %> · SKU: <%= variant.sku %></p>
+        <p>Existencia: <strong><%= variant.stock %></strong></p>
+        <% if variant.stock.zero? %><p role="status">Agotado</p><% elsif variant.stock <= 5 %><p role="status">Stock bajo</p><% end %>
+        <%= form_with url: seller_inventory_path(variant), method: :patch do |f| %>
+          <%= f.fields_for :adjustment do |a| %>
+            <p><%= a.label :delta, "Cantidad a sumar o restar" %><%= a.number_field :delta, required: true, step: 1 %></p>
+            <p><%= a.label :reason, "Motivo" %><%= a.select :reason, [["Reposición", "restock"], ["Corrección", "correction"], ["Devolución", "return"], ["Producto dañado", "damaged"]] %></p>
+            <p><%= a.label :note, "Observación" %><%= a.text_field :note, maxlength: 500 %></p>
+          <% end %>
+          <%= f.submit "Registrar movimiento", class: "primary" %>
+        <% end %>
+        <%= link_to "Editar variante", edit_seller_product_path(variant.product) %>
+      </article>
+    <% end %>
+  </div>
+</main>

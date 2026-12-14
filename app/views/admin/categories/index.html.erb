@@ -1,0 +1,22 @@
+<main class="admin-content">
+  <h1>Categorías del mercado</h1>
+  <p><%= link_to "Administración", admin_root_path %></p>
+  <% if flash[:notice] %><p role="status"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+  <section class="admin-card">
+    <h2>Nueva categoría</h2>
+    <%= render "form", category: @category %>
+  </section>
+  <h2>Categorías registradas</h2>
+  <div class="admin-grid">
+    <% @categories.each do |category| %>
+      <article class="admin-card">
+        <h3><%= category.name %></h3>
+        <p><%= category.parent&.name || "Categoría principal" %> · <%= category.active? ? "Visible" : "Oculta" %></p>
+        <p>Orden: <%= category.position %> · Productos: <%= category.products.count %></p>
+        <%= link_to "Editar", edit_admin_category_path(category) %>
+        <%= button_to "Eliminar", admin_category_path(category), method: :delete, form: { data: { turbo_confirm: "¿Eliminar esta categoría?" } } %>
+      </article>
+    <% end %>
+  </div>
+</main>
