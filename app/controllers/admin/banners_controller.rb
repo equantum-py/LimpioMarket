@@ -28,8 +28,10 @@ module Admin
       unless valid_library_assets?(@banner)
         return render :new, status: :unprocessable_entity
       end
+      requested_publication = @banner.published?
+      @banner.published = false
       attach_library_assets(@banner)
-      persist_banner(@banner, :new, "Banner publicado.")
+      persist_banner(@banner, :new, "Banner publicado.", requested_publication: requested_publication)
     end
 
     def update
@@ -43,8 +45,10 @@ module Admin
       end
       @banner.assign_attributes(banner_params)
       @banner.title = generated_title if @banner.title.blank?
+      requested_publication = @banner.published?
+      @banner.published = false
       attach_library_assets(@banner)
-      persist_banner(@banner, :edit, "Banner actualizado.")
+      persist_banner(@banner, :edit, "Banner actualizado.", requested_publication: requested_publication)
     end
 
     def destroy
@@ -116,8 +120,7 @@ module Admin
     # Storage MarketService cannot read/write objects while PostgreSQL is in a
     # transaction. Always stage a banner as unpublished, commit attachments,
     # verify the remote bytes, then publish as the final step.
-    def persist_banner(banner, template, notice)
-      requested_publication = banner.published?
+    def persist_banner(banner, template, notice, requested_publication:)
       banner.published = false
       requested = [:desktop_image, :mobile_image].select do |name|
         params.dig(:marketplace_banner, name).present? ||
