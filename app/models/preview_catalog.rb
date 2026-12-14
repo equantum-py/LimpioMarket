@@ -18,6 +18,25 @@ class PreviewCatalog
     ["Automotor", "Tu vehículo", "photo-1486496572940-2bb2341fdbdf"]
   ].freeze
 
+  DEMO_SUBCATEGORIES = {
+    "Supermercado" => %w[Despensa Carnes Bebidas Lácteos Congelados],
+    "Tecnología" => ["Celulares", "Informática", "Audio", "Accesorios", "Televisores"],
+    "Electrodomésticos" => ["Heladeras", "Lavarropas", "Cocinas", "Climatización", "Pequeños electrodomésticos"],
+    "Hogar y muebles" => ["Dormitorio", "Sala", "Cocina", "Decoración", "Jardín"],
+    "Moda" => ["Mujer", "Hombre", "Niños", "Calzados", "Accesorios"],
+    "Gastronomía" => ["Comidas", "Bebidas", "Restaurantes"],
+    "Belleza" => ["Cuidado facial", "Cabello", "Higiene"],
+    "Ferretería" => ["Herramientas", "Construcción", "Electricidad"],
+    "Mascotas" => ["Alimentos", "Accesorios", "Cuidado"],
+    "Deportes" => ["Fútbol", "Fitness", "Aire libre"],
+    "Librería" => ["Cuadernos", "Útiles", "Libros"],
+    "Automotor" => ["Accesorios", "Limpieza", "Herramientas"]
+  }.freeze
+
+  def self.subcategories(category)
+    DEMO_SUBCATEGORIES.fetch(category, [])
+  end
+
   STORES = [
     ["Nexo Digital", 0, "#173F5F", "Tecnología"],
     ["Casa Nova", 3, "#9A6734", "Hogar y decoración"],
