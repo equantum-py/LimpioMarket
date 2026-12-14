@@ -44,6 +44,7 @@ class AdminCategoriesTest < ActionDispatch::IntegrationTest
   end
 
   test "hidden categories do not appear in marketplace" do
+    MarketplaceContent.create!(key: "preopening_mode", title: "Modo preapertura", active: false)
     Category.create!(name: "Oculta", active: false)
     Category.create!(name: "Visible", active: true)
     get root_path
