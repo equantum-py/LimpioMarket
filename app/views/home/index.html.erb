@@ -3,7 +3,7 @@
 <div class="wrap masthead">
 <a class="brand" href="<%= root_path %>"><span class="brand-mark" aria-hidden="true">LM</span><span>Limpio<strong>Market</strong><small>EL MERCADO DE NUESTRA CIUDAD</small></span></a>
 <%= form_with url: root_path, method: :get, class: "search", local: true do |f| %><%= f.search_field :q, value: params[:q], placeholder: "¿Qué estás buscando?", aria: {label: "Buscar productos"} %><%= f.submit "Buscar" %><% end %>
-<div class="account"><% if user_signed_in? %><span>Mi cuenta</span><%= button_to "Salir", destroy_user_session_path, method: :delete %><% else %><%= link_to "Ingresar", new_user_session_path %><% end %></div>
+<div class="account"><% if user_signed_in? %><% if current_user.seller? %><%= link_to "Mi comercio", seller_root_path %><% elsif current_user.super_admin? %><%= link_to "Administración", admin_root_path %><% else %><span>Mi cuenta</span><% end %><%= button_to "Salir", destroy_user_session_path, method: :delete %><% else %><%= link_to "Ingresar", new_user_session_path %><% end %></div>
 </div>
 <nav class="wrap nav" aria-label="Navegación principal"><a href="#categorias">Categorías</a><a href="#productos">Productos</a><a href="#comercios">Comercios</a><a href="#vender">Quiero vender</a></nav>
 </header>

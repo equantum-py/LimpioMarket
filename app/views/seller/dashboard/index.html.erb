@@ -1,0 +1,14 @@
+<main class="admin-content">
+  <h1>Mi comercio</h1>
+  <%= link_to "Marketplace", root_path %>
+  <div class="admin-grid">
+    <article class="admin-card">Productos <strong><%= @products.size %></strong></article>
+    <article class="admin-card">Pedidos <strong><%= @orders %></strong></article>
+    <article class="admin-card">Variantes con stock bajo <strong><%= @low_stock %></strong></article>
+  </div>
+  <h2>Mis comercios</h2>
+  <% if @stores.empty? %><p>No tenés comercios aprobados asignados.</p><% end %>
+  <% @stores.each do |store| %><p><%= store.name %></p><% end %>
+  <h2>Inventario</h2>
+  <div class="admin-grid"><% @products.each do |product| %><article class="admin-card"><h3><%= product.name %></h3><p><%= product.store.name %></p><p>Stock: <%= product.product_variants.sum(&:stock) %></p></article><% end %></div>
+</main>

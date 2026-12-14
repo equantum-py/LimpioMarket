@@ -7,6 +7,7 @@ Rails.application.routes.draw do
     resources :users, only: [:index, :edit, :update]
   end
   namespace :seller do
+    root to: "dashboard#index"
     resources :products, only: [:create, :update]
     resources :orders, only: [:show]
   end
