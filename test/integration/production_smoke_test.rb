@@ -1,5 +1,4 @@
 require "test_helper"
-require "minitest/mock"
 
 # P0 regression: production-like empty CMS and standard application routes must never
 # unexpectedly raise, return HTTP 500, or require uploaded files to be available.
@@ -50,7 +49,7 @@ class ProductionSmokeTest < ActionDispatch::IntegrationTest
 
   test "marketplace survives CMS migration lag with explicit admin service unavailable" do
     original = CmsSchema.method(:available?)
-    CmsSchema.stub(:available?, ->(table) { table == :marketplace_banners ? false : original.call(table) }) do
+    with_schema_override(->(table) { table == :marketplace_banners ? false : original.call(table) }) do
       get root_path
       assert_response :success
       assert_select ".hero h1", minimum: 1
@@ -65,7 +64,7 @@ class ProductionSmokeTest < ActionDispatch::IntegrationTest
   end
 
   test "legacy catalog still renders when all new CMS tables are unavailable" do
-    CmsSchema.stub(:available?, false) do
+    with_schema_override(->(_table) { false }) do
       get root_path
       assert_response :success
       assert_select "h1", minimum: 1
@@ -74,5 +73,14 @@ class ProductionSmokeTest < ActionDispatch::IntegrationTest
       get public_page_path(slug: "no-publicada")
       assert_response :not_found
     end
+  end
+  private
+
+  def with_schema_override(callable)
+    original = CmsSchema.method(:available?)
+    CmsSchema.define_singleton_method(:available?, &callable)
+    yield
+  ensure
+    CmsSchema.define_singleton_method(:available?, original) if original
   end
 end
