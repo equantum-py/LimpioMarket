@@ -9,8 +9,8 @@ module Admin
 
     def new
       @content = MarketplaceContent.new(key: params[:key])
-      head :not_found unless MarketplaceContent::KEYS.include?(@content.key)
-      head :not_found if MarketplaceContent.exists?(key: @content.key)
+      return head :not_found unless MarketplaceContent::KEYS.include?(@content.key)
+      return head :not_found if MarketplaceContent.exists?(key: @content.key)
     end
 
     def create

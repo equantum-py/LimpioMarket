@@ -1,6 +1,7 @@
 class MarketplaceContent < ApplicationRecord
   KEYS = %w[home_hero home_announcement].freeze
   has_one_attached :image
+  validate :storage_ready_for_image
   belongs_to :updated_by, class_name: "User", optional: true
   validates :key, inclusion: { in: KEYS }, uniqueness: true
   validates :title, length: { maximum: 150 }
@@ -13,6 +14,12 @@ class MarketplaceContent < ApplicationRecord
   def self.hero = find_by(key: "home_hero", active: true)
 
   private
+  def storage_ready_for_image
+    if image.attached? && Rails.configuration.active_storage.service == :disabled
+      errors.add(:image, "requiere almacenamiento de archivos configurado para publicar imágenes")
+    end
+  end
+
   def safe_image
     return unless image.attached?
     if !image.blob.content_type.in?(%w[image/jpeg image/png image/webp])

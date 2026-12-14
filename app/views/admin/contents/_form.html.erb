@@ -10,7 +10,11 @@
     <p><%= form.label :button_label, "Texto del botón" %><%= form.text_field :button_label, maxlength: 42 %></p>
     <p><%= form.label :button_url, "Destino del botón (ruta interna)" %><%= form.text_field :button_url, placeholder: "/#productos" %></p>
     <p><%= form.label :position, "Orden" %><%= form.number_field :position, min: 0, required: true %></p>
-    <p><%= form.label :image, "Imagen (opcional, JPG, PNG o WebP; hasta 5 MB)" %><%= form.file_field :image, accept: "image/jpeg,image/png,image/webp" %></p>
+    <% if Rails.configuration.active_storage.service == :disabled %>
+      <p class="workspace-description">La carga de imágenes no está disponible porque el almacenamiento de archivos no está configurado. Podés guardar títulos, textos y botones sin imágenes.</p>
+    <% else %>
+      <p><%= form.label :image, "Imagen (opcional, JPG, PNG o WebP; hasta 5 MB)" %><%= form.file_field :image, accept: "image/jpeg,image/png,image/webp" %></p>
+    <% end %>
     <% if @content.image.attached? %><p>Imagen actual: <%= @content.image.filename %></p><% end %>
     <p><%= form.check_box :active %><%= form.label :active, "Publicado" %></p>
     <%= form.submit "Guardar contenido" %>
