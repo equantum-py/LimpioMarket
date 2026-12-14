@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   devise_for :users, controllers: { registrations: "registrations" }
   root to: "home#index"
+  get "healthz", to: "health#show"
   namespace :admin do
     root to: "dashboard#index"
     resources :stores, only: [:index, :new, :create, :show, :edit, :update]
