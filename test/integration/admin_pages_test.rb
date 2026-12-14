@@ -41,4 +41,25 @@ class AdminPagesTest < ActionDispatch::IntegrationTest
     post admin_pages_path, params: {content_page: {title: "Prohibido", slug: "prohibido", published: true}}
     assert_response :forbidden
   end
+
+  test "social image is persisted, shared publicly and protected from deletion" do
+    require "digest"
+    sign_in @admin
+    asset = MediaAsset.new(name: "Portada comercial", checksum: Digest::SHA256.hexdigest("portada"), uploaded_by: @admin)
+    asset.file.attach(Rack::Test::UploadedFile.new(StringIO.new("imagen"), "image/png", original_filename: "portada.png"))
+    assert asset.save, asset.errors.full_messages.join(", ")
+    post admin_pages_path, params: {content_page: {title: "Nuestra ciudad", slug: "nuestra-ciudad",
+      published: true, share_media_asset_id: asset.id}}
+    assert_response :see_other
+    page = ContentPage.find_by!(slug: "nuestra-ciudad")
+    assert_equal asset.id, page.share_media_asset_id
+    get public_page_path(slug: page.slug)
+    assert_response :success
+    assert_select 'meta[property="og:image"]'
+    assert_select "img.lm-page-cover"
+    assert_not asset.destroy
+    assert MediaAsset.exists?(asset.id)
+    page.update!(share_media_asset: nil)
+    assert asset.destroy
+  end
 end
