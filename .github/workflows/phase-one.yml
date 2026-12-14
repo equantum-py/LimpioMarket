@@ -180,3 +180,15 @@ jobs:
             exit 1
           fi
           echo "P0: live public and protected endpoints have passed smoke checks." >> "$GITHUB_STEP_SUMMARY"
+          # Observación real del HTML público: no depende del estado del panel.
+          curl --silent --show-error --fail --max-time 15 -H 'Cache-Control: no-cache' "${site}/" | ruby -rnokogiri -e '
+            doc = Nokogiri::HTML(STDIN.read)
+            heroes = doc.css(".lm-responsive-campaigns .lm-commercial-banner")
+            banner = heroes.find do |node|
+              [node["aria-label"], node.at_css("img")&.[]("alt"), node.text].compact.any? { |value| value.downcase.include?("banner principal") }
+            end
+            puts "LIVE MAIN BANNERS RENDERED: #{heroes.length}"
+            puts "LIVE EXISTING banner principal: #{banner ? "PRESENT" : "NOT FOUND"}"
+            puts "LIVE banner principal image: #{banner&.at_css("picture img") ? "PRESENT" : "NOT FOUND"}"
+          '
+
