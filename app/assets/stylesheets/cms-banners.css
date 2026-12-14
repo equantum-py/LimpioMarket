@@ -109,3 +109,27 @@
 .lm-banner-library-choice img{width:100%;height:90px;object-fit:contain;background:white;border-radius:5px}
 .lm-banner-library-choice span{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lm-banner-library-dialog>p{margin:12px 0 0}
+
+/* Editor comercial rápido: una acción principal y zonas de imágenes compactas */
+.lm-banner-quick{padding:16px!important}
+.lm-banner-quick form{gap:12px!important}
+.lm-banner-quick-placement{max-width:360px}
+.lm-banner-quick .lm-banner-upload-card{padding:10px;gap:7px}
+.lm-banner-quick .lm-banner-dropzone{min-height:158px;padding:10px}
+.lm-banner-quick .lm-banner-drop-preview img{max-height:165px}
+.lm-banner-quick .lm-banner-dropzone:has(img) .lm-banner-dropicon,.lm-banner-quick .lm-banner-dropzone:has(img) .lm-banner-drop-title,.lm-banner-quick .lm-banner-dropzone:has(img) .lm-banner-drop-subtitle{display:none}
+.lm-banner-quick .lm-banner-dropzone:has(img){min-height:120px}
+.lm-banner-quick .lm-banner-upload-foot{align-items:center}
+.lm-banner-image-actions{display:flex;align-items:center;gap:5px}
+.lm-banner-image-actions button,.lm-banner-remove-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid #dbe6dc;border-radius:7px;background:#fff;color:#34573e;font-size:18px;cursor:pointer}
+.lm-banner-image-actions button:disabled{opacity:.4;cursor:not-allowed}
+.lm-banner-remove-icon{position:relative;color:#a52b2b}
+.lm-banner-remove-icon input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.lm-banner-remove-icon:has(input:checked){background:#fff1f1;border-color:#bf4e4e}
+.lm-banner-quick .lm-banner-library{border:0;padding:0}
+.lm-banner-quick .lm-banner-library-open{font-size:11px;min-height:30px}
+.lm-banner-quick .lm-banner-advanced{padding-top:9px}
+.lm-banner-quick .lm-banner-advanced-fields{gap:10px}
+.lm-banner-quick-footer{display:flex;justify-content:flex-end;padding-top:5px}
+.lm-banner-publish{min-width:180px;min-height:42px}
+@media(max-width:768px){.lm-banner-quick{padding:12px!important}.lm-banner-quick .lm-banner-dropzone{min-height:130px}.lm-banner-quick-footer{position:sticky;bottom:0;z-index:5;background:#fff;padding:8px 0}.lm-banner-publish{width:100%}}

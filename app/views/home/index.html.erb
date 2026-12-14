@@ -1,6 +1,5 @@
-<% unless @kinds.include?("carousel") %>
-  <%= render "placement_banners", banners: @banners.where(placement: "home_carousel").limit(8), title: "Destacados", lead: true %>
-<% end %>
+<%# Las campañas principales siempre tienen su ubicación fija bajo la navegación. %>
+<%= render "placement_banners", banners: @banners.where(placement: "home_carousel").limit(8), title: "Destacados", lead: true %>
 <% if @hero_content || !@banners.where(placement: "home_carousel").exists? %>
 <section class="hero launch">
   <div>
@@ -15,7 +14,7 @@
 <div id="categorias"></div>
 <% unless @kinds.include?("featured_categories") %><%= render "categories", categories: @categories.limit(15), title: "Explorá por categoría" %><% end %>
 <div id="productos"></div>
-<%= render partial: "dynamic_section", collection: @sections, as: :section %>
+<%= render partial: "dynamic_section", collection: @sections.reject { |section| section.kind == "carousel" }, as: :section %>
 <% if (@kinds & %w[featured_products newest_products selected_products]).empty? %>
   <%= render "grid", items: @products.order(id: :desc).limit(10), title: "Recién llegados" %>
 <% end %>

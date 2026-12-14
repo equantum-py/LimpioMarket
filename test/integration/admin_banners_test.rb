@@ -147,6 +147,36 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert assets.first.reload.file.attached?
   end
 
+
+  test "published main carousel is always immediately below navigation regardless of CMS carousel section" do
+    HomeSection.create!(kind: "carousel", title: "Sección anterior", position: 0, published: true, item_limit: 8, updated_by: @admin)
+    banner = MarketplaceBanner.create!(title: "banner principal", placement: "home_carousel", position: 0, published: true, updated_by: @admin)
+    get root_path
+    assert_response :success
+    assert_select ".lm-responsive-campaigns .lm-commercial-banner", 1
+    assert_select ".lm-responsive-campaigns .lm-commercial-banner h3", text: "banner principal", count: 1
+    assert_select ".lm-dynamic-section .lm-responsive-campaigns", 0
+    assert_equal banner.id, MarketplaceBanner.visible.where(placement: "home_carousel").first.id
+  end
+
+  test "quick publish generates title, position and immediate published status" do
+    sign_in @admin
+    get new_admin_banner_path
+    assert_response :success
+    assert_select 'input[type="submit"][value="Publicar banner"]', 1
+    assert_select 'input[type="submit"]', 1
+    assert_select 'details.lm-banner-advanced:not([open])', 1
+    assert_select 'input[name="marketplace_banner[title]"]', 1
+    post admin_banners_path, params: { marketplace_banner: { placement: "home_carousel", published: "1" } }
+    assert_response :see_other
+    first = MarketplaceBanner.order(:id).last
+    assert first.title.start_with?("Banner ")
+    assert first.published?
+    post admin_banners_path, params: { marketplace_banner: { placement: "home_carousel", published: "1" } }
+    assert_response :see_other
+    assert_operator MarketplaceBanner.order(:id).last.position, :>, first.position
+  end
+
   test "banner upload rejects malformed images and external links" do
     sign_in @admin
     bad = Rack::Test::UploadedFile.new(StringIO.new("not a real PNG"), "image/png", original_filename: "bad.png")

@@ -11,13 +11,15 @@ module Admin
     def show; end
 
     def new
-      @banner = MarketplaceBanner.new(placement: MarketplaceBanner::PLACEMENTS.include?(params[:placement]) ? params[:placement] : "home_carousel")
+      @banner = MarketplaceBanner.new(placement: MarketplaceBanner::PLACEMENTS.include?(params[:placement]) ? params[:placement] : "home_carousel", published: true)
     end
 
     def edit; end
 
     def create
       @banner = MarketplaceBanner.new(banner_params)
+      @banner.title = generated_title if @banner.title.blank?
+      @banner.position = MarketplaceBanner.where(placement: @banner.placement).maximum(:position).to_i + 1 if params.dig(:marketplace_banner, :position).blank?
       @banner.updated_by = current_user
       unless valid_image_parameters?
         @banner.errors.add(:base, "Imagen inválida: usá JPG, PNG o WebP de hasta 5 MB.")
@@ -44,6 +46,7 @@ module Admin
         return render :edit, status: :unprocessable_entity
       end
       @banner.assign_attributes(banner_params)
+      @banner.title = generated_title if @banner.title.blank?
       attach_library_assets(@banner)
       if @banner.save
         purge_removed_images(@banner)
@@ -113,6 +116,10 @@ module Admin
 
     def find_banner
       @banner = MarketplaceBanner.find(params[:id])
+    end
+
+    def generated_title
+      "Banner #{Time.current.strftime('%d/%m/%Y %H:%M')}"
     end
 
     def valid_library_assets?(banner)

@@ -10,7 +10,7 @@ class HomeController < ApplicationController
     end
     @hero_content = MarketplaceContent.hero if CmsSchema.available?(:marketplace_contents)
     @sections = CmsSchema.available?(:home_sections) ? HomeSection.live.to_a : []
-    @banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.ordered : MarketplaceBanner.none
+    @banners = CmsSchema.available?(:marketplace_banners) ? MarketplaceBanner.visible.ordered.with_attached_desktop_image.with_attached_mobile_image : MarketplaceBanner.none
     @has_products = listed.exists?
     @kinds = @sections.map(&:kind)
   end

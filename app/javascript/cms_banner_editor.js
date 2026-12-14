@@ -31,6 +31,8 @@ const initBannerEditors = () => {
       const preview = root.querySelector(`[data-banner-preview="${type}"]`);
       const details = root.querySelector(`[data-banner-file-details="${type}"]`);
       const remove = root.querySelector(`[data-banner-remove="${type}"]`);
+      const replace = root.querySelector(`[data-banner-replace="${type}"]`);
+      replace?.addEventListener("click", () => { if (!input.disabled) input.click(); });
       const asset = root.querySelector(`[data-banner-asset="${type}"]`);
       const libraryOpen = root.querySelector(`[data-banner-library-open="${type}"]`);
       const libraryDialog = root.querySelector(`[data-banner-library-dialog="${type}"]`);
