@@ -84,6 +84,21 @@ jobs:
           set -euo pipefail
           site="https://limpiomarket.vercel.app"
           failures=0
+          health_payload="$(curl --silent --show-error --max-time 15 "${site}/healthz" || true)"
+          printf '%s' "$health_payload" | ruby -rjson -e '
+            begin
+              data = JSON.parse(STDIN.read)
+              fields = %w[status release_marker deployment_sha storage_configured cms_migrations_pending catalog_migrations_pending]
+              puts "P0 LIVE HEALTH DIAGNOSTIC: " + fields.map { |key| "#{key}=#{data[key].inspect}" }.join(" ")
+            rescue JSON::ParserError
+              puts "P0 LIVE HEALTH DIAGNOSTIC: response is not JSON"
+            end
+          '
+          release="$(printf '%s' "$health_payload" | ruby -rjson -e 'begin; print JSON.parse(STDIN.read).fetch("release_marker", "old"); rescue JSON::ParserError; print "invalid"; end')"
+          if [ "$release" != "p0-disabled-storage-adapter" ]; then
+            echo "::error::P0 deployment mismatch: live alias does not expose the newest release marker."
+            failures=$((failures+1))
+          fi
           # Keep probing even when home is broken to distinguish Rails from global invocation errors.
           for path in / /users/sign_in /healthz /sitemap.xml /admin /seller /admin/products /admin/categories /admin/inventory /admin/banners /admin/media_assets /seller/orders; do
             headers="$(mktemp)"
