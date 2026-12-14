@@ -13,18 +13,16 @@
         <input type="search" name="q" value="<%= params[:q] %>" placeholder="Buscar productos, categorías o comercios" aria-label="Buscar productos, categorías o comercios" autocomplete="off" maxlength="100">
         <button aria-label="Buscar"><%= shop_icon(:search) %></button><div class="suggest" aria-live="polite" hidden></div>
       </form>
+      <% if user_signed_in? %>
       <details class="profile"><summary><%= shop_icon(:user) %><span>Mi cuenta</span></summary>
         <div class="fly">
-          <% if user_signed_in? %>
-            <%= link_to "Administración", admin_root_path if current_user.super_admin? %>
-            <%= link_to "Mi comercio", seller_root_path if current_user.seller? %>
-            <%= link_to "Editar perfil", edit_user_registration_path %>
-            <%= button_to "Salir", destroy_user_session_path, method: :delete %>
-          <% else %>
-            <%= link_to "Ingresar", new_user_session_path %><%= link_to "Crear cuenta", new_user_registration_path %>
-          <% end %>
+          <%= link_to "Administración", admin_root_path if current_user.super_admin? %>
+          <%= link_to "Mi comercio", seller_root_path if current_user.seller? %>
+          <%= link_to "Editar perfil", edit_user_registration_path %>
+          <%= button_to "Salir", destroy_user_session_path, method: :delete %>
         </div>
       </details>
+      <% end %>
       <%= link_to favorites_path, class: "lm-header-action" do %><%= shop_icon(:heart) %><span>Favoritos</span><% unless @preopening %><sup><%= @saved.size %></sup><% end %><% end %>
       <%= link_to cart_path, class: "lm-header-action" do %><%= shop_icon(:bag) %><span>Mi carrito</span><% unless @preopening %><sup><%= @bag.values.sum %></sup><% end %><% end %>
       <% unless user_signed_in? %><%= link_to "Acceder", new_user_session_path, class: "lm-header-signin" %><% end %>
