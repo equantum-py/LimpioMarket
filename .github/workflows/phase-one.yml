@@ -64,19 +64,29 @@ jobs:
         run: |
           set -euo pipefail
           site="https://limpiomarket.vercel.app"
-          # Vercel deploys asynchronously from GitHub; permit a short deployment window.
-          for path in / /users/sign_in /healthz; do
-            passed=false
+          failures=0
+          # Keep probing even when home is broken to distinguish Rails from global invocation errors.
+          for path in / /users/sign_in /healthz /sitemap.xml /admin /seller /admin/products /admin/categories /admin/inventory /admin/banners /admin/media_assets /seller/orders; do
+            headers="$(mktemp)"
             code="000"
-            for attempt in 1 2 3 4 5; do
-              code="$(curl --location --silent --show-error --max-time 15 --output /dev/null --write-out '%{http_code}' "${site}${path}")" || code="000"
-              if [ "$code" = "200" ]; then passed=true; break; fi
-              if [ "$attempt" -lt 5 ]; then sleep 8; fi
+            attempts=1
+            if [ "$path" = "/" ]; then attempts=3; fi
+            for ((i=1;i<=attempts;i++)); do
+              code="$(curl --silent --show-error --max-time 15 --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "${site}${path}")" || code="000"
+              if [ "$code" != "000" ] && [ "$code" != "500" ]; then break; fi
+              if [ "$i" -lt "$attempts" ]; then sleep 5; fi
             done
-            echo "P0 live smoke ${path}: HTTP ${code}"
-            if [ "$passed" != "true" ]; then
-              echo "::error::P0 unresolved: live ${path} returned HTTP ${code}; do not mark deployment healthy."
-              exit 1
+            echo "P0 LIVE ${path} => HTTP ${code}"
+            grep -iE '^(x-vercel-error|x-vercel-id|server|content-type):' "$headers" | tr -d '\r' || true
+            rm -f "$headers"
+            if [ "$path" = "/" ] || [ "$path" = "/users/sign_in" ] || [ "$path" = "/healthz" ] || [ "$path" = "/sitemap.xml" ]; then
+              if [ "$code" != "200" ]; then failures=$((failures+1)); fi
+            elif [ "$code" = "000" ] || [[ "$code" =~ ^5 ]]; then
+              failures=$((failures+1))
             fi
           done
-          echo "P0: public home, sign-in, and healthz returned HTTP 200." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$failures" -ne 0 ]; then
+            echo "::error::P0 live application is unhealthy (${failures} failing paths). Do not mark incident resolved."
+            exit 1
+          fi
+          echo "P0: live public and protected endpoints have passed smoke checks." >> "$GITHUB_STEP_SUMMARY"
