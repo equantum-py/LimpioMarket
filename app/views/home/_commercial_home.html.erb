@@ -1,7 +1,7 @@
 <div class="lm-commercial-home">
 <%# Las campañas principales siempre tienen su ubicación fija bajo la navegación. %>
 <%= render "placement_banners", banners: @banners.where(placement: "home_carousel").limit(8), title: "Destacados", lead: true %>
-<% if @hero_content || !@banners.where(placement: "home_carousel").exists? %>
+<% if !@banners.where(placement: "home_carousel").exists? %>
 <section class="hero launch">
   <div>
     <small><%= @has_products ? "MERCADO LOCAL" : "LANZAMIENTO · LIMPIO" %></small>
@@ -12,23 +12,38 @@
   <%= image_tag (@media && @hero_content&.image&.attached? ? @hero_content.image : "canasta.webp"), alt: "", fetchpriority: "high", width: 1000, height: 667 %>
 </section>
 <% else %><h1 class="sr-only">Todo Limpio, en un solo lugar</h1><% end %>
-<div id="categorias"></div>
-<%= render "categories", categories: @categories.limit(15), demo: @preview_products.present?, title: "Explorá por categoría", permanent: true %>
-<section class="lm-home-benefits" aria-label="Beneficios comerciales"><span><%= shop_icon(:bag) %> Comprá local</span><span><%= shop_icon(:shop) %> Comercios de Limpio</span><span><%= shop_icon(:grid) %> Variedad de productos</span><span><%= shop_icon(:bag) %> Retiro en tienda</span></section>
-<div id="productos"></div>
+<section class="lm-home-benefits" aria-label="Beneficios comerciales">
+  <span><%= shop_icon(:bag) %> Comprá local</span>
+  <span><%= shop_icon(:shop) %> Comercios de Limpio</span>
+  <span><%= shop_icon(:grid) %> Variedad de productos</span>
+  <span><%= shop_icon(:bag) %> Retiro en tienda</span>
+</section>
 <% featured = @sections.find { |section| %w[featured_products selected_products].include?(section.kind) } %>
 <% featured_items = featured && featured.selected_ids.any? ? @products.where(id: featured.selected_ids) : @products %>
-<div class="lm-dynamic-section">
-  <div class="lm-dynamic-section">
-  <%= render "grid", items: (@preview_products ? @preview_products.reject { |item| item[:old_price] }.first(12) : featured_items.order(id: :desc).limit(12)), title: "Productos destacados", permanent: true %>
-</div>
-</div>
+<% accent_items = @preview_products ? @preview_products.values_at(30, 35, 40, 45, 50) : featured_items.order(id: :desc).limit(5) %>
+<% if accent_items.any? %>
+  <section class="lm-featured-panel" id="promociones" aria-label="Descubrí LimpioMarket">
+    <div class="lm-featured-intro"><small>DESCUBRÍ LIMPIOMARKET</small><h2>Todo lo que buscás, más cerca.</h2><p>Explorá distintos rubros en un solo lugar.</p><%= link_to "Explorar catálogo →", catalog_path, class: "lm-featured-link" %></div>
+    <div class="lm-featured-products"><%= render "grid", items: accent_items, title: nil %></div>
+  </section>
+<% end %>
+<div id="categorias"></div>
+<%= render "categories", categories: @categories.limit(15), demo: @preview_products.present?, title: "Comprá por categoría", permanent: true %>
+<div id="productos"></div>
+<%= render "grid", items: (@preview_products ? @preview_products.values_at(31, 36, 41, 46, 51, 56) : featured_items.order(id: :desc).limit(12)), title: "Productos destacados", permanent: true %>
+<% sector_products = ->(indices, name) { @preview_products ? @preview_products.select { |item| indices.include?(item[:category_id]) } : @products.where(category_id: @categories.where("name ILIKE ?", "%#{Category.sanitize_sql_like(name)}%").select(:id)).order(id: :desc).limit(10) } %>
+<%= render "grid", items: sector_products.call([0], "Tecnolog"), title: "Tecnología" %>
+<%= render "secondary_banner_composition", title: "Encontrá lo que necesitás", banners: @banners.where(placement: "home_secondary").limit(3), topics: [0, 1, 4] %>
+<%= render "grid", items: sector_products.call([1], "Electrodomésticos"), title: "Electrodomésticos" %>
+<%= render "secondary_banner_composition", title: "Explorá otros rubros", banners: @banners.where(placement: "campaign").limit(3), topics: [3, 7, 9] %>
+<%= render "grid", items: sector_products.call([3], "Hogar"), title: "Hogar y muebles" %>
+<%= render "grid", items: sector_products.call([4], "Moda"), title: "Moda y accesorios" %>
+<%= render "grid", items: sector_products.call([2, 6], "Supermercado"), title: "Supermercado y gastronomía" %>
+<% if @preview_products %><%= render "grid", items: @preview_products.select { |item| item[:old_price] }.first(10), title: "Ofertas de ejemplo" %><% end %>
+<%= render "grid", items: (@preview_products ? @preview_products.last(10).reverse : @products.order(id: :desc).limit(10)), title: "Novedades", permanent: true %>
+<%= render "grid", items: (@preview_products ? @preview_products.values_at(11, 12, 25, 26, 42, 43) : @products.order(:id).limit(10)), title: "Recomendaciones", permanent: true %>
 <div id="comercios"></div>
 <%= render "shops", stores: (@preview_stores || @stores.limit(8)), title: "Comercios destacados", permanent: true %>
-<%= render "placement_banners", banners: @banners.where(placement: %w[home_secondary campaign]).limit(6), title: "Campañas" %>
-<%= render "grid", items: (@preview_products ? @preview_products.select { |item| item[:old_price] }.first(12) : []), title: "Ofertas", permanent: true %>
-<%= render "grid", items: (@preview_products ? @preview_products.reject { |item| item[:old_price] }.last(10).reverse : @products.order(id: :desc).limit(10)), title: "Novedades", permanent: true %>
-<%= render "grid", items: (@preview_products ? @preview_products.reject { |item| item[:old_price] }.drop(12).first(10) : @products.order(:id).limit(10)), title: "Recomendaciones", permanent: true %>
 <%= render partial: "dynamic_section", collection: @sections.select { |section| %w[benefits text_image].include?(section.kind) }, as: :section %>
 <section class="invite row" id="vender">
   <%= shop_icon(:shop) %><div><h2>¿Tenés un comercio en Limpio?</h2><p>Si ya te habilitaron como vendedor, ingresá para gestionar tu tienda.</p></div>
