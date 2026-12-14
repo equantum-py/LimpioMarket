@@ -28,6 +28,8 @@ class CommercialPreviewTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "noindex, nofollow, noarchive", response.headers["X-Robots-Tag"]
     assert_match(/no-store/, response.headers["Cache-Control"])
+    assert_select ".lm-category-section .lm-category-rail .tile", 12
+    assert_select ".lm-category-section .lm-category-rail a[href]", 0
     assert_select ".goods article", minimum: 32
     assert_select "form[action='/carrito']", count: 0
     assert_select "#comercios + section .tiles .tile", count: 12
