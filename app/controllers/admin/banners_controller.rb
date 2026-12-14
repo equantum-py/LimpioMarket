@@ -154,7 +154,7 @@ module Admin
            ActiveRecord::RecordInvalid, IOError, Timeout::Error => error
       Rails.logger.error("[banner-upload] #{error.class}: #{error.message}")
       banner.update_columns(published: false) if banner.persisted? && banner.published?
-      status = error.message[/Storage (?:insert|read|delete) HTTP \\d+/]
+      status = error.message[/Storage (?:insert|read|delete) HTTP \d+/]
       banner.errors.add(:base, ["No se pudieron guardar las imágenes.", status, "La campaña no fue publicada."].compact.join(" "))
       render template, status: :unprocessable_entity
     end
