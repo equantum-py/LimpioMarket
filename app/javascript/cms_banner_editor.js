@@ -5,6 +5,27 @@ const initBannerEditors = () => {
   document.querySelectorAll("[data-banner-editor]").forEach((root) => {
     if (root.dataset.bannerReady) return;
     root.dataset.bannerReady = "true";
+    const form = root.querySelector("form");
+    form?.addEventListener("submit", (event) => {
+      const file = root.querySelector('[data-banner-file="desktop"]');
+      const library = root.querySelector('[data-banner-asset="desktop"]');
+      const removal = root.querySelector('[data-banner-remove="desktop"]');
+      const existing = root.querySelector('[data-banner-preview="desktop"] img');
+      const hasDesktop = Boolean(file?.files?.length || library?.value ||
+        (existing && !removal?.checked));
+      if (hasDesktop) return;
+      event.preventDefault();
+      let warning = root.querySelector("[data-banner-upload-warning]");
+      if (!warning) {
+        warning = document.createElement("p");
+        warning.setAttribute("role", "alert");
+        warning.dataset.bannerUploadWarning = "true";
+        warning.className = "lm-banner-errors";
+        form.querySelector(".lm-banner-upload-grid")?.before(warning);
+      }
+      warning.textContent = "Seleccioná una imagen Desktop antes de publicar.";
+      root.querySelector('[data-banner-dropzone="desktop"]')?.focus();
+    });
     const placement = root.querySelector("[data-banner-placement]");
     const displayPlacement = () => {
       root.querySelectorAll("[data-banner-only-placement]").forEach((item) => {
