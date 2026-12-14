@@ -1,4 +1,5 @@
 require "test_helper"
+require "minitest/mock"
 
 # P0 regression: production-like empty CMS and standard application routes must never
 # unexpectedly raise, return HTTP 500, or require uploaded files to be available.
