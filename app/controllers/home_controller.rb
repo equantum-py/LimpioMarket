@@ -1,16 +1,23 @@
 class HomeController < ApplicationController
   before_action :authenticate_user!, only: [:confirm, :commercial_preview]
   before_action :require_commercial_preview_admin!, only: :commercial_preview
+  before_action :load_commercial_mode
+  before_action :block_preopening_transactions, only: [:change, :confirm, :favorite]
   before_action :prepare_market, except: [:suggest, :change, :favorite, :confirm]
   before_action :basket, except: :suggest
 
   def index
     response.headers["Cache-Control"] = "private, no-store, max-age=0"
     if params[:q].present? || params[:category].present?
+      return catalog if @preopening
       catalog
       return render :catalog
     end
     prepare_commercial_home
+    if @preopening
+      @preview_products = PreviewCatalog.products
+      @preview_stores = PreviewCatalog.stores
+    end
   end
 
   def commercial_preview
@@ -27,6 +34,7 @@ class HomeController < ApplicationController
   end
 
   def catalog
+    return render_preopening_catalog if @preopening
     @shop = Store.approved.find(params[:id]) if params[:id]
     @category = Category.visible.find_by(id: params[:category])
     @title = @shop&.name || @category&.name || (params[:q].present? ? "Resultados de búsqueda" : "Catálogo")
@@ -65,11 +73,25 @@ class HomeController < ApplicationController
   end
 
   def stores
+    if @preopening
+      @demo_stores = PreviewCatalog.stores
+      @demo_stores = @demo_stores.select { |store| store[:name].downcase.include?(params[:q].to_s.strip.downcase) } if params[:q].present?
+      @title = "Comercios de Limpio · Demostración"
+      return render :preopening_stores
+    end
     @title = "Comercios de Limpio"
     @stores = @stores.where("name ILIKE ?", pattern) if params[:q].present?
   end
 
   def product
+    if @preopening
+      match = params[:id].to_s.match(/\Ademo-(\d+)\z/)
+      @demo_product = match && PreviewCatalog.products.find { |item| item[:id] == match[1].to_i }
+      raise ActiveRecord::RecordNotFound unless @demo_product
+      @title = @demo_product[:name]
+      @demo_related = PreviewCatalog.products.select { |item| item[:category_id] == @demo_product[:category_id] && item[:id] != @demo_product[:id] }.first(5)
+      return render :preopening_product
+    end
     @product = @products.find(params[:id])
     @title = @product.name
     @variants = @product.product_variants.sort_by { |v| [v.stock.zero? ? 1 : 0, v.price_pyg, v.id] }
@@ -79,6 +101,12 @@ class HomeController < ApplicationController
 
   def suggest
     return render json: [] if params[:q].blank?
+    if @preopening
+      query = params[:q].to_s.strip.downcase.first(100)
+      results = PreviewCatalog.products.select { |p| p[:name].downcase.include?(query) }.first(5).map { |p| [p[:name], product_path("demo-#{p[:id]}")] }
+      results += PreviewCatalog.stores.select { |s| s[:name].downcase.include?(query) }.first(3).map { |s| ["Comercio · #{s[:name]}", shop_path("demo-#{s[:id]}")] }
+      return render json: results
+    end
     data = search(listed).limit(5).map { |p| [p.name, product_path(p)] }
     data += Category.visible.where("name ILIKE ?", pattern).limit(3).map { |c| ["Categoría · #{c.name}", catalog_path(category: c.id)] }
     data += Store.approved.where("name ILIKE ?", pattern).limit(3).map { |s| ["Comercio · #{s.name}", shop_path(s)] }
@@ -86,6 +114,10 @@ class HomeController < ApplicationController
   end
 
   def favorites
+    if @preopening
+      @title = "Favoritos disponibles en el lanzamiento"
+      return render :preopening_cart
+    end
     @title = "Favoritos"
     @items = @products.where(id: @saved)
   end
@@ -98,6 +130,10 @@ class HomeController < ApplicationController
   end
 
   def cart
+    if @preopening
+      @title = "Carrito deshabilitado durante la preapertura"
+      return render :preopening_cart
+    end
     @title = "Carrito"
     @lines = ProductVariant.includes(product: :store).where(id: @bag.keys, product_id: listed.select(:id))
   end
@@ -130,6 +166,53 @@ class HomeController < ApplicationController
   end
 
   private
+
+  def load_commercial_mode
+    @preopening = PreopeningMode.enabled?
+    if @preopening
+      response.headers["Cache-Control"] = "private, no-store, max-age=0"
+      response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+    end
+  end
+
+  def block_preopening_transactions
+    head :forbidden if @preopening
+  end
+
+  def render_preopening_catalog
+    @demo_stores = PreviewCatalog.stores
+    @demo_categories = PreviewCatalog::CATEGORIES
+    if params[:id].present?
+      match = params[:id].to_s.match(/\Ademo-(\d+)\z/)
+      @demo_shop = match && @demo_stores.find { |shop| shop[:id] == match[1].to_i }
+      raise ActiveRecord::RecordNotFound unless @demo_shop
+    end
+    @title = @demo_shop&.dig(:name) || "Catálogo · Demostración"
+    products = PreviewCatalog.products
+    products = products.select { |p| p[:store_id] == @demo_shop[:id] } if @demo_shop
+    if params[:store].present? && !@demo_shop
+      products = products.select { |p| p[:store_id] == params[:store].to_i }
+    end
+    if params[:category].present?
+      products = products.select { |p| p[:category_id] == params[:category].to_i && params[:category].to_s.match?(/\A\d+\z/) }
+    end
+    if params[:q].present?
+      q = params[:q].to_s.downcase.strip.first(100)
+      products = products.select { |p| [p[:name], p[:store], p[:category]].any? { |text| text.downcase.include?(q) } }
+    end
+    products = products.select { |p| p[:price] >= params[:min].to_i } if params[:min].present?
+    products = products.select { |p| p[:price] <= params[:max].to_i } if params[:max].present?
+    products = case params[:sort]
+      when "asc" then products.sort_by { |p| [p[:price], p[:id]] }
+      when "desc" then products.sort_by { |p| [-p[:price], p[:id]] }
+      when "new" then products.reverse
+      else products
+    end
+    @page = params[:page].to_i.clamp(1, 1000)
+    @demo_total = products.size
+    @demo_items = products.slice((@page - 1) * 20, 20) || []
+    render :preopening_catalog
+  end
 
   def prepare_commercial_home
     @hero_content = MarketplaceContent.hero if CmsSchema.available?(:marketplace_contents)
