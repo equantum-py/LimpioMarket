@@ -1,11 +1,10 @@
-<main class="admin-content">
-  <p><%= link_to "Usuarios", admin_users_path %></p>
-  <h1><%= @user.email %></h1>
-  <%= form_with model: [:admin, @user] do |form| %>
-    <% if @user.errors.any? %><div role="alert"><%= @user.errors.full_messages.to_sentence %></div><% end %>
-    <p><%= form.label :role, "Rol global" %><%= form.select :role, User.roles.keys %></p>
-    <%= form.submit "Guardar usuario" %>
-  <% end %>
-  <h2>Comercios asociados</h2>
-  <% @memberships.each do |membership| %><p><%= membership.store.name %></p><% end %>
-</main>
+<% content_for :workspace_title, "Editar usuario" %><main class="admin-content">
+<div class="workspace-section-head"><div><h1>Administrar usuario</h1><p class="workspace-description"><%= @user.email %></p></div><%= link_to "Volver a usuarios", admin_users_path, class: "workspace-button" %></div>
+<div class="workspace-panels"><section class="workspace-surface"><h2>Permisos</h2>
+<%= form_with model: [:admin, @user] do |f| %>
+<% if @user.errors.any? %><p role="alert"><%= @user.errors.full_messages.to_sentence %></p><% end %>
+<p><%= f.label :role, "Rol global" %><%= f.select :role, User.roles.keys %></p><%= f.submit "Guardar cambios" %><% end %>
+</section><section class="workspace-surface"><h2>Comercios asociados</h2>
+<% if @memberships.empty? %><div class="workspace-empty"><strong>Sin comercios asociados</strong>Este usuario no tiene asignaciones.</div><% end %>
+<% @memberships.each do |membership| %><div class="workspace-data-row"><strong><%= membership.store.name %></strong><%= admin_status(membership.store.status) %></div><% end %>
+</section></div></main>

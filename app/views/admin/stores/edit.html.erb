@@ -1,1 +1,1 @@
-<main class="admin-content"><p><%= link_to @store.name, admin_store_path(@store) %></p><h1>Editar comercio</h1><%= render "form" %></main>
+<% content_for :workspace_title, "Editar comercio" %><main class="admin-content"><div class="workspace-section-head"><div><h1>Editar comercio</h1><p class="workspace-description"><%= @store.name %></p></div><%= link_to "Volver al comercio", admin_store_path(@store), class: "workspace-button" %></div><section class="workspace-surface workspace-form-surface"><h2>Condiciones comerciales</h2><%= render "form" %></section></main>

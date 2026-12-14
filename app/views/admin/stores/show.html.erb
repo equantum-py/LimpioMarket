@@ -1,10 +1,7 @@
-<main class="admin-content">
-  <p><%= link_to "Comercios", admin_stores_path %></p>
-  <h1><%= @store.name %></h1>
-  <p>Estado: <%= @store.status %> · Comisión: <%= @store.commission_bps %> puntos básicos</p>
-  <p><%= link_to "Editar comercio", edit_admin_store_path(@store) %></p>
-  <h2>Equipo del comercio</h2>
-  <% @memberships.each do |membership| %>
-    <p><%= membership.user.email %> (<%= membership.user.role %>)</p>
-  <% end %>
-</main>
+<% content_for :workspace_title, "Detalle de comercio" %><main class="admin-content">
+<div class="workspace-section-head"><div><h1><%= @store.name %></h1><p class="workspace-description">Comercio registrado · <%= admin_status(@store.status) %></p></div><%= link_to "Editar comercio", edit_admin_store_path(@store), class: "workspace-button primary" %></div>
+<div class="workspace-kpi-grid"><div class="workspace-kpi"><small>Estado</small><strong style="font-size:18px"><%= @store.status.humanize %></strong></div><div class="workspace-kpi"><small>Comisión</small><strong><%= number_to_percentage(@store.commission_bps/100.0,precision:2) %></strong></div><div class="workspace-kpi"><small>Integrantes</small><strong><%= @memberships.size %></strong></div></div>
+<section class="workspace-surface"><div class="workspace-surface-heading"><h2>Equipo del comercio</h2><%= link_to "Volver a comercios", admin_stores_path %></div>
+<% if @memberships.empty? %><div class="workspace-empty"><strong>Sin colaboradores vinculados</strong>No hay integrantes asignados a este comercio.</div><% end %>
+<% @memberships.each do |membership| %><div class="workspace-data-row"><strong><%= membership.user.email %></strong><%= admin_status(membership.user.role) %></div><% end %>
+</section></main>

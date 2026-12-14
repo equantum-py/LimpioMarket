@@ -1,1 +1,14 @@
-<main class="admin-content"><h1>Editar producto</h1><%= link_to "Productos", seller_products_path %><%= render "seller/products/form" %><%= button_to "Eliminar producto", seller_product_path(@product), method: :delete, form: {data: {turbo_confirm: "¿Eliminar producto?"}} %><h2>Variantes</h2><% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %><div class="admin-grid"><% @product.product_variants.order(:id).each do |variant| %><article class="admin-card"><%= render "seller/products/variant", variant: variant %><%= button_to "Eliminar variante", seller_product_variant_path(@product, variant), method: :delete %></article><% end %><article class="admin-card"><h3>Nueva variante</h3><%= render "seller/products/variant", variant: @product.product_variants.build %></article></div></main>
+<% content_for :workspace_title, "Editar producto" %><main class="admin-content">
+<div class="workspace-section-head"><div><h1>Editar producto</h1><p class="workspace-description"><%= @product.name %></p></div><%= link_to "Volver a productos", seller_products_path, class: "workspace-button" %></div>
+<div class="workspace-panels">
+<section class="workspace-surface"><h2>Información del producto</h2><%= render "seller/products/form" %></section>
+<section class="workspace-surface"><h2>Acciones del producto</h2><p class="workspace-description">Podés ocultar productos sin perder su historial comercial.</p><%= button_to "Eliminar producto", seller_product_path(@product), method: :delete, form: { data: { turbo_confirm: "¿Eliminar este producto? Esta acción no se puede deshacer." } } %></section></div>
+<div class="workspace-section-head"><h2>Variantes y precios</h2></div>
+<div class="admin-grid">
+  <% @product.product_variants.order(:id).each do |variant| %>
+    <section class="workspace-surface"><h3><%= variant.sku %></h3><%= render "seller/products/variant", variant: variant %>
+      <%= button_to "Eliminar variante", seller_product_variant_path(@product, variant), method: :delete, form: { data: { turbo_confirm: "¿Eliminar esta variante?" } } %></section>
+  <% end %>
+  <section class="workspace-surface"><h3>Agregar variante</h3><%= render "seller/products/variant", variant: @product.product_variants.build %></section>
+</div>
+</main>
