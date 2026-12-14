@@ -10,16 +10,18 @@
       <p class="workspace-description">La preapertura muestra productos de demostración; el modo comercial muestra únicamente información real.</p></div>
       <strong><%= PreopeningMode.enabled? ? "Preapertura activa" : "Modo comercial activo" %></strong>
     </div>
-    <% if MarketplaceModeChange.table_exists? %>
-      <%= button_to (PreopeningMode.enabled? ? "Activar modo comercial" : "Activar preapertura"),
-        admin_preopening_path, method: :patch, params: {enabled: PreopeningMode.enabled? ? "0" : "1"},
-        class: "workspace-button primary", form: {data: {turbo_confirm: "¿Cambiar el modo de funcionamiento de la tienda pública?"}} %>
-      <% if @mode_history.any? %>
-        <details><summary>Historial de cambios</summary><ul>
+    <%= button_to (PreopeningMode.enabled? ? "Activar modo comercial" : "Activar preapertura"),
+      admin_preopening_path, method: :patch, params: {enabled: PreopeningMode.enabled? ? "0" : "1"},
+      class: "workspace-button primary", form: {data: {turbo_confirm: "¿Cambiar el modo de funcionamiento de la tienda pública?"}} %>
+    <% if @mode_history.any? || @mode_fallback_history.any? %>
+      <details><summary>Historial de cambios</summary><ul>
+        <% if @mode_history.any? %>
           <% @mode_history.each do |event| %><li><%= l(event.created_at, format: :short) %> · <%= event.enabled? ? "Preapertura" : "Comercial" %> · <%= event.user.email %></li><% end %>
-        </ul></details>
-      <% end %>
-    <% else %><p role="alert">La actualización de la base de datos del CMS es necesaria para habilitar el cambio de modo.</p><% end %>
+        <% else %>
+          <% @mode_fallback_history.each do |event| %><li><%= event["at"] %> · <%= event["enabled"] ? "Preapertura" : "Comercial" %> · Administrador #<%= event["actor_id"] %></li><% end %>
+        <% end %>
+      </ul></details>
+    <% end %>
   </section>
   <section class="workspace-surface" style="padding:0">
     <% if @contents.empty? %><div class="workspace-empty"><strong>No hay contenido personalizado</strong>La portada utiliza su diseño original hasta que publiques una pieza.</div><% else %>
