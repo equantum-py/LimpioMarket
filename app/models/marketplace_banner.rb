@@ -17,11 +17,12 @@ class MarketplaceBanner < ApplicationRecord
   validate :matching_placement
   validate :validate_image_uploads
 
-  scope :visible, ->(now = Time.current) { where(published: true).where("starts_at IS NULL OR starts_at <= ?", now).where("ends_at IS NULL OR ends_at > ?", now) }
+  scope :visible, ->(now = Time.current) { where(published: true).where(id: ActiveStorage::Attachment.where(record_type: "MarketplaceBanner", name: "desktop_image").select(:record_id)).where("starts_at IS NULL OR starts_at <= ?", now).where("ends_at IS NULL OR ends_at > ?", now) }
   scope :ordered, -> { order(:position, :id) }
 
   def lifecycle(now = Time.current)
     return "Borrador" unless published?
+    return "Sin imagen" unless desktop_image.attached?
     return "Programado" if starts_at && starts_at > now
     return "Vencido" if ends_at && ends_at <= now
     "Publicado"
