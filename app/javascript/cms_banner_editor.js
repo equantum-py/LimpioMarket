@@ -32,8 +32,21 @@ const initBannerEditors = () => {
       const details = root.querySelector(`[data-banner-file-details="${type}"]`);
       const remove = root.querySelector(`[data-banner-remove="${type}"]`);
       const asset = root.querySelector(`[data-banner-asset="${type}"]`);
+      const libraryOpen = root.querySelector(`[data-banner-library-open="${type}"]`);
+      const libraryDialog = root.querySelector(`[data-banner-library-dialog="${type}"]`);
+      const gallery = root.querySelector(`[data-banner-library-gallery="${type}"]`);
       if (!input || !zone || !preview) return;
       let objectUrl;
+      const initialImage = preview.querySelector("img");
+      if (initialImage) {
+        const currentName = details.textContent.trim();
+        const bytes = Number(details.dataset.currentBytes || 0);
+        const decorateDetails = () => {
+          details.textContent = [currentName, bytes ? (bytes / 1024).toFixed(0) + " KB" : "", initialImage.naturalWidth ? initialImage.naturalWidth + " × " + initialImage.naturalHeight + " px" : ""].filter(Boolean).join(" · ");
+        };
+        if (initialImage.complete) decorateDetails();
+        else initialImage.addEventListener("load", decorateDetails, { once: true });
+      }
       const release = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = null; };
       const showImage = (src, fileDetails) => {
         preview.replaceChildren();
@@ -61,6 +74,30 @@ const initBannerEditors = () => {
         objectUrl = URL.createObjectURL(file);
         showImage(objectUrl, file.name + " · " + (file.size / 1024).toFixed(0) + " KB");
       });
+      if (asset && libraryDialog && gallery && libraryOpen) {
+        Array.from(asset.options).filter((option) => option.value && option.dataset.preview).forEach((option) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "lm-banner-library-choice";
+          button.setAttribute("aria-label", "Elegir " + option.textContent.trim());
+          const thumb = document.createElement("img");
+          thumb.src = option.dataset.preview;
+          thumb.alt = "";
+          thumb.loading = "lazy";
+          const label = document.createElement("span");
+          label.textContent = option.textContent.trim();
+          button.append(thumb, label);
+          button.addEventListener("click", () => {
+            asset.value = option.value;
+            asset.dispatchEvent(new Event("change", { bubbles: true }));
+            libraryDialog.close();
+          });
+          gallery.appendChild(button);
+        });
+        asset.hidden = true;
+        libraryOpen.addEventListener("click", () => libraryDialog.showModal());
+        root.querySelector(`[data-banner-library-close="${type}"]`)?.addEventListener("click", () => libraryDialog.close());
+      }
       asset?.addEventListener("change", () => {
         if (!asset.value) return;
         input.value = "";

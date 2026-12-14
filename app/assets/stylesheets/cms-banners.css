@@ -93,3 +93,19 @@
 .lm-banner-with-image picture img{aspect-ratio:16/5;object-fit:contain}
 @media(max-width:640px){.lm-banner-with-image picture img{aspect-ratio:64/75}}
 .lm-banner-with-image .lm-banner-public-copy:empty{display:none}
+
+/* Biblioteca visual de medios: elección por miniaturas, sin formulario largo */
+.lm-banner-library-title{font-size:11px;font-weight:700;color:#43614d}
+.lm-banner-library-open{align-self:flex-start;min-height:32px;border:1px solid #c7d6ca;border-radius:7px;background:#f8faf8;color:#28543a;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.lm-banner-library-open:hover{background:#eaf4ed}
+.lm-banner-library-dialog{border:1px solid #dce4dd;border-radius:15px;padding:18px;width:min(850px,calc(100vw - 24px));max-height:min(85vh,800px);box-shadow:0 18px 65px #0004;color:#253c2e}
+.lm-banner-library-dialog::backdrop{background:#101c13a8}
+.lm-banner-library-dialog-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:12px}
+.lm-banner-library-dialog-top strong{font-size:17px}
+.lm-banner-library-dialog-top button{font-size:22px;min-width:32px;min-height:32px;background:#eef3ee;border:0;border-radius:7px;cursor:pointer}
+.lm-banner-library-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;max-height:min(55vh,510px);overflow:auto}
+.lm-banner-library-choice{display:grid;gap:5px;min-width:0;border:1px solid #dbe6dc;background:#f7faf8;border-radius:9px;padding:5px;cursor:pointer;text-align:left;color:#35503d}
+.lm-banner-library-choice:hover,.lm-banner-library-choice:focus-visible{border-color:#28543a;outline:2px solid #28543a;outline-offset:1px}
+.lm-banner-library-choice img{width:100%;height:90px;object-fit:contain;background:white;border-radius:5px}
+.lm-banner-library-choice span{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-banner-library-dialog>p{margin:12px 0 0}

@@ -29,14 +29,14 @@
             </span>
           </label>
           <%= f.file_field field, accept: "image/jpeg,image/png,image/webp", class: "lm-banner-file-input", disabled: !StorageReadiness.available?, data: {banner_file: type} %>
-          <div class="lm-banner-upload-foot"><span data-banner-file-details="<%= type %>" class="workspace-description"><%= file.attached? ? file.filename.to_s : "Sin imagen seleccionada" %></span><label class="lm-banner-remove-label"><%= check_box_tag "remove_#{field}", "1", false, data: {banner_remove: type} %> Quitar imagen actual</label></div>
+          <div class="lm-banner-upload-foot"><span data-banner-file-details="<%= type %>" data-current-bytes="<%= file.attached? ? file.byte_size : 0 %>" class="workspace-description"><%= file.attached? ? file.filename.to_s : "Sin imagen seleccionada" %></span><label class="lm-banner-remove-label"><%= check_box_tag "remove_#{field}", "1", false, data: {banner_remove: type} %> Quitar imagen actual</label></div>
           <% if StorageReadiness.available? && MediaAsset.exists? %>
-            <div class="lm-banner-library"><%= label_tag "#{type}_asset_id", "O reutilizar de la biblioteca" %><select name="<%= type %>_asset_id" id="<%= type %>_asset_id" data-banner-asset="<%= type %>">
+            <div class="lm-banner-library"><span class="lm-banner-library-title">Biblioteca multimedia</span><button type="button" class="lm-banner-library-open" data-banner-library-open="<%= type %>">Elegir imagen existente</button><%= label_tag "#{type}_asset_id", "Elegir desde la lista", class: "sr-only" %><select name="<%= type %>_asset_id" id="<%= type %>_asset_id" data-banner-asset="<%= type %>">
                 <option value="">No seleccionar</option>
                 <% MediaAsset.with_attached_file.order(:name).limit(150).each do |asset| %>
                   <% if asset.file.attached? %><option value="<%= asset.id %>" data-preview="<%= url_for(asset.file) %>"><%= asset.name %></option><% end %>
                 <% end %>
-              </select></div>
+              </select><dialog class="lm-banner-library-dialog" data-banner-library-dialog="<%= type %>" aria-label="Biblioteca de imágenes para <%= title %>"><div class="lm-banner-library-dialog-top"><strong>Elegir <%= title %></strong><button type="button" data-banner-library-close="<%= type %>" aria-label="Cerrar biblioteca">×</button></div><div class="lm-banner-library-gallery" data-banner-library-gallery="<%= type %>"></div><p class="workspace-description">Seleccioná una imagen para usarla en esta campaña.</p></dialog></div>
           <% end %>
         </div>
       <% end %>
