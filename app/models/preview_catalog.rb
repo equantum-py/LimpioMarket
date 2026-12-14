@@ -1,0 +1,120 @@
+# frozen_string_literal: true
+
+# Catálogo exclusivamente visual, sin registros en PostgreSQL ni IDs de compra.
+# Se utiliza solamente en una ruta protegida para superadministración.
+class PreviewCatalog
+  CATEGORIES = [
+    ["Tecnología", "Dispositivos", "photo-1498049794561-7780e7231661"],
+    ["Electrodomésticos", "Equipamiento para tu casa", "photo-1571175443880-49e1d25b2bc5"],
+    ["Supermercado", "La compra de cada día", "photo-1542838132-92c53300491e"],
+    ["Hogar y muebles", "Espacios para vivir", "photo-1555041469-a586c61ea9bc"],
+    ["Moda", "Tu estilo", "photo-1483985988355-763728e1935b"],
+    ["Belleza", "Cuidado personal", "photo-1596462502278-27bfdc403348"],
+    ["Gastronomía", "Sabores y comidas", "photo-1504674900247-0877df9cc836"],
+    ["Ferretería", "Todo para tus proyectos", "photo-1504148455328-c376907d081c"],
+    ["Mascotas", "Para tus compañeros", "photo-1583337130417-3346a1be7dee"],
+    ["Deportes", "Entrená con ganas", "photo-1517836357463-d25dfeac3438"],
+    ["Librería", "Ideas y estudios", "photo-1497633762265-9d179a990aa6"],
+    ["Automotor", "Tu vehículo", "photo-1486496572940-2bb2341fdbdf"]
+  ].freeze
+
+  STORES = [
+    ["Nexo Digital", 0, "#173F5F", "Tecnología"],
+    ["Casa Nova", 3, "#9A6734", "Hogar y decoración"],
+    ["Electro Uno", 1, "#355D78", "Electrodomésticos"],
+    ["Mercado Central", 2, "#276749", "Almacén y supermercado"],
+    ["Estilo Urbano", 4, "#653C72", "Moda y accesorios"],
+    ["Bella Vida", 5, "#B95A7C", "Belleza y cuidado"],
+    ["Buen Sabor", 6, "#AD4F23", "Gastronomía"],
+    ["Herramax", 7, "#505C39", "Ferretería"],
+    ["Mundo Animal", 8, "#2B776F", "Mascotas"],
+    ["Punto Sport", 9, "#2659A3", "Deportes"],
+    ["Papel y Letras", 10, "#785A36", "Librería"],
+    ["Motor Plus", 11, "#444C5B", "Automotor"]
+  ].freeze
+
+  # Cinco artículos de cada rubro: 60 referencias para revisión comercial.
+  PRODUCTS = [
+    ["Auriculares inalámbricos Bluetooth", 159000, 0, 0],
+    ["Smartphone 128 GB pantalla 6,6 pulgadas", 1099000, 0, 0],
+    ["Parlante portátil recargable", 289000, 0, 0],
+    ["Teclado y mouse inalámbricos", 129000, 0, 0],
+    ["Cargador USB-C de 30 W", 89000, 0, 0],
+    ["Licuadora de vidrio 1,5 L", 269000, 2, 1],
+    ["Freidora de aire digital 5 L", 549000, 2, 1],
+    ["Ventilador de pie 18 pulgadas", 349000, 2, 1],
+    ["Horno eléctrico 42 L", 639000, 2, 1],
+    ["Cafetera eléctrica 12 tazas", 249000, 2, 1],
+    ["Arroz blanco 5 kg", 39500, 3, 2],
+    ["Aceite vegetal 900 ml", 17500, 3, 2],
+    ["Leche entera 1 L", 8500, 3, 2],
+    ["Yerba mate tradicional 1 kg", 20500, 3, 2],
+    ["Azúcar blanca 2 kg", 15500, 3, 2],
+    ["Juego de sábanas dos plazas", 149000, 1, 3],
+    ["Mesa auxiliar de madera", 279000, 1, 3],
+    ["Lámpara de escritorio LED", 115000, 1, 3],
+    ["Almohada de fibra suave", 79000, 1, 3],
+    ["Organizador modular de hogar", 139000, 1, 3],
+    ["Remera de algodón unisex", 79000, 4, 4],
+    ["Pantalón jeans clásico", 189000, 4, 4],
+    ["Zapatillas urbanas", 259000, 4, 4],
+    ["Mochila casual de lona", 159000, 4, 4],
+    ["Camisa manga corta", 129000, 4, 4],
+    ["Kit de cuidado facial", 169000, 5, 5],
+    ["Shampoo nutritivo 400 ml", 49000, 5, 5],
+    ["Crema hidratante corporal", 69000, 5, 5],
+    ["Secador de cabello compacto", 179000, 5, 5],
+    ["Protector solar FPS 50", 99000, 5, 5],
+    ["Hamburguesa completa", 34000, 6, 6],
+    ["Pizza muzzarella grande", 79000, 6, 6],
+    ["Empanadas surtidas docena", 52000, 6, 6],
+    ["Menú ejecutivo con bebida", 45000, 6, 6],
+    ["Sándwich de pollo", 29000, 6, 6],
+    ["Taladro eléctrico 650 W", 329000, 7, 7],
+    ["Caja de herramientas 40 piezas", 199000, 7, 7],
+    ["Juego de destornilladores", 89000, 7, 7],
+    ["Cinta métrica 5 m", 35000, 7, 7],
+    ["Guantes de trabajo reforzados", 29000, 7, 7],
+    ["Alimento para perros 3 kg", 89000, 8, 8],
+    ["Cama acolchada para mascotas", 129000, 8, 8],
+    ["Correa y collar ajustables", 55000, 8, 8],
+    ["Juguete mordedor resistente", 39000, 8, 8],
+    ["Comedero doble antideslizante", 49000, 8, 8],
+    ["Pelota de fútbol tamaño 5", 119000, 9, 9],
+    ["Mancuernas de 2 kg par", 89000, 9, 9],
+    ["Colchoneta de entrenamiento", 99000, 9, 9],
+    ["Botella deportiva 750 ml", 45000, 9, 9],
+    ["Cuerda para saltar ajustable", 39000, 9, 9],
+    ["Cuaderno universitario 100 hojas", 22000, 10, 10],
+    ["Set de bolígrafos x12", 28000, 10, 10],
+    ["Agenda semanal tapa dura", 69000, 10, 10],
+    ["Resaltadores de colores x6", 34000, 10, 10],
+    ["Mochila escolar reforzada", 149000, 10, 10],
+    ["Kit de limpieza para automóvil", 119000, 11, 11],
+    ["Soporte de celular para auto", 59000, 11, 11],
+    ["Compresor de aire portátil 12 V", 219000, 11, 11],
+    ["Alfombrillas universales juego", 169000, 11, 11],
+    ["Organizador para baúl", 99000, 11, 11]
+  ].freeze
+
+  def self.image(photo_id, width: 500)
+    "https://images.unsplash.com/#{photo_id}?auto=format&fit=crop&w=#{width}&q=76"
+  end
+
+  def self.stores
+    STORES.each_with_index.map do |(name, category, color, sector), id|
+      { id: id + 1, name: name, category_id: category, color: color, sector: sector,
+        location: "Limpio, Paraguay", initials: name.split.map { |s| s[0] }.join.first(3),
+        image: image(CATEGORIES[category][2], width: 900) }
+    end
+  end
+
+  def self.products
+    PRODUCTS.each_with_index.map do |(name, price, store_idx, category_idx), index|
+      { id: index + 1, name: name, price: price, old_price: (index % 6).zero? ? (price * 1.18).round(-3) : nil,
+        store: STORES[store_idx][0], category: CATEGORIES[category_idx][0],
+        image: image(CATEGORIES[category_idx][2]), category_id: category_idx, store_id: store_idx + 1,
+        label: (index % 6).zero? ? "Precio especial" : (index % 5).zero? ? "Nuevo" : nil }
+    end
+  end
+end
