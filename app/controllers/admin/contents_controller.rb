@@ -3,8 +3,9 @@ module Admin
     before_action :set_content, only: [:edit, :update]
 
     def index
-      @contents = MarketplaceContent.order(:position, :key)
-      @available_keys = MarketplaceContent::KEYS - @contents.pluck(:key)
+      @contents = MarketplaceContent.where.not(key: PreopeningMode::KEY).order(:position, :key)
+      @available_keys = (MarketplaceContent::KEYS - [PreopeningMode::KEY]) - @contents.pluck(:key)
+      @mode_history = MarketplaceModeChange.table_exists? ? MarketplaceModeChange.includes(:user).order(created_at: :desc).limit(8) : []
     end
 
     def new
