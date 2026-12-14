@@ -73,3 +73,10 @@ body:not(.workspace-page) .workspace-flash-dismiss{background:transparent;border
 [data-picker-kind] select[multiple] option{padding:6px 8px}
 [data-picker-kind] input[type=search]{width:100%;margin-bottom:8px}
 [data-picker-kind][hidden]{display:none!important}
+
+.workspace-editor{border:1px solid #d5e1d8;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.workspace-editor-toolbar{display:flex;flex-wrap:wrap;gap:5px;padding:8px;border-bottom:1px solid #e2e7e3;background:#f6f9f7}
+.workspace-page .workspace-editor-toolbar button{min-height:30px!important;padding:5px 10px!important;font-size:11px!important;background:white!important;color:#28543a!important;border:1px solid #cfddd2!important}
+.workspace-page .workspace-editor textarea{border:0!important;border-radius:0!important;min-height:240px}
+.workspace-editor-preview{padding:18px;line-height:1.7;overflow-wrap:anywhere;background:white}
+.workspace-editor-preview h2{font-size:20px;margin:12px 0}.workspace-editor-preview h3{font-size:16px;margin:10px 0}

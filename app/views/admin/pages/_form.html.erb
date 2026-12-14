@@ -4,7 +4,21 @@
 <h2>Contenido</h2>
 <p><%= f.label :title, "Título" %><%= f.text_field :title, maxlength: 150, required: true %></p>
 <p><%= f.label :slug, "URL amigable" %><%= f.text_field :slug, placeholder: "como-comprar", required: true %></p>
-<p><%= f.label :body, "Contenido HTML permitido: párrafos, títulos, listas y enlaces" %><%= f.text_area :body, rows: 15, maxlength: 30000 %></p>
+<p><%= f.label :body, "Contenido de la página" %></p>
+<div class="workspace-editor" data-cms-editor>
+  <div class="workspace-editor-toolbar" role="toolbar" aria-label="Formato del contenido">
+    <button type="button" data-cms-format="h2">Título</button>
+    <button type="button" data-cms-format="h3">Subtítulo</button>
+    <button type="button" data-cms-format="strong">Negrita</button>
+    <button type="button" data-cms-format="em">Cursiva</button>
+    <button type="button" data-cms-format="ul">Lista</button>
+    <button type="button" data-cms-format="a">Enlace</button>
+    <button type="button" data-cms-preview>Previsualizar</button>
+  </div>
+  <%= f.text_area :body, rows: 13, maxlength: 30000, data: {cms_editor_body: true} %>
+  <div class="workspace-editor-preview" data-cms-preview-panel hidden aria-label="Vista previa del contenido"></div>
+</div>
+<p class="workspace-description">Podés aplicar formatos a un texto seleccionado. El HTML se sanitiza antes de publicarse.</p>
 <h2>SEO</h2>
 <p><%= f.label :seo_title, "Título SEO" %><%= f.text_field :seo_title, maxlength: 70 %></p>
 <p><%= f.label :meta_description, "Meta descripción" %><%= f.text_area :meta_description, maxlength: 160, rows: 3 %></p>

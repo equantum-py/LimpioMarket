@@ -6,3 +6,4 @@ Application.start()
 import "cms_sort"
 import "media_dropzone"
 import "cms_section_picker"
+import "cms_page_editor"
