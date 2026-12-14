@@ -1,0 +1,32 @@
+<div class="lm-category-overlay" data-category-overlay hidden></div>
+<aside id="lm-category-drawer" class="lm-category-drawer" aria-label="Explorar categorías" aria-hidden="true" inert>
+  <div class="lm-category-drawer-head"><strong>Explorá categorías</strong><button type="button" data-category-close aria-label="Cerrar categorías">×</button></div>
+  <div class="lm-category-drawer-scroll">
+    <%= link_to "Todas las categorías", catalog_path, class: "lm-category-all" %>
+    <% if @preopening %>
+      <% PreviewCatalog::CATEGORIES.each_with_index do |(category, _description, _image), index| %>
+        <details class="lm-category-group">
+          <summary><%= category %><span aria-hidden="true">›</span></summary>
+          <div class="lm-category-links">
+            <%= link_to "Ver todos en #{category}", catalog_path(category: index) %>
+            <% (PreviewCatalog.subcategories(category)).each do |subcategory| %>
+              <%= link_to subcategory, catalog_path(category: index, q: subcategory) %>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+    <% else %>
+      <% @categories.select { |category| category.parent_id.blank? }.each do |category| %>
+        <details class="lm-category-group">
+          <summary><%= category.name %><span aria-hidden="true">›</span></summary>
+          <div class="lm-category-links">
+            <%= link_to "Ver todos", catalog_path(category: category.id) %>
+            <% @categories.select { |child| child.parent_id == category.id }.each do |child| %>
+              <%= link_to child.name, catalog_path(category: child.id) %>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+    <% end %>
+  </div>
+</aside>
