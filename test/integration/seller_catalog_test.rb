@@ -32,8 +32,10 @@ class SellerCatalogTest < ActionDispatch::IntegrationTest
     product = @other.products.create!(name: "Foreign", category: @category)
     patch seller_product_path(product), params: {product: {name: "Changed"}}
     assert_response :not_found
+    sign_in @seller
     delete seller_product_path(product)
     assert_response :not_found
+    sign_in @seller
     post seller_product_variants_path(product), params: {product_variant: {sku: "X", price_pyg: 1, stock: 1}}
     assert_response :not_found
     assert_equal "Foreign", product.reload.name
