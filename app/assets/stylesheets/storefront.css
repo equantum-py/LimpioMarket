@@ -119,3 +119,24 @@ body:has(.lm-shop){background:#f7f8fa}
 .lm-shop footer .row{display:grid;gap:8px}
 }
 @media(prefers-reduced-motion:reduce){.lm-shop *{animation:none!important;transition:none!important}}
+
+/* Compact commercial home */
+.lm-shop .launch{height:300px;grid-template-rows:minmax(0,1fr);background:#fff;border:1px solid var(--line)}
+.lm-shop .launch>div{padding:24px 32px}
+.lm-shop .launch h1{font-size:clamp(28px,3vw,42px);max-width:22ch}
+.lm-shop .launch p{font-size:15px;margin:10px 0 16px}
+.lm-shop .launch img{height:100%;min-height:0;max-height:300px;object-fit:cover}
+.lm-shop .lm-category-rail{gap:8px;scroll-snap-type:x proximity}
+.lm-shop .lm-category-rail .tile{flex:0 0 calc((100% - 88px)/12);min-width:96px;flex-direction:column;justify-content:center;text-align:center;padding:10px 4px;font-size:12px;min-height:96px;scroll-snap-align:start;border-radius:8px}
+.lm-shop .lm-category-rail .tile img{width:52px;height:52px}
+.lm-shop .lm-category-rail .tile svg{width:32px;height:32px}
+@media(max-width:767px){
+.lm-shop .launch{height:auto;min-height:0;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto}
+.lm-shop .launch>div{grid-column:span 7;padding:14px}
+.lm-shop .launch img{grid-column:span 5;grid-row:auto;height:100%;max-height:210px}
+.lm-shop .launch h1{font-size:22px;margin:6px 0}
+.lm-shop .launch small{font-size:10px}
+.lm-shop .launch p{font-size:12px;margin:6px 0 10px}
+.lm-shop .launch .cta{font-size:12px;padding:8px;min-height:36px}
+.lm-shop .lm-category-rail .tile{flex-basis:82px;min-width:82px;min-height:88px}
+}
