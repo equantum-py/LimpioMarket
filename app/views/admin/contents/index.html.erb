@@ -1,0 +1,13 @@
+<% content_for :workspace_title, "Contenido" %>
+<main class="admin-content">
+  <div class="workspace-section-head">
+    <div><h1>Contenido comercial</h1><p class="workspace-description">Administrá la portada de LimpioMarket sin cambiar el código.</p></div>
+    <% @available_keys.each do |key| %><%= link_to "+ Crear #{key == "home_hero" ? "banner principal" : "aviso superior"}", new_admin_content_path(key: key), class: "workspace-button primary" %><% end %>
+  </div>
+  <section class="workspace-surface" style="padding:0">
+    <% if @contents.empty? %><div class="workspace-empty"><strong>No hay contenido personalizado</strong>La portada utiliza su diseño original hasta que publiques una pieza.</div><% else %>
+    <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Sección</th><th>Título</th><th>Estado</th><th>Modificado</th><th></th></tr></thead><tbody>
+      <% @contents.each do |content| %><tr><td><%= content.key == "home_hero" ? "Banner principal" : "Aviso superior" %></td><td><strong><%= content.title %></strong></td><td><%= admin_status(content.active? ? "active" : "inactive") %></td><td><%= l(content.updated_at, format: :short) %></td><td><%= link_to "Editar", edit_admin_content_path(content) %></td></tr><% end %>
+    </tbody></table></div><% end %>
+  </section>
+</main>

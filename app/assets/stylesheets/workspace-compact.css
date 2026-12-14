@@ -52,3 +52,6 @@
 body:not(.workspace-page) .workspace-flash{font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#e5f3ea;color:#205e3b;border:1px solid #c9ddd0;position:fixed;top:16px;right:16px;z-index:90;max-width:min(440px,calc(100vw - 32px));padding:10px 12px;border-radius:10px;font-size:12px;font-weight:600;box-shadow:0 8px 28px #0e211a1c}
 body:not(.workspace-page) .workspace-flash.is-danger{background:#fce9e9;border-color:#f3caca;color:#9d2222}
 body:not(.workspace-page) .workspace-flash-dismiss{background:transparent;border:0;color:inherit;cursor:pointer;font-size:21px;min-width:28px;min-height:28px}
+
+/* CMS banner image: preserves existing hero layout. */
+.market-hero-image{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}

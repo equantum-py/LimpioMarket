@@ -1,0 +1,18 @@
+<section class="workspace-surface workspace-form-surface">
+  <h2>Configuración de la sección</h2>
+  <%= form_with model: [:admin, @content] do |form| %>
+    <% if @content.errors.any? %><p role="alert"><%= @content.errors.full_messages.to_sentence %></p><% end %>
+    <% if @content.persisted? %><p><strong><%= @content.key == "home_hero" ? "Banner principal" : "Aviso superior" %></strong></p><% else %>
+      <%= form.hidden_field :key %>
+    <% end %>
+    <p><%= form.label :title, "Título" %><%= form.text_field :title, maxlength: 150 %></p>
+    <p><%= form.label :body, "Descripción" %><%= form.text_area :body, maxlength: 900 %></p>
+    <p><%= form.label :button_label, "Texto del botón" %><%= form.text_field :button_label, maxlength: 42 %></p>
+    <p><%= form.label :button_url, "Destino del botón (ruta interna)" %><%= form.text_field :button_url, placeholder: "/#productos" %></p>
+    <p><%= form.label :position, "Orden" %><%= form.number_field :position, min: 0, required: true %></p>
+    <p><%= form.label :image, "Imagen (opcional, JPG, PNG o WebP; hasta 5 MB)" %><%= form.file_field :image, accept: "image/jpeg,image/png,image/webp" %></p>
+    <% if @content.image.attached? %><p>Imagen actual: <%= @content.image.filename %></p><% end %>
+    <p><%= form.check_box :active %><%= form.label :active, "Publicado" %></p>
+    <%= form.submit "Guardar contenido" %>
+  <% end %>
+</section>

@@ -1,0 +1,47 @@
+module Admin
+  class ContentsController < BaseController
+    before_action :set_content, only: [:edit, :update]
+
+    def index
+      @contents = MarketplaceContent.order(:position, :key)
+      @available_keys = MarketplaceContent::KEYS - @contents.pluck(:key)
+    end
+
+    def new
+      @content = MarketplaceContent.new(key: params[:key])
+      head :not_found unless MarketplaceContent::KEYS.include?(@content.key)
+      head :not_found if MarketplaceContent.exists?(key: @content.key)
+    end
+
+    def create
+      @content = MarketplaceContent.new(content_params)
+      @content.updated_by = current_user
+      if @content.save
+        redirect_to admin_contents_path, notice: "Contenido guardado correctamente.", status: :see_other
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+    def edit; end
+
+    def update
+      @content.updated_by = current_user
+      if @content.update(content_params.except(:key))
+        redirect_to admin_contents_path, notice: "Contenido actualizado.", status: :see_other
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
+    private
+
+    def set_content
+      @content = MarketplaceContent.find(params[:id])
+    end
+
+    def content_params
+      params.require(:marketplace_content).permit(:key, :title, :body, :button_label, :button_url, :active, :position, :image)
+    end
+  end
+end

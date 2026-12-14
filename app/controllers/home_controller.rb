@@ -1,5 +1,7 @@
 class HomeController < ApplicationController
   def index
+    @hero_content = MarketplaceContent.hero
+    @announcement_content = MarketplaceContent.find_by(key: "home_announcement", active: true)
     @categories = Category.visible.order(:position, :name).limit(12)
     @products = Product.joins(:store, :category)
       .where(active: true, stores: { status: Store.statuses[:approved] }, categories: { active: true })

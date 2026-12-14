@@ -8,6 +8,7 @@ Rails.application.routes.draw do
     resources :categories, only: [:index, :create, :edit, :update, :destroy]
     resources :products, only: [:index]
     resources :inventory, only: [:index]
+    resources :contents, only: [:index, :new, :create, :edit, :update]
   end
   namespace :seller do
     root to: "dashboard#index"

@@ -29,6 +29,11 @@
         <%= admin_nav_link("Usuarios", admin_users_path, :users, active: controller_path == "admin/users" && params[:role] != "customer") %>
       </div>
     <% end %>
+    <% if current_user.super_admin? %>
+      <div class="workspace-nav-group"><span class="workspace-nav-caption">CONTENIDO</span>
+        <%= admin_nav_link("Contenido", admin_contents_path, :layers, active: controller_path == "admin/contents") %>
+      </div>
+    <% end %>
     <div class="workspace-nav-footer">
       <%= admin_nav_link("Ver marketplace", root_path, :external) %>
       <%= button_to destroy_user_session_path, method: :delete, class: "workspace-nav-link workspace-logout" do %>
