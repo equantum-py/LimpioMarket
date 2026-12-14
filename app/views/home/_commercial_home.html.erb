@@ -12,16 +12,19 @@
 </section>
 <% else %><h1 class="sr-only">Todo Limpio, en un solo lugar</h1><% end %>
 <div id="categorias"></div>
-<% unless @kinds.include?("featured_categories") %><%= render "categories", categories: @categories.limit(15), title: "Explorá por categoría" %><% end %>
+<%= render "categories", categories: @categories.limit(15), title: "Explorá por categoría", permanent: true %>
+<section class="lm-home-benefits" aria-label="Beneficios comerciales"><span>Comprá local</span><span>Comercios de Limpio</span><span>Retiro en tienda</span></section>
 <div id="productos"></div>
-<%= render partial: "dynamic_section", collection: @sections.reject { |section| section.kind == "carousel" }, as: :section %>
-<% if (@kinds & %w[featured_products newest_products selected_products]).empty? %>
-  <%= render "grid", items: @products.order(id: :desc).limit(10), title: "Recién llegados" %>
-<% end %>
+<% featured = @sections.find { |section| %w[featured_products selected_products].include?(section.kind) } %>
+<% featured_items = featured && featured.selected_ids.any? ? @products.where(id: featured.selected_ids) : @products %>
+<%= render "grid", items: featured_items.order(id: :desc).limit(12), title: "Productos destacados", permanent: true %>
 <div id="comercios"></div>
-<% unless @kinds.include?("featured_stores") %><%= render "shops", stores: @stores.limit(8), title: "Comercios de Limpio" %><% end %>
-<%= render "placement_banners", banners: @banners.where(placement: @kinds.include?("banners") ? ["home_secondary"] : %w[home_secondary campaign]).limit(6), title: "Campañas" %>
-<%= render "placement_banners", banners: @banners.where(placement: "store", store_id: @stores.select(:id)).limit(4), title: "En los comercios" %>
+<%= render "shops", stores: @stores.limit(8), title: "Comercios destacados", permanent: true %>
+<%= render "placement_banners", banners: @banners.where(placement: %w[home_secondary campaign]).limit(6), title: "Campañas" %>
+<section class="lm-home-empty"><h2>Ofertas</h2><p>Consultá las oportunidades disponibles en los comercios.</p><%= link_to "Ver catálogo", catalog_path %></section>
+<%= render "grid", items: @products.order(id: :desc).limit(10), title: "Novedades", permanent: true %>
+<%= render "grid", items: @products.order(:id).limit(10), title: "Recomendaciones", permanent: true %>
+<%= render partial: "dynamic_section", collection: @sections.select { |section| %w[benefits text_image].include?(section.kind) }, as: :section %>
 <section class="invite row" id="vender">
   <%= shop_icon(:shop) %><div><h2>¿Tenés un comercio en Limpio?</h2><p>Si ya te habilitaron como vendedor, ingresá para gestionar tu tienda.</p></div>
   <%= link_to "Acceso para vendedores →", user_signed_in? ? (current_user.seller? ? seller_root_path : current_user.super_admin? ? admin_root_path : edit_user_registration_path) : new_user_session_path, class: "cta" unless current_user&.customer? %>
