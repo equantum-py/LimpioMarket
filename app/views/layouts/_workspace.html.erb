@@ -1,0 +1,45 @@
+<div class="workspace" data-workspace>
+  <input type="checkbox" id="workspace-sidebar-toggle" class="workspace-sidebar-toggle" aria-label="Mostrar navegación">
+  <aside class="workspace-sidebar" aria-label="Navegación administrativa">
+    <div class="workspace-brand">
+      <%= link_to(current_user.super_admin? ? admin_root_path : seller_root_path, class: "workspace-brand-link") do %>
+        <span class="workspace-brand-icon">L</span><span class="workspace-brand-name">Limpio<span>Market</span><small>Centro de gestión</small></span>
+      <% end %>
+      <label for="workspace-sidebar-toggle" class="workspace-close" aria-label="Cerrar menú">×</label>
+    </div>
+    <div class="workspace-nav-group"><span class="workspace-nav-caption">GENERAL</span>
+      <%= admin_nav_link("Inicio", current_user.super_admin? ? admin_root_path : seller_root_path, :home, active: controller_name == "dashboard") %>
+      <% if current_user.super_admin? %>
+        <%= admin_nav_link("Comercios", admin_stores_path, :store, active: controller_path == "admin/stores") %>
+        <%= admin_nav_link("Categorías", admin_categories_path, :layers, active: controller_path == "admin/categories") %>
+        <%= admin_nav_link("Usuarios", admin_users_path, :users, active: controller_path == "admin/users") %>
+        <%= admin_nav_link("Pedidos", seller_orders_path, :order, active: controller_path == "seller/orders") %>
+      <% else %>
+        <%= admin_nav_link("Productos", seller_products_path, :box, active: controller_path == "seller/products" || controller_path == "seller/variants") %>
+        <%= admin_nav_link("Inventario", seller_inventory_index_path, :inventory, active: controller_path == "seller/inventory") %>
+        <%= admin_nav_link("Pedidos", seller_orders_path, :order, active: controller_path == "seller/orders") %>
+      <% end %>
+    </div>
+    <div class="workspace-nav-footer">
+      <%= admin_nav_link("Ver marketplace", root_path, :external) %>
+      <%= button_to destroy_user_session_path, method: :delete, class: "workspace-nav-link workspace-logout" do %>
+        <%= admin_icon(:logout) %><span class="workspace-nav-label">Cerrar sesión</span>
+      <% end %>
+    </div>
+  </aside>
+  <label for="workspace-sidebar-toggle" class="workspace-scrim" aria-label="Cerrar menú"></label>
+  <div class="workspace-body">
+    <header class="workspace-topbar">
+      <label class="workspace-menu-button" for="workspace-sidebar-toggle" aria-label="Abrir menú">☰</label>
+      <div class="workspace-topbar-context"><span>Panel</span> <span class="workspace-topbar-divider">/</span> <strong><%= content_for?(:workspace_title) ? yield(:workspace_title) : "Administración" %></strong></div>
+      <div class="workspace-topbar-account">
+        <span class="workspace-topbar-avatar" aria-hidden="true"><%= current_user.email.first.upcase %></span>
+        <span class="workspace-topbar-identity"><strong><%= current_user.email %></strong><small><%= current_user.super_admin? ? "Superadministrador" : "Vendedor" %></small></span>
+        <%= link_to "Ver tienda", root_path, class: "workspace-topbar-store" %>
+      </div>
+    </header>
+    <% if flash[:notice] %><div class="workspace-flash is-success" role="status"><%= flash[:notice] %></div><% end %>
+    <% if flash[:alert] %><div class="workspace-flash is-danger" role="alert"><%= flash[:alert] %></div><% end %>
+    <div class="workspace-main"><%= yield %></div>
+  </div>
+</div>

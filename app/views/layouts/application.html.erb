@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>
-<%= stylesheet_link_tag "tailwind", "market", "data-turbo-track": "reload" %>
+<%= stylesheet_link_tag "tailwind", "market", "workspace", "data-turbo-track": "reload" %>
 <%= javascript_importmap_tags %>
 </head>
-<body><%= yield %></body>
+<body class="<%= 'workspace-page' if (controller_path.start_with?('admin/', 'seller/') && user_signed_in?) %>">
+<% if controller_path.start_with?('admin/', 'seller/') && user_signed_in? && (current_user.seller? || current_user.super_admin?) %>
+  <%= render layout: "layouts/workspace" do %><%= yield %><% end %>
+<% else %>
+  <%= yield %>
+<% end %>
+</body>
 </html>
