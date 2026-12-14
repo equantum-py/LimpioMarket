@@ -1,4 +1,2 @@
 import "@hotwired/turbo-rails"
-import { Application } from "@hotwired/stimulus"
-
-Application.start()
+import "notice_dismiss"
