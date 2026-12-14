@@ -1,4 +1,11 @@
 <% if stores.to_a.any? %><section><h2><%= title %></h2><div class="tiles">
-  <% stores.each do |s| %><% if s.is_a?(Hash) %><div class="tile"><%= image_tag s[:image], alt: "", loading: "lazy" %><%= s[:name] %></div><% else %><%= link_to shop_path(s), class: "tile" do %><%= @media && s.logo.attached? ? image_tag(s.logo, alt: "", loading: "lazy") : shop_icon(:shop) %><%= s.name %> →<% end %><% end %><% end %>
+  <% stores.each do |s| %><% if s.is_a?(Hash) %><%= link_to shop_path("demo-#{s[:id]}"), class: "tile lm-demo-store-card" do %>
+      <div class="lm-demo-store-cover"><%= image_tag s[:image], alt: "", loading: "lazy" %></div>
+      <div class="lm-demo-store-brand" style="--store-accent: <%= s[:color] %>">
+        <span class="lm-demo-store-monogram" aria-hidden="true"><%= s[:initials] %></span>
+        <div><strong><%= s[:name] %></strong><small><%= s[:sector] %> · Limpio (referencia)</small></div>
+      </div>
+      <span class="lm-demo-store-explore">Ver tienda →</span>
+    <% end %><% else %><%= link_to shop_path(s), class: "tile" do %><%= @media && s.logo.attached? ? image_tag(s.logo, alt: "", loading: "lazy") : shop_icon(:shop) %><%= s.name %> →<% end %><% end %><% end %>
 </div></section><% elsif local_assigns[:permanent] %><section class="lm-home-empty"><h2><%= title %></h2><p>Estamos incorporando comercios de Limpio.</p><%= link_to "Explorar", shops_path %></section>
 <% end %>
