@@ -1,23 +1,65 @@
 module Seller
   class ProductsController < ApplicationController
     before_action :authenticate_user!
-    after_action :verify_authorized
+    before_action :require_seller
+    before_action :load_product, only: [:edit, :update, :destroy]
     rescue_from Pundit::NotAuthorizedError, with: -> { head :forbidden }
+    def index
+      @products = Product.where(store_id: stores.select(:id)).includes(:store, :product_variants).order(:name)
+      @stores = stores
+    end
+    def new
+      @product = stores.find(params[:store_id]).products.new
+      authorize @product, :create?
+    end
+    def edit
+      authorize @product, :update?
+    end
     def create
-      store = current_user.stores.find(params.require(:store_id))
-      product = store.products.new(product_params)
-      authorize product
-      product.save!
-      render json: { id: product.id }, status: :created
+      @product = stores.find(params.require(:store_id)).products.new(product_params)
+      authorize @product
+      if @product.save
+        respond_to do |format|
+          format.html { redirect_to edit_seller_product_path(@product), status: :see_other }
+          format.json { render json: {id: @product.id}, status: :created }
+        end
+      else
+        render :new, status: :unprocessable_entity
+      end
     end
     def update
-      product = current_user.stores.approved.joins(:products).where(products: {id: params[:id]}).first!
-        .products.find(params[:id])
-      authorize product
-      product.update!(product_params)
-      head :no_content
+      authorize @product
+      if @product.update(product_params)
+        respond_to do |format|
+          format.html { redirect_to edit_seller_product_path(@product), status: :see_other }
+          format.json { head :no_content }
+        end
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+    def destroy
+      authorize @product
+      begin
+        Product.transaction do
+          @product.product_variants.destroy_all
+          @product.destroy!
+        end
+        redirect_to seller_products_path, status: :see_other
+      rescue ActiveRecord::InvalidForeignKey, ActiveRecord::RecordNotDestroyed
+        redirect_to edit_seller_product_path(@product), alert: "El producto tiene historial de pedidos. Podés ocultarlo.", status: :see_other
+      end
     end
     private
+    def require_seller
+      head :forbidden unless current_user.seller?
+    end
+    def stores
+      current_user.stores.approved
+    end
+    def load_product
+      @product = Product.where(store_id: stores.select(:id)).find(params[:id])
+    end
     def product_params
       params.require(:product).permit(:name, :description, :category_id, :active)
     end

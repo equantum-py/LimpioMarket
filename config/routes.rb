@@ -8,7 +8,9 @@ Rails.application.routes.draw do
   end
   namespace :seller do
     root to: "dashboard#index"
-    resources :products, only: [:create, :update]
+    resources :products, except: [:show] do
+      resources :variants, only: [:create, :update, :destroy]
+    end
     resources :orders, only: [:show]
   end
   resources :checkouts, only: [:create]
