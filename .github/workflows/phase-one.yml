@@ -181,7 +181,7 @@ jobs:
           fi
           echo "P0: live public and protected endpoints have passed smoke checks." >> "$GITHUB_STEP_SUMMARY"
           # Observación real del HTML público: no depende del estado del panel.
-          curl --silent --show-error --fail --max-time 15 -H 'Cache-Control: no-cache' "${site}/" | ruby -rnokogiri -e '
+          curl --silent --show-error --fail --max-time 15 -H 'Cache-Control: no-cache' "${site}/" | bundle exec ruby -rnokogiri -e '
             doc = Nokogiri::HTML(STDIN.read)
             heroes = doc.css(".lm-responsive-campaigns .lm-commercial-banner")
             banner = heroes.find do |node|
