@@ -1,13 +1,13 @@
 <% if local_assigns[:demo] %>
-  <%# Demo categories are display-only and never reference public catalog IDs. %>
+  <%# Demo categories link to the isolated demonstration catalog, never real product IDs. %>
   <section class="lm-category-section" aria-label="Categorías demostrativas">
     <div class="row"><h2><%= title %></h2><small>Vista demostrativa</small></div>
     <div class="rail lm-category-rail">
-      <% PreviewCatalog::CATEGORIES.each do |name, _description, photo_id| %>
-        <div class="tile">
+      <% PreviewCatalog::CATEGORIES.each_with_index do |(name, _description, photo_id), index| %>
+        <%= link_to catalog_path(category: index), class: "tile" do %>
           <%= image_tag PreviewCatalog.image(photo_id, width: 240), alt: name, loading: "lazy" %>
           <span><%= name %></span>
-        </div>
+        <% end %>
       <% end %>
     </div>
   </section>
