@@ -93,7 +93,7 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_select ".lm-commercial-banner.lm-banner-with-image picture", minimum: 1
-    assert_select "source[media='(max-width: 640px)']", minimum: 1
+    assert_select "source[media='(max-width: 768px)']", minimum: 1
     assert_select "a.lm-banner-image-link[href='/#productos']", minimum: 1
     assert_select ".lm-commercial-banner.lm-banner-with-image .lm-commercial-banner-copy", count: 0
 

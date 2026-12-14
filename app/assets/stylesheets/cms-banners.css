@@ -73,7 +73,7 @@
 .lm-banner-preview-frame img{max-height:450px;width:100%;height:auto;object-fit:contain}
 .lm-banner-show-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 @media(max-width:1200px){.lm-banner-campaign{grid-template-columns:15px 165px minmax(120px,1fr) auto}.lm-banner-campaign-actions{grid-column:3/-1;justify-content:flex-start}}
-@media(max-width:760px){.lm-banner-editor{padding:12px}.lm-banner-main-fields,.lm-banner-upload-grid,.lm-banner-settings,.lm-banner-advanced-fields,.lm-banner-preview-grid{grid-template-columns:1fr}.lm-banner-dropzone{min-height:165px}.lm-banner-list-toolbar{align-items:stretch;flex-wrap:wrap}.lm-banner-campaign{grid-template-columns:14px 145px minmax(0,1fr);gap:10px}.lm-banner-campaign-status{grid-column:3;grid-row:2}.lm-banner-campaign-actions{grid-column:2/-1;grid-row:3;justify-content:flex-start}.lm-banner-thumb-desktop{width:103px}.lm-banner-thumb-mobile{width:34px}.lm-banner-thumb{height:68px}.lm-banner-editor-bottom{align-items:flex-start}.lm-banner-upload-format{font-size:9px}}
+@media(max-width:768px){.lm-banner-editor{padding:12px}.lm-banner-main-fields,.lm-banner-upload-grid,.lm-banner-settings,.lm-banner-advanced-fields,.lm-banner-preview-grid{grid-template-columns:1fr}.lm-banner-dropzone{min-height:165px}.lm-banner-list-toolbar{align-items:stretch;flex-wrap:wrap}.lm-banner-campaign{grid-template-columns:14px 145px minmax(0,1fr);gap:10px}.lm-banner-campaign-status{grid-column:3;grid-row:2}.lm-banner-campaign-actions{grid-column:2/-1;grid-row:3;justify-content:flex-start}.lm-banner-thumb-desktop{width:103px}.lm-banner-thumb-mobile{width:34px}.lm-banner-thumb{height:68px}.lm-banner-editor-bottom{align-items:flex-start}.lm-banner-upload-format{font-size:9px}}
 @media(max-width:430px){.lm-banner-campaign{grid-template-columns:13px 115px minmax(0,1fr);padding:9px 7px}.lm-banner-thumb-desktop{width:80px}.lm-banner-thumb-mobile{width:28px}.lm-banner-thumb{height:56px}.lm-banner-campaign-info h2{font-size:12px!important}.lm-banner-upload-head{align-items:start}.lm-banner-upload-format{max-width:100px}.lm-banner-editor-actions{width:100%;justify-content:space-between}.lm-banner-dropzone{padding:12px}.lm-banner-campaign-actions{gap:2px 5px}.lm-banner-campaign-actions button,.lm-banner-campaign-actions a{padding:5px 3px!important}}
 
 /* Campañas en la tienda pública actual: sin duplicar su carrusel existente. */
@@ -91,7 +91,7 @@
 /* Estabilidad visual de campañas responsive y foco accesible */
 .lm-banner-dropzone:focus-visible{outline:3px solid #28543a;outline-offset:3px}
 .lm-banner-with-image picture img{aspect-ratio:16/5;object-fit:contain}
-@media(max-width:640px){.lm-banner-with-image picture img{aspect-ratio:64/75}}
+@media(max-width:768px){.lm-banner-with-image picture img{aspect-ratio:64/75}}
 .lm-banner-with-image .lm-banner-public-copy:empty{display:none}
 
 /* Biblioteca visual de medios: elección por miniaturas, sin formulario largo */

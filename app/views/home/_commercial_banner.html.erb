@@ -4,13 +4,13 @@
     <% if banner.button_url.present? %>
       <%= link_to banner.button_url, class: "lm-banner-image-link", "aria-label": "Ver campaña: #{banner.title}" do %>
         <picture>
-          <% if banner.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
+          <% if banner.mobile_image.attached? %><source media="(max-width: 768px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
           <%= image_tag(banner.desktop_image.attached? ? banner.desktop_image : banner.mobile_image, alt: banner.title, loading: local_assigns[:slide_index] == 0 ? "eager" : "lazy", decoding: "async") %>
         </picture>
       <% end %>
     <% else %>
       <picture>
-        <% if banner.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
+        <% if banner.mobile_image.attached? %><source media="(max-width: 768px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
         <%= image_tag(banner.desktop_image.attached? ? banner.desktop_image : banner.mobile_image, alt: banner.title, loading: local_assigns[:slide_index] == 0 ? "eager" : "lazy", decoding: "async") %>
       </picture>
     <% end %>
