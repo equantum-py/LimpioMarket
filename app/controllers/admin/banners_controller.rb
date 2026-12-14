@@ -29,11 +29,7 @@ module Admin
         return render :new, status: :unprocessable_entity
       end
       attach_library_assets(@banner)
-      if @banner.save
-        redirect_to admin_banners_path, notice: "Banner guardado.", status: :see_other
-      else
-        render :new, status: :unprocessable_entity
-      end
+      persist_banner(@banner, :new, "Banner publicado.")
     end
 
     def update
@@ -48,12 +44,7 @@ module Admin
       @banner.assign_attributes(banner_params)
       @banner.title = generated_title if @banner.title.blank?
       attach_library_assets(@banner)
-      if @banner.save
-        purge_removed_images(@banner)
-        redirect_to admin_banners_path, notice: "Banner actualizado.", status: :see_other
-      else
-        render :edit, status: :unprocessable_entity
-      end
+      persist_banner(@banner, :edit, "Banner actualizado.")
     end
 
     def destroy
@@ -122,10 +113,41 @@ module Admin
       "Banner #{Time.current.strftime('%d/%m/%Y %H:%M')}"
     end
 
+    def persist_banner(banner, template, notice)
+      requested = [:desktop_image, :mobile_image].select { |name| params.dig(:marketplace_banner, name).present? || params["#{name.to_s.sub('_image', '')}_asset_id"].present? }
+      succeeded = false
+      MarketplaceBanner.transaction do
+        if banner.save
+          banner.reload
+          successful_upload = requested.all? do |name|
+            image = banner.public_send(name)
+            image.attached? && image.blob.persisted? && image.blob.service.exist?(image.blob.key)
+          end
+          if successful_upload
+            succeeded = true
+          else
+            banner.errors.add(:base, "No se guardaron todas las imágenes en el almacenamiento.")
+            raise ActiveRecord::Rollback
+          end
+        end
+      end
+      if succeeded
+        purge_removed_images(banner)
+        redirect_to admin_banners_path, notice: notice, status: :see_other
+      else
+        render template, status: :unprocessable_entity
+      end
+    rescue ActiveStorage::IntegrityError, ActiveStorage::FileNotFoundError, ActiveRecord::RecordNotSaved,
+           ActiveRecord::RecordInvalid, ActiveStorage::Service::MarketService::Unavailable, Timeout::Error, IOError => error
+      Rails.logger.error("[banner-upload] #{error.class}: #{error.message}")
+      banner.errors.add(:base, "No se guardaron las imágenes. Revisá el almacenamiento e intentá nuevamente.")
+      render template, status: :unprocessable_entity
+    end
+
     def valid_library_assets?(banner)
       uploads_present = [:desktop_image, :mobile_image].any? { |key| params.dig(:marketplace_banner, key).present? }
       library_ids = [:desktop_asset_id, :mobile_asset_id].filter_map { |key| params[key].presence }
-      if (uploads_present || library_ids.any?) && !StorageReadiness.available?
+      if (uploads_present || library_ids.any? || banner.published?) && !StorageReadiness.available?
         banner.errors.add(:base, "El almacenamiento de imágenes no está disponible. No se guardaron archivos.")
         return false
       end
