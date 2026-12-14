@@ -205,3 +205,34 @@ jobs:
             end
           '
 
+
+      - name: P0 screenshot storefront at eight viewport widths
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[visual]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          browser="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          if [ -z "$browser" ]; then
+            echo "P0: headless browser unavailable on GitHub runner; screenshots not captured." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mkdir -p screenshots
+          for width in 360 390 430 768 1024 1280 1440 1920; do
+            echo "Capturing storefront at width ${width}px"
+            timeout 28s "$browser" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --hide-scrollbars \
+              --force-device-scale-factor=1 --virtual-time-budget=6500 \
+              --window-size="${width},1500" \
+              --screenshot="screenshots/home-${width}.png" \
+              "https://limpiomarket.vercel.app/" >/dev/null 2>&1 || true
+          done
+          count="$(find screenshots -name '*.png' | wc -l)"
+          echo "P0: captured ${count}/8 production screenshots." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: P0 upload responsive production screenshots
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[visual]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: limpiomarket-home-responsive
+          path: screenshots/home-*.png
+          if-no-files-found: warn
+          retention-days: 1
