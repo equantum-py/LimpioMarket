@@ -105,6 +105,7 @@ class HomeController < ApplicationController
       query = params[:q].to_s.strip.downcase.first(100)
       results = PreviewCatalog.products.select { |p| p[:name].downcase.include?(query) }.first(5).map { |p| [p[:name], product_path("demo-#{p[:id]}")] }
       results += PreviewCatalog.stores.select { |s| s[:name].downcase.include?(query) }.first(3).map { |s| ["Comercio · #{s[:name]}", shop_path("demo-#{s[:id]}")] }
+      results += PreviewCatalog::CATEGORIES.each_with_index.filter_map { |(name, _desc, _photo), index| ["Categoría · #{name}", catalog_path(category: index)] if name.downcase.include?(query) }.first(3)
       return render json: results
     end
     data = search(listed).limit(5).map { |p| [p.name, product_path(p)] }
@@ -199,6 +200,18 @@ class HomeController < ApplicationController
     if params[:q].present?
       q = params[:q].to_s.downcase.strip.first(100)
       products = products.select { |p| [p[:name], p[:store], p[:category]].any? { |text| text.downcase.include?(q) } }
+    end
+    if params[:sub].present? && params[:category].present?
+      subsection = params[:sub].to_s.first(70)
+      category = PreviewCatalog::CATEGORIES[params[:category].to_i]
+      if category && PreviewCatalog.subcategories(category.first).include?(subsection)
+        matches = PreviewCatalog.filter_subcategory(products, subsection)
+        if matches
+          products = matches
+        else
+          @demo_category_notice = "Todavía no hay artículos específicos de #{subsection} en la demostración. Se muestran otros ejemplos del rubro."
+        end
+      end
     end
     products = products.select { |p| p[:price] >= params[:min].to_i } if params[:min].present?
     products = products.select { |p| p[:price] <= params[:max].to_i } if params[:max].present?
