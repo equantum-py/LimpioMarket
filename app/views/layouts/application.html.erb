@@ -1,11 +1,6 @@
 <!DOCTYPE html>
 <html lang="es-PY">
 <head>
-<% if controller_name == "home" %>
-<% content_for :page_title, "#{@title || "Comprá local en Limpio"} | LimpioMarket" %>
-<% content_for :page_description, @product&.description.presence&.truncate(155) || "Descubrí productos y comercios de Limpio, Paraguay. Comprá en línea y retirá en el local." %>
-<% content_for :page_url, request.original_url %>
-<% end %>
 <title><%= content_for?(:page_title) ? yield(:page_title) : "LimpioMarket | Todo Limpio, en un solo lugar" %></title>
 <% if content_for?(:page_description) %><meta name="description" content="<%= yield(:page_description) %>"><% end %>
 <% if content_for?(:page_title) %><meta property="og:title" content="<%= yield(:page_title) %>"><% end %>
@@ -16,8 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>
-<%= stylesheet_link_tag "tailwind", "market", "workspace", "workspace-compact", "data-turbo-track": "reload" %>
-<%= stylesheet_link_tag "storefront" if controller_name == "home" %>
+<%= stylesheet_link_tag "tailwind", "market", "workspace", "workspace-compact", "cms-banners", "data-turbo-track": "reload" %>
 <%= javascript_importmap_tags %>
 </head>
 <body class="<%= 'workspace-page' if (controller_path.start_with?('admin/', 'seller/') && user_signed_in?) %>">
@@ -27,7 +21,7 @@
   <% if flash[:notice] || flash[:alert] %>
     <div class="workspace-flash <%= flash[:notice] || flash[:alert] == "Ya iniciaste sesión." ? "is-success" : "is-danger" %>" data-dismissible-notice role="status"><span><%= flash[:notice] || flash[:alert] %></span><button type="button" class="workspace-flash-dismiss" aria-label="Cerrar notificación" onclick="this.closest('[data-dismissible-notice]').remove()">×</button></div>
   <% end %>
-  <% if controller_name == "home" %><%= render layout: "home/frame" do %><%= yield %><% end %><% else %><%= yield %><% end %>
+  <%= yield %>
 <% end %>
 </body>
 </html>

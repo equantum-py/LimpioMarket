@@ -1,0 +1,25 @@
+<% image_ready = StorageReadiness.available? && (banner.desktop_image.attached? || banner.mobile_image.attached?) %>
+<article class="lm-commercial-banner <%= "lm-banner-with-image" if image_ready %>" aria-label="<%= banner.title %>">
+  <% if image_ready %>
+    <% if banner.button_url.present? %>
+      <%= link_to banner.button_url, class: "lm-banner-image-link", "aria-label": "Ver campaña: #{banner.title}" do %>
+        <picture>
+          <% if banner.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
+          <%= image_tag(banner.desktop_image.attached? ? banner.desktop_image : banner.mobile_image, alt: banner.title, loading: "lazy", decoding: "async") %>
+        </picture>
+      <% end %>
+    <% else %>
+      <picture>
+        <% if banner.mobile_image.attached? %><source media="(max-width: 640px)" srcset="<%= url_for(banner.mobile_image) %>"><% end %>
+        <%= image_tag(banner.desktop_image.attached? ? banner.desktop_image : banner.mobile_image, alt: banner.title, loading: "lazy", decoding: "async") %>
+      </picture>
+    <% end %>
+  <% end %>
+  <% if !image_ready || banner.description.present? || banner.button_label.present? %>
+    <div class="lm-commercial-banner-copy <%= "lm-banner-image-overlay" if image_ready %>">
+      <h3><%= banner.title %></h3>
+      <% if banner.description.present? %><p><%= banner.description %></p><% end %>
+      <% if banner.button_url.present? %><%= link_to banner.button_label.presence || "Ver más", banner.button_url, class: "primary" %><% end %>
+    </div>
+  <% end %>
+</article>

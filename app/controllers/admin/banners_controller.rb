@@ -23,6 +23,9 @@ module Admin
         @banner.errors.add(:base, "Imagen inválida: usá JPG, PNG o WebP de hasta 5 MB.")
         return render :new, status: :unprocessable_entity
       end
+      unless valid_library_assets?(@banner)
+        return render :new, status: :unprocessable_entity
+      end
       attach_library_assets(@banner)
       if @banner.save
         redirect_to admin_banners_path, notice: "Banner guardado.", status: :see_other
@@ -37,8 +40,12 @@ module Admin
         @banner.errors.add(:base, "Imagen inválida: usá JPG, PNG o WebP de hasta 5 MB.")
         return render :edit, status: :unprocessable_entity
       end
+      unless valid_library_assets?(@banner)
+        return render :edit, status: :unprocessable_entity
+      end
       attach_library_assets(@banner)
       if @banner.update(banner_params)
+        purge_removed_images(@banner)
         redirect_to admin_banners_path, notice: "Banner actualizado.", status: :see_other
       else
         render :edit, status: :unprocessable_entity
@@ -107,12 +114,37 @@ module Admin
       @banner = MarketplaceBanner.find(params[:id])
     end
 
+    def valid_library_assets?(banner)
+      uploads_present = [:desktop_image, :mobile_image].any? { |key| params.dig(:marketplace_banner, key).present? }
+      library_ids = [:desktop_asset_id, :mobile_asset_id].filter_map { |key| params[key].presence }
+      if (uploads_present || library_ids.any?) && !StorageReadiness.available?
+        banner.errors.add(:base, "El almacenamiento de imágenes no está disponible. No se guardaron archivos.")
+        return false
+      end
+      library_ids.each do |id|
+        asset = MediaAsset.find_by(id: id)
+        unless asset&.file&.attached?
+          banner.errors.add(:base, "La imagen de la biblioteca no está disponible.")
+          return false
+        end
+      end
+      true
+    end
+
     def attach_library_assets(banner)
       { desktop_asset_id: :desktop_image, mobile_asset_id: :mobile_image }.each do |param, attachment_name|
-        next if params[param].blank?
-        asset = MediaAsset.find(params[param])
-        next unless asset.file.attached? && Rails.configuration.active_storage.service != :disabled
-        banner.public_send(attachment_name).attach(asset.file.blob)
+        next if params[param].blank? || params.dig(:marketplace_banner, attachment_name).present?
+        asset = MediaAsset.find_by(id: params[param])
+        banner.public_send(attachment_name).attach(asset.file.blob) if asset&.file&.attached?
+      end
+    end
+
+    def purge_removed_images(banner)
+      [:desktop_image, :mobile_image].each do |name|
+        next unless params["remove_#{name}"] == "1"
+        next if params.dig(:marketplace_banner, name).present?
+        next if params["#{name.to_s.sub('_image', '')}_asset_id"].present?
+        banner.public_send(name).purge if banner.public_send(name).attached?
       end
     end
 

@@ -1,19 +1,8 @@
-<% if banners.to_a.any? %>
-<section class="slides" aria-label="<%= title.presence || 'Campañas' %>">
-  <% unless local_assigns[:lead] %><h2><%= title %></h2><% end %>
-  <% banners.each_with_index do |b,i| %>
-    <article class="lm-commercial-banner" <%= "hidden" if i.positive? %>>
-      <% if @media && (b.desktop_image.attached? || b.mobile_image.attached?) %>
-        <picture>
-          <% if b.mobile_image.attached? %><source media="(max-width:640px)" srcset="<%= url_for(b.mobile_image) %>"><% end %>
-          <%= image_tag (b.desktop_image.attached? ? b.desktop_image : b.mobile_image), alt: b.title, loading: i.zero? ? "eager" : "lazy" %>
-        </picture>
-      <% end %>
-      <div><h3><%= b.title %></h3><p><%= b.description %></p>
-        <%= link_to b.button_label.presence || "Ver más", b.button_url, class: "cta" if b.button_url.present? %>
-      </div>
-    </article>
-  <% end %>
-  <% if banners.size > 1 %><div class="controls"><button aria-label="Anterior">←</button><button>Pausar</button><button aria-label="Siguiente">→</button></div><% end %>
+<% if banners.any? %>
+<section class="section lm-banner-section" aria-label="<%= title %>">
+  <div class="section-head"><h2><%= title %></h2></div>
+  <div class="lm-banner-secondary">
+    <% banners.each do |banner| %><%= render "home/commercial_banner", banner: banner %><% end %>
+  </div>
 </section>
 <% end %>

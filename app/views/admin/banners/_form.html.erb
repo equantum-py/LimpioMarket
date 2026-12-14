@@ -1,27 +1,63 @@
-<section class="workspace-surface workspace-form-surface">
-  <%= form_with model: @banner, url: (@banner.persisted? ? admin_banner_path(@banner) : admin_banners_path), method: (@banner.persisted? ? :patch : :post) do |f| %>
-  <% if @banner.errors.any? %><p role="alert"><%= @banner.errors.full_messages.to_sentence %></p><% end %>
-  <p><%= f.label :title, "Título" %><%= f.text_field :title, required: true, maxlength: 150 %></p>
-  <p><%= f.label :description, "Descripción" %><%= f.text_area :description, maxlength: 700 %></p>
-  <p><%= f.label :placement, "Ubicación comercial" %><%= f.select :placement, MarketplaceBanner::PLACEMENTS.map { |p| [p.humanize, p] } %></p>
-  <p><%= f.label :category_id, "Categoría (para banners de categoría)" %><%= f.collection_select :category_id, Category.order(:name), :id, :name, include_blank: "Sin categoría" %></p>
-  <p><%= f.label :store_id, "Comercio (para banners de comercio)" %><%= f.collection_select :store_id, Store.approved.order(:name), :id, :name, include_blank: "Sin comercio" %></p>
-  <% if Rails.configuration.active_storage.service != :disabled && MediaAsset.exists? %>
-    <p><%= label_tag :desktop_asset_id, "Reutilizar imagen de escritorio" %>
-       <%= select_tag :desktop_asset_id, options_from_collection_for_select(MediaAsset.order(:name), :id, :name), include_blank: "Sin cambios" %></p>
-    <p><%= label_tag :mobile_asset_id, "Reutilizar imagen móvil" %>
-       <%= select_tag :mobile_asset_id, options_from_collection_for_select(MediaAsset.order(:name), :id, :name), include_blank: "Sin cambios" %></p>
-  <% end %>
-  <p><%= f.label :button_label, "Texto del botón" %><%= f.text_field :button_label, maxlength: 50 %></p>
-  <p><%= f.label :button_url, "Enlace interno" %><%= f.text_field :button_url, placeholder: "/?category=1#productos" %></p>
-  <p><%= f.label :position, "Orden" %><%= f.number_field :position, min: 0 %></p>
-  <p><%= f.label :starts_at, "Publicar a partir de" %><%= f.datetime_local_field :starts_at %></p>
-  <p><%= f.label :ends_at, "Finalizar publicación" %><%= f.datetime_local_field :ends_at %></p>
-  <% if Rails.configuration.active_storage.service != :disabled %>
-    <p><%= f.label :desktop_image, "Imagen para escritorio" %><%= f.file_field :desktop_image, accept: "image/png,image/jpeg,image/webp" %></p>
-    <p><%= f.label :mobile_image, "Imagen para móviles" %><%= f.file_field :mobile_image, accept: "image/png,image/jpeg,image/webp" %></p>
-  <% else %><p class="workspace-description">Almacenamiento de imágenes pendiente de configuración en producción.</p><% end %>
-  <p><%= f.check_box :published %><%= f.label :published, "Publicado (respetando la programación)" %></p>
-  <%= f.submit "Guardar banner" %>
+<section class="workspace-surface lm-banner-editor" data-banner-editor>
+  <%= form_with model: @banner, url: (@banner.persisted? ? admin_banner_path(@banner) : admin_banners_path), method: (@banner.persisted? ? :patch : :post), html: {multipart: true} do |f| %>
+    <% if @banner.errors.any? %>
+      <div class="lm-banner-errors" role="alert"><strong>Revisá los datos de la campaña.</strong><p><%= @banner.errors.full_messages.to_sentence %></p></div>
+    <% end %>
+    <div class="lm-banner-editor-top">
+      <div><span class="workspace-eyebrow">CAMPAÑA COMERCIAL</span><h2>Contenido del banner</h2><p class="workspace-description">Cargá una imagen para escritorio y otra para celular. El texto es opcional.</p></div>
+      <div class="lm-banner-editor-actions"><%= link_to "Cancelar", admin_banners_path, class: "workspace-button" %><%= f.submit "Guardar campaña", class: "workspace-button primary" %></div>
+    </div>
+    <div class="lm-banner-main-fields">
+      <div class="lm-banner-field"><%= f.label :title, "Nombre interno de la campaña" %><%= f.text_field :title, required: true, maxlength: 150, placeholder: "Ej.: Ofertas de verano", autocomplete: "off" %><small>Identificá la campaña en el panel administrativo.</small></div>
+      <div class="lm-banner-field"><%= f.label :placement, "Ubicación comercial" %><%= f.select :placement, MarketplaceBanner::PLACEMENTS.map { |p| [({"home_carousel"=>"Carrusel principal","home_secondary"=>"Banners secundarios","category"=>"Por categoría","store"=>"Comercio destacado","campaign"=>"Campaña comercial"}[p] || p.humanize),p] }, {}, data: {banner_placement: true} %></div>
+    </div>
+    <% unless StorageReadiness.available? %><div class="lm-banner-storage-warning" role="status"><strong>Almacenamiento no disponible</strong><span>Podés preparar la campaña, pero las imágenes requieren la conexión S3 persistente de producción. No se guardarán archivos en el servidor.</span></div><% end %>
+    <div class="lm-banner-upload-grid">
+      <% { desktop_image: ["Imagen Desktop", "1920 × 600 px", "desktop"], mobile_image: ["Imagen Mobile", "768 × 900 px", "mobile"] }.each do |field, info| %>
+        <% title, dimensions, type = info %>
+        <% file = @banner.public_send(field) %>
+        <div class="lm-banner-upload-card" data-banner-image-card="<%= type %>">
+          <div class="lm-banner-upload-head"><div><strong><%= title %></strong><small data-banner-size-hint="<%= type %>"><%= dimensions %> recomendado</small></div><span class="lm-banner-upload-format">JPG · PNG · WebP · 5 MB</span></div>
+          <label class="lm-banner-dropzone" for="marketplace_banner_<%= field %>" data-banner-dropzone="<%= type %>" tabindex="0">
+            <span class="lm-banner-dropicon" aria-hidden="true">↑</span>
+            <span class="lm-banner-drop-title">Arrastrá una imagen o hacé clic para seleccionar</span>
+            <span class="lm-banner-drop-subtitle">Se mostrará una vista previa antes de guardar.</span>
+            <span class="lm-banner-drop-preview" data-banner-preview="<%= type %>">
+              <% if file.attached? && StorageReadiness.available? %>
+                <%= image_tag file, alt: "#{title} actual", loading: "lazy" %>
+              <% end %>
+            </span>
+          </label>
+          <%= f.file_field field, accept: "image/jpeg,image/png,image/webp", class: "lm-banner-file-input", disabled: !StorageReadiness.available?, data: {banner_file: type} %>
+          <div class="lm-banner-upload-foot"><span data-banner-file-details="<%= type %>" class="workspace-description"><%= file.attached? ? file.filename.to_s : "Sin imagen seleccionada" %></span><label class="lm-banner-remove-label"><%= check_box_tag "remove_#{field}", "1", false, data: {banner_remove: type} %> Quitar imagen actual</label></div>
+          <% if StorageReadiness.available? && MediaAsset.exists? %>
+            <div class="lm-banner-library"><%= label_tag "#{type}_asset_id", "O reutilizar de la biblioteca" %><select name="<%= type %>_asset_id" id="<%= type %>_asset_id" data-banner-asset="<%= type %>">
+                <option value="">No seleccionar</option>
+                <% MediaAsset.with_attached_file.order(:name).limit(150).each do |asset| %>
+                  <% if asset.file.attached? %><option value="<%= asset.id %>" data-preview="<%= url_for(asset.file) %>"><%= asset.name %></option><% end %>
+                <% end %>
+              </select></div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <div class="lm-banner-settings">
+      <div class="lm-banner-field"><%= f.label :button_url, "Enlace de destino" %><%= f.text_field :button_url, placeholder: "/#productos o /paginas/como-comprar", maxlength: 600 %><small>Opcional. Al configurarlo, toda la imagen será clicable.</small></div>
+      <div class="lm-banner-field lm-banner-publication"><span class="lm-banner-field-label">Publicación</span><label class="lm-banner-switch"><%= f.check_box :published %><span>Publicar campaña</span></label><small>También se respetarán las fechas programadas.</small></div>
+    </div>
+    <details class="lm-banner-advanced">
+      <summary>Configuración avanzada <span>Textos, fechas y asociaciones</span></summary>
+      <div class="lm-banner-advanced-fields">
+        <p class="workspace-description">Cuando el diseño ya contiene textos, dejá estos campos en blanco.</p>
+        <div class="lm-banner-field"><%= f.label :description, "Descripción visible (opcional)" %><%= f.text_area :description, maxlength: 700, rows: 3 %></div>
+        <div class="lm-banner-field"><%= f.label :button_label, "Texto del botón (opcional)" %><%= f.text_field :button_label, maxlength: 50 %></div>
+        <div class="lm-banner-field" data-banner-only-placement="category"><%= f.label :category_id, "Categoría asociada" %><%= f.collection_select :category_id, Category.order(:name), :id, :name, include_blank: "Elegí una categoría" %></div>
+        <div class="lm-banner-field" data-banner-only-placement="store"><%= f.label :store_id, "Comercio asociado" %><%= f.collection_select :store_id, Store.approved.order(:name), :id, :name, include_blank: "Elegí un comercio" %></div>
+        <div class="lm-banner-field"><%= f.label :starts_at, "Fecha y hora de inicio" %><%= f.datetime_local_field :starts_at %></div>
+        <div class="lm-banner-field"><%= f.label :ends_at, "Fecha y hora de finalización" %><%= f.datetime_local_field :ends_at %></div>
+        <div class="lm-banner-field"><%= f.label :position, "Orden dentro de la ubicación" %><%= f.number_field :position, min: 0 %></div>
+      </div>
+    </details>
+    <div class="lm-banner-editor-bottom"><span class="workspace-description">Los cambios se guardan solo al pulsar Guardar campaña.</span><%= f.submit "Guardar campaña", class: "workspace-button primary" %></div>
   <% end %>
 </section>

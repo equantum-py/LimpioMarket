@@ -1,0 +1,77 @@
+
+/* Gestor visual de campañas — Bloque 3.6 */
+.lm-banner-manager,.lm-banner-manager *,.lm-banner-editor,.lm-banner-editor *{min-width:0}
+.lm-banner-editor{padding:20px}
+.lm-banner-editor form{display:grid;gap:18px}
+.lm-banner-editor-top,.lm-banner-editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.lm-banner-editor-top h2{margin:2px 0 5px;font-size:18px!important}
+.lm-banner-editor-actions,.lm-banner-editor-bottom{display:flex;align-items:center;gap:10px}
+.lm-banner-main-fields{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.lm-banner-field{display:grid;gap:6px;align-content:start}
+.lm-banner-field label,.lm-banner-field-label{font-size:12px;font-weight:700;color:#33463a}
+.lm-banner-field small,.lm-banner-upload-head small{font-size:11px;color:#69766c;line-height:1.4}
+.lm-banner-upload-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.lm-banner-upload-card{border:1px solid #dce4dd;background:#fff;border-radius:12px;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:9px}
+.lm-banner-upload-head,.lm-banner-upload-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lm-banner-upload-head strong{display:block;font-size:13px;color:#233d2c}
+.lm-banner-upload-head small{display:block;margin-top:3px}
+.lm-banner-upload-format{font-size:10px;color:#718275;text-align:right}
+.lm-banner-dropzone{border:2px dashed #cfded1;background:#f5f9f6;border-radius:10px;min-height:200px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer;overflow:hidden;transition:background .15s,border-color .15s}
+.lm-banner-dropzone:hover,.lm-banner-dropzone.is-dragover{background:#eaf4ed;border-color:#28543a}
+.lm-banner-dropicon{display:grid;place-items:center;width:34px;height:34px;border:1px solid #b9d0c0;border-radius:9px;color:#28543a;font-size:20px;line-height:1}
+.lm-banner-drop-title{font-size:12px;font-weight:650;color:#315d41}
+.lm-banner-drop-subtitle{font-size:10px;color:#66786b}
+.lm-banner-drop-preview:not(:empty){display:block;width:100%;margin-top:5px}
+.lm-banner-drop-preview img{display:block;max-height:225px;width:100%;object-fit:contain;background:#f1f4f1;border-radius:7px}
+.lm-banner-file-input{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0;pointer-events:none}
+.lm-banner-upload-foot{align-items:start;flex-wrap:wrap}
+.lm-banner-upload-foot>.workspace-description{font-size:11px;overflow-wrap:anywhere}
+.lm-banner-remove-label{display:flex;align-items:center;gap:5px;font-size:11px!important;color:#9b2327!important;white-space:nowrap;cursor:pointer}
+.lm-banner-remove-label input{accent-color:#b71920}
+.lm-banner-library{display:grid;gap:5px;padding-top:8px;border-top:1px solid #e7ece7}
+.lm-banner-library label{font-size:11px;font-weight:650;color:#43614d}
+.lm-banner-settings{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+.lm-banner-publication{padding:9px 12px;border:1px solid #e3eae4;border-radius:9px}
+.lm-banner-switch{display:flex;align-items:center;gap:8px;font-size:13px!important;cursor:pointer}
+.lm-banner-switch input{accent-color:#28543a}
+.lm-banner-advanced{border-top:1px solid #e0e7e1;padding-top:12px}
+.lm-banner-advanced summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;font-size:13px;color:#2a5137}
+.lm-banner-advanced summary span{font-size:11px;color:#778578;font-weight:400}
+.lm-banner-advanced-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:14px}
+.lm-banner-advanced-fields>.workspace-description{grid-column:1/-1;margin:0}
+.lm-banner-advanced-fields [hidden]{display:none!important}
+.lm-banner-editor-bottom{border-top:1px solid #e5eae6;padding-top:14px}
+.lm-banner-storage-warning{display:grid;gap:4px;padding:10px 14px;background:#fcf6e9;border:1px solid #e7d3a9;border-radius:8px;font-size:12px}
+.lm-banner-storage-warning strong{color:#885e16}
+.lm-banner-storage-warning span{color:#68532d}
+.lm-banner-errors{background:#fff3f2;padding:12px;border-radius:9px;border:1px solid #f2c2bc;color:#9d2222}
+.lm-banner-errors p{margin:5px 0 0}
+.lm-banner-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.lm-banner-filter{max-width:240px;flex:0 1 240px;margin:0}
+.lm-banner-list-toolbar>p{font-size:11px;color:#78877b;margin:0}
+.lm-banner-campaign-list{display:grid;gap:9px}
+.lm-banner-campaign{display:grid;grid-template-columns:18px 170px minmax(120px,1fr) auto minmax(235px,auto);gap:13px;align-items:center;min-height:106px;background:#fff;border:1px solid #dfe6e0;border-radius:11px;padding:10px 12px}
+.lm-banner-campaign.is-dragging{opacity:.6;border:1px dashed #28543a}
+.lm-banner-drag{font-size:24px;color:#a4afa6;cursor:grab}
+.lm-banner-thumbnails{display:flex;align-items:center;gap:7px}
+.lm-banner-thumb{height:74px;background:#eff4ef;border:1px solid #e0e8df;border-radius:6px;display:grid;place-items:center;overflow:hidden}
+.lm-banner-thumb-desktop{width:120px}.lm-banner-thumb-mobile{width:42px}
+.lm-banner-thumb img{width:100%;height:100%;object-fit:contain}
+.lm-banner-thumb span{font-size:9px;color:#708775}
+.lm-banner-campaign-info h2{margin:0 0 4px!important;font-size:13px!important;font-weight:750}
+.lm-banner-campaign-info small{display:block;margin-top:5px;color:#758077;font-size:10px}
+.lm-banner-placement{font-size:11px;color:#42664b}
+.lm-banner-campaign-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px 8px}
+.lm-banner-campaign-actions>*{font-size:11px!important;margin:0!important}
+.lm-banner-campaign-actions button,.lm-banner-campaign-actions a{background:transparent!important;color:#365d42!important;border:0!important;padding:6px 5px!important;min-height:30px!important;font-weight:650!important;cursor:pointer}
+.lm-banner-campaign-actions .lm-banner-edit-link{color:#b71920!important}
+.lm-banner-campaign-actions .lm-banner-delete{color:#a93134!important}
+.lm-banner-list-empty{padding:40px;text-align:center}
+.lm-banner-preview-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:18px}
+.lm-banner-preview-grid h3{font-size:13px;margin:0 0 8px}
+.lm-banner-preview-frame{background:#f2f5f2;border:1px solid #e3e8e3;border-radius:10px;display:grid;place-items:center;min-height:180px;overflow:hidden;color:#7b887e;font-size:12px}
+.lm-banner-preview-frame img{max-height:450px;width:100%;height:auto;object-fit:contain}
+.lm-banner-show-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+@media(max-width:1200px){.lm-banner-campaign{grid-template-columns:15px 165px minmax(120px,1fr) auto}.lm-banner-campaign-actions{grid-column:3/-1;justify-content:flex-start}}
+@media(max-width:760px){.lm-banner-editor{padding:12px}.lm-banner-main-fields,.lm-banner-upload-grid,.lm-banner-settings,.lm-banner-advanced-fields,.lm-banner-preview-grid{grid-template-columns:1fr}.lm-banner-dropzone{min-height:165px}.lm-banner-list-toolbar{align-items:stretch;flex-wrap:wrap}.lm-banner-campaign{grid-template-columns:14px 145px minmax(0,1fr);gap:10px}.lm-banner-campaign-status{grid-column:3;grid-row:2}.lm-banner-campaign-actions{grid-column:2/-1;grid-row:3;justify-content:flex-start}.lm-banner-thumb-desktop{width:103px}.lm-banner-thumb-mobile{width:34px}.lm-banner-thumb{height:68px}.lm-banner-editor-bottom{align-items:flex-start}.lm-banner-upload-format{font-size:9px}}
+@media(max-width:430px){.lm-banner-campaign{grid-template-columns:13px 115px minmax(0,1fr);padding:9px 7px}.lm-banner-thumb-desktop{width:80px}.lm-banner-thumb-mobile{width:28px}.lm-banner-thumb{height:56px}.lm-banner-campaign-info h2{font-size:12px!important}.lm-banner-upload-head{align-items:start}.lm-banner-upload-format{max-width:100px}.lm-banner-editor-actions{width:100%;justify-content:space-between}.lm-banner-dropzone{padding:12px}.lm-banner-campaign-actions{gap:2px 5px}.lm-banner-campaign-actions button,.lm-banner-campaign-actions a{padding:5px 3px!important}}

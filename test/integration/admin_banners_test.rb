@@ -61,4 +61,63 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal 0, MarketplaceBanner.count
   end
+
+
+  test "visual editor exposes independent responsive image upload zones" do
+    sign_in @admin
+    get new_admin_banner_path
+    assert_response :success
+    assert_select '[data-banner-editor]', 1
+    assert_select '[data-banner-file="desktop"]', 1
+    assert_select '[data-banner-file="mobile"]', 1
+    assert_select 'details.lm-banner-advanced', 1
+    assert_select 'input[name="marketplace_banner[title]"]', 1
+    assert_select 'input[name="marketplace_banner[button_url]"]', 1
+  end
+
+  test "real uploaded desktop and mobile images survive reload and render as responsive clickable campaign" do
+    sign_in @admin
+    upload = lambda do |name|
+      data = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO8foqkAAAAASUVORK5CYII=")
+      Rack::Test::UploadedFile.new(StringIO.new(data), "image/png", original_filename: name)
+    end
+    post admin_banners_path, params: {marketplace_banner: {
+      title: "Campaña visual", placement: "home_carousel", published: "1",
+      button_url: "/#productos", desktop_image: upload.call("desktop.png"),
+      mobile_image: upload.call("mobile.png")
+    }}
+    assert_response :see_other
+    banner = MarketplaceBanner.find_by!(title: "Campaña visual")
+    assert banner.reload.desktop_image.attached?
+    assert banner.reload.mobile_image.attached?
+    get root_path
+    assert_response :success
+    assert_select ".lm-commercial-banner.lm-banner-with-image picture", minimum: 1
+    assert_select "source[media='(max-width: 640px)']", minimum: 1
+    assert_select "a.lm-banner-image-link[href='/#productos']", minimum: 1
+    assert_select ".lm-commercial-banner.lm-banner-with-image .lm-commercial-banner-copy", count: 0
+
+    patch admin_banner_path(banner), params: {marketplace_banner: {
+      desktop_image: upload.call("desktop-nuevo.png"),
+      mobile_image: upload.call("mobile-nuevo.png")
+    }}
+    assert_response :see_other
+    banner.reload
+    assert_equal "desktop-nuevo.png", banner.desktop_image.filename.to_s
+    assert_equal "mobile-nuevo.png", banner.mobile_image.filename.to_s
+    patch admin_banner_path(banner), params: {marketplace_banner: {published: "0"}, remove_mobile_image: "1"}
+    assert_response :see_other
+    assert_not banner.reload.mobile_image.attached?
+    assert banner.desktop_image.attached?
+  end
+
+  test "banner upload rejects malformed images and external links" do
+    sign_in @admin
+    bad = Rack::Test::UploadedFile.new(StringIO.new("not a real PNG"), "image/png", original_filename: "bad.png")
+    post admin_banners_path, params: {marketplace_banner: {title: "Mal", placement: "home_carousel", desktop_image: bad}}
+    assert_response :unprocessable_entity
+    assert_not MarketplaceBanner.exists?(title: "Mal")
+    post admin_banners_path, params: {marketplace_banner: {title: "Mal URL", button_url: "//external.example"}}
+    assert_response :unprocessable_entity
+  end
 end

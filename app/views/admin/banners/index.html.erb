@@ -1,20 +1,41 @@
 <% content_for :workspace_title, "Banners" %>
-<main class="admin-content">
-  <div class="workspace-section-head"><div><h1>Banners comerciales</h1><p class="workspace-description">Publicá campañas y gestioná sus ubicaciones, orden y vigencia.</p></div><%= link_to "+ Nuevo banner", new_admin_banner_path, class: "workspace-button primary" %></div>
-  <%= form_with url: admin_banners_path, method: :get, class: "workspace-filters" do |f| %><p><%= f.label :placement, "Ubicación" %><%= f.select :placement, [["Todas", ""]] + MarketplaceBanner::PLACEMENTS.map { |k| [k.humanize, k] }, selected: params[:placement] %></p><%= f.submit "Filtrar" %><%= link_to "Limpiar", admin_banners_path, class: "workspace-button" %><% end %>
-  <section class="workspace-surface" style="padding:0">
-    <% if @banners.empty? %><div class="workspace-empty"><strong>Sin banners</strong>Creá tu primera campaña desde el botón superior.</div><% else %>
-      <div class="workspace-table-shell"><table><thead><tr><th>Banner</th><th>Ubicación</th><th>Vigencia</th><th>Orden</th><th>Acciones</th></tr></thead><tbody data-sortable-cms data-sort-url="<%= reorder_admin_banners_path %>">
-      <% @banners.each do |banner| %><tr data-sort-id="<%= banner.id %>" data-sort-group="<%= banner.placement %>" draggable="true" aria-label="Arrastrar banner para ordenar">
-        <td><strong><%= banner.title %></strong></td><td><%= banner.placement.humanize %></td>
-        <td><%= admin_status(banner.lifecycle) %></td><td><%= banner.position %></td>
-        <td><div class="workspace-actions"><%= link_to "Editar", edit_admin_banner_path(banner) %><%= link_to "Vista previa", admin_banner_path(banner) %>
-          <%= button_to "Duplicar", duplicate_admin_banner_path(banner), method: :post %>
-          <%= button_to "Subir", move_admin_banner_path(banner, direction: "up"), method: :patch %>
-          <%= button_to "Bajar", move_admin_banner_path(banner, direction: "down"), method: :patch %>
-          <%= button_to "Eliminar", admin_banner_path(banner), method: :delete, form: { data: { turbo_confirm: "¿Eliminar este banner?" } } %>
-        </div></td>
-      </tr><% end %></tbody></table></div>
+<main class="admin-content lm-banner-manager">
+  <div class="workspace-section-head"><div><span class="workspace-eyebrow">CONTENIDO / CAMPAÑAS</span><h1>Gestor de banners</h1><p class="workspace-description">Campañas comerciales con vistas para escritorio y celular.</p></div><%= link_to "Crear campaña", new_admin_banner_path, class: "workspace-button primary" %></div>
+  <div class="lm-banner-list-toolbar">
+    <%= form_with url: admin_banners_path, method: :get, class: "lm-banner-filter" do |f| %>
+      <%= f.label :placement, "Ubicación", class: "sr-only" %>
+      <%= f.select :placement, [["Todas las ubicaciones", ""]] + MarketplaceBanner::PLACEMENTS.map { |k| [({"home_carousel"=>"Carrusel principal","home_secondary"=>"Banners secundarios","category"=>"Por categoría","store"=>"Comercio destacado","campaign"=>"Campaña comercial"}[k] || k.humanize),k] }, selected: params[:placement], onchange: "this.form.requestSubmit()" %>
     <% end %>
-  </section>
+    <p>Arrastrá campañas de una misma ubicación para cambiar el orden.</p>
+  </div>
+  <% if @banners.empty? %>
+    <section class="workspace-surface workspace-empty lm-banner-list-empty"><strong>Todavía no hay campañas</strong><p>Creá el primer banner para empezar a mostrar contenido comercial.</p><%= link_to "Crear banner", new_admin_banner_path, class: "workspace-button primary" %></section>
+  <% else %>
+    <section class="lm-banner-campaign-list" data-sortable-cms data-sort-url="<%= reorder_admin_banners_path %>">
+      <% @banners.each do |banner| %>
+        <article class="lm-banner-campaign" data-sort-id="<%= banner.id %>" data-sort-group="<%= banner.placement %>" draggable="true">
+          <div class="lm-banner-drag" title="Arrastrar para ordenar" aria-hidden="true">⋮⋮</div>
+          <div class="lm-banner-thumbnails">
+            <div class="lm-banner-thumb lm-banner-thumb-desktop">
+              <% if StorageReadiness.available? && banner.desktop_image.attached? %><%= image_tag banner.desktop_image, alt: "Vista Desktop de #{banner.title}", loading: "lazy" %><% else %><span>Desktop</span><% end %>
+            </div>
+            <div class="lm-banner-thumb lm-banner-thumb-mobile">
+              <% if StorageReadiness.available? && banner.mobile_image.attached? %><%= image_tag banner.mobile_image, alt: "Vista Mobile de #{banner.title}", loading: "lazy" %><% else %><span>Mobile</span><% end %>
+            </div>
+          </div>
+          <div class="lm-banner-campaign-info"><h2><%= banner.title %></h2><span class="lm-banner-placement"><%= {"home_carousel"=>"Carrusel principal","home_secondary"=>"Banner secundario","category"=>"Por categoría","store"=>"Por comercio","campaign"=>"Campaña comercial"}[banner.placement] %></span>
+            <small><% if banner.starts_at || banner.ends_at %><%= banner.starts_at ? l(banner.starts_at, format: :short) : "Desde ahora" %> — <%= banner.ends_at ? l(banner.ends_at, format: :short) : "Sin vencimiento" %><% else %>Sin programación<% end %></small>
+          </div>
+          <div class="lm-banner-campaign-status"><%= admin_status(banner.lifecycle) %></div>
+          <div class="lm-banner-campaign-actions">
+            <%= link_to "Editar", edit_admin_banner_path(banner), class: "lm-banner-edit-link" %>
+            <%= button_to(banner.published? ? "Despublicar" : "Publicar", admin_banner_path(banner), method: :patch, params: {marketplace_banner: {published: banner.published? ? "0" : "1"}}, form: {data: {turbo_confirm: banner.published? ? "¿Despublicar esta campaña?" : nil}}) %>
+            <%= button_to "Duplicar", duplicate_admin_banner_path(banner), method: :post %>
+            <%= link_to "Vista previa", admin_banner_path(banner) %>
+            <%= button_to "Eliminar", admin_banner_path(banner), method: :delete, form: {data: {turbo_confirm: "¿Eliminar definitivamente este banner?"}}, class: "lm-banner-delete" %>
+          </div>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
 </main>

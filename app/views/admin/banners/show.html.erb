@@ -1,7 +1,17 @@
 <% content_for :workspace_title, "Vista previa" %>
-<main class="admin-content"><div class="workspace-section-head"><div><h1>Vista previa del banner</h1><p class="workspace-description">Esta vista no publica el contenido.</p></div><%= link_to "Editar", edit_admin_banner_path(@banner), class: "workspace-button" %></div>
-<section class="workspace-surface"><h2><%= @banner.title %></h2><p><%= @banner.description %></p>
-  <p><%= admin_status(@banner.lifecycle) %></p>
-  <% if @banner.desktop_image.attached? && Rails.configuration.active_storage.service != :disabled %><%= image_tag @banner.desktop_image, style: "max-width:100%;height:auto", alt: @banner.title %><% end %>
-  <% if @banner.button_url.present? %><p><%= link_to @banner.button_label.presence || "Ver", @banner.button_url, class: "workspace-button" %></p><% end %>
-</section></main>
+<main class="admin-content lm-banner-manager">
+  <div class="workspace-section-head"><div><h1>Vista previa</h1><p class="workspace-description">No publica ni modifica la campaña.</p></div><%= link_to "Editar campaña", edit_admin_banner_path(@banner), class: "workspace-button primary" %></div>
+  <section class="workspace-surface lm-banner-show">
+    <div class="lm-banner-show-meta"><h2><%= @banner.title %></h2><%= admin_status(@banner.lifecycle) %></div>
+    <div class="lm-banner-preview-grid">
+      <% { desktop_image: "Desktop", mobile_image: "Mobile" }.each do |key, label| %>
+        <div><h3><%= label %></h3><div class="lm-banner-preview-frame <%= key %>">
+          <% image = @banner.public_send(key) %>
+          <% if StorageReadiness.available? && image.attached? %><%= image_tag image, alt: "#{label} de #{@banner.title}" %><% else %><span>Sin imagen <%= label %></span><% end %>
+        </div></div>
+      <% end %>
+    </div>
+    <% if @banner.description.present? %><p><%= @banner.description %></p><% end %>
+    <% if @banner.button_url.present? %><p>Enlace: <%= link_to @banner.button_url, @banner.button_url %></p><% end %>
+  </section>
+</main>
