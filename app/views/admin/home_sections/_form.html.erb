@@ -1,0 +1,11 @@
+<section class="workspace-surface workspace-form-surface">
+<%= form_with model: @section, url: (@section.persisted? ? admin_home_section_path(@section) : admin_home_sections_path), method: (@section.persisted? ? :patch : :post) do |f| %>
+<% if @section.errors.any? %><p role="alert"><%= @section.errors.full_messages.to_sentence %></p><% end %>
+<p><%= f.label :kind, "Tipo de sección" %><%= f.select :kind, HomeSection::KINDS.map { |k| [k.humanize, k] } %></p>
+<p><%= f.label :title, "Título" %><%= f.text_field :title, maxlength: 140 %></p>
+<p><%= f.label :description, "Descripción" %><%= f.text_area :description, maxlength: 700 %></p>
+<p><%= f.label :position, "Orden" %><%= f.number_field :position, min: 0 %></p>
+<p><%= f.label :item_limit, "Cantidad máxima" %><%= f.number_field :item_limit, min: 1, max: 24 %></p>
+<p><%= label_tag "home_section_selected_ids", "IDs seleccionados (productos, categorías o comercios según el bloque, separados por comas)" %><%= text_field_tag "home_section[selected_ids]", @section.selected_ids.join(", "), id: "home_section_selected_ids", placeholder: "Ejemplo: 12, 15, 27" %></p>
+<p><%= f.check_box :published %><%= f.label :published, "Publicar esta sección" %></p><%= f.submit "Guardar" %>
+<% end %></section>

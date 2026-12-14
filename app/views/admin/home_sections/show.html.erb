@@ -1,0 +1,1 @@
+<% content_for :workspace_title, "Previsualización" %><main class="admin-content"><div class="workspace-section-head"><h1>Vista previa: <%= @section.title %></h1><%= link_to "Editar", edit_admin_home_section_path(@section), class: "workspace-button" %></div><section class="workspace-surface"><%= render "home/dynamic_section", section: @section %></section></main>
