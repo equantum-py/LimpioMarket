@@ -19,7 +19,7 @@ class PreviewCatalog
   ].freeze
 
   DEMO_SUBCATEGORIES = {
-    "Supermercado" => %w[Despensa Carnes Bebidas Lácteos Congelados],
+    "Supermercado" => ["Despensa", "Carnes", "Frutas y verduras", "Bebidas", "Lácteos", "Congelados"],
     "Tecnología" => ["Celulares", "Informática", "Audio", "Accesorios", "Televisores"],
     "Electrodomésticos" => ["Heladeras", "Lavarropas", "Cocinas", "Climatización", "Pequeños electrodomésticos"],
     "Hogar y muebles" => ["Dormitorio", "Sala", "Cocina", "Decoración", "Jardín"],
@@ -35,6 +35,30 @@ class PreviewCatalog
 
   def self.subcategories(category)
     DEMO_SUBCATEGORIES.fetch(category, [])
+  end
+
+  # Used only for browsing fictional examples. Never queries real inventory.
+  SUBCATEGORY_KEYWORDS = {
+    "Celulares" => %w[smartphone], "Informática" => %w[teclado mouse],
+    "Audio" => %w[auriculares parlante], "Accesorios" => %w[cargador correa soporte],
+    "Pequeños electrodomésticos" => %w[licuadora cafetera freidora horno],
+    "Climatización" => %w[ventilador], "Dormitorio" => %w[sábanas almohada],
+    "Sala" => %w[mesa], "Cocina" => %w[organizador], "Mujer" => %w[camisa remera],
+    "Hombre" => %w[jeans camisa], "Calzados" => %w[zapatillas],
+    "Despensa" => %w[arroz yerba azúcar aceite], "Lácteos" => %w[leche],
+    "Comidas" => %w[hamburguesa pizza empanadas sándwich],
+    "Cabello" => %w[shampoo secador], "Cuidado facial" => %w[crema solar],
+    "Herramientas" => %w[taladro destornilladores herramientas],
+    "Alimentos" => %w[alimento perros], "Fútbol" => %w[pelota],
+    "Fitness" => %w[mancuernas colchoneta], "Cuadernos" => %w[cuaderno agenda],
+    "Útiles" => %w[bolígrafos resaltadores]
+  }.freeze
+
+  def self.filter_subcategory(products, name)
+    tokens = SUBCATEGORY_KEYWORDS[name.to_s]
+    return nil unless tokens
+    matched = products.select { |item| tokens.any? { |term| item[:name].downcase.include?(term) } }
+    matched.presence
   end
 
   STORES = [
