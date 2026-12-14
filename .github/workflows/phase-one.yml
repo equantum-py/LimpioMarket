@@ -68,9 +68,9 @@ jobs:
             abort "P0 SAFETY: wrong schema; migration cancelled" unless c.select_value("SELECT current_schema()") == "market"
             abort "P0 SAFETY: missing original tables" unless %w[users stores categories products].all? { |t| c.data_source_exists?(t) }
             fingerprint = c.select_value(<<~SQL)
-              SELECT md5(string_agg(c.oid::text || ''' : ''' || c.relfilenode::text, ''', ''' ORDER BY c.relname, c.oid))
+              SELECT md5(string_agg(c.oid::text || $:$ || c.relfilenode::text, $,$ ORDER BY c.relname, c.oid))
               FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE n.nspname = '''market''' AND c.relkind IN ('''r''','''p''')
+              WHERE n.nspname = $market$ AND c.relkind IN ($r$,$p$)
             SQL
             abort "P0 SAFETY: wrong PostgreSQL database fingerprint; migration cancelled" unless fingerprint == "680171113881e41d4ec97a37f7e7be92"
             puts "P0: existing production database identity verified."
