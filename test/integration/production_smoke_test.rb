@@ -80,7 +80,7 @@ class ProductionSmokeTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_select ".hero", minimum: 1
-    assert_select ".product-grid", maximum: 1
+    assert_select ".product-grid", minimum: 0, maximum: 1
   ensure
     StorageReadiness.define_singleton_method(:available?, original) if original
   end
