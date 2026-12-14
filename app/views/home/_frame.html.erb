@@ -25,8 +25,9 @@
           <% end %>
         </div>
       </details>
-      <a href="/favoritos" aria-label="Favoritos"><%= shop_icon(:heart) %><sup><%= @saved.size %></sup></a>
-      <a href="/carrito" aria-label="Carrito"><%= shop_icon(:bag) %><sup><%= @bag.values.sum %></sup></a>
+      <%= link_to favorites_path, class: "lm-header-action" do %><%= shop_icon(:heart) %><span>Favoritos</span><% unless @preopening %><sup><%= @saved.size %></sup><% end %><% end %>
+      <%= link_to cart_path, class: "lm-header-action" do %><%= shop_icon(:bag) %><span>Mi carrito</span><% unless @preopening %><sup><%= @bag.values.sum %></sup><% end %><% end %>
+      <% unless user_signed_in? %><%= link_to "Acceder", new_user_session_path, class: "lm-header-signin" %><% end %>
     </div>
     <nav class="bounds row desk">
       <details><summary><%= shop_icon(:grid) %> Categorías ⌄</summary><div class="fly">
@@ -38,6 +39,7 @@
       <%= link_to "Quiero vender →", root_path(anchor: "vender") %>
     </nav>
   </header>
+  <%= render "home/category_drawer" %>
   <main class="bounds">
     <% if @title %><nav class="crumb"><a href="/">Inicio</a> / <%= link_to "Catálogo", catalog_path %> / <%= @title %></nav><% end %>
     <%= yield %>
