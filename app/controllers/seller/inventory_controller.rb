@@ -13,6 +13,9 @@ module Seller
       elsif params[:filter] == "empty"
         @variants = @variants.where(stock: 0)
       end
+      @total_variants = @variants.count
+      @page = [[params[:page].to_i, 1].max, 100000].min
+      @variants = @variants.limit(25).offset((@page - 1) * 25)
     end
 
     def update

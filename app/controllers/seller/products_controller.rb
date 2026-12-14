@@ -7,6 +7,9 @@ module Seller
 
     def index
       @products = Product.where(store_id: stores.select(:id)).includes(:store, :product_variants).order(:name)
+      @total_products = @products.count
+      @page = [[params[:page].to_i, 1].max, 100000].min
+      @products = @products.limit(25).offset((@page - 1) * 25)
       @stores = stores
     end
 

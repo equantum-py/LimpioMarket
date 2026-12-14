@@ -24,7 +24,9 @@ module Seller
       if params[:to].present? && (day = Date.iso8601(params[:to]) rescue nil)
         @orders = @orders.where("orders.created_at <= ?", day.end_of_day)
       end
-      @orders = @orders.limit(100)
+      @total_orders = @orders.count
+      @page = [[params[:page].to_i, 1].max, 100000].min
+      @orders = @orders.limit(25).offset((@page - 1) * 25)
     end
 
     def show

@@ -9,4 +9,4 @@
     <% @products.each do |product| %><tr><td><strong><%= product.name %></strong></td><td><%= product.store.name %></td><td><%= admin_status(product.active? ? "active" : "inactive") %></td><td><%= product.product_variants.size %></td><td><%= product.product_variants.sum(&:stock) %></td><td><%= link_to "Editar", edit_seller_product_path(product) %></td></tr><% end %>
     </tbody></table></div><% end %>
   </div>
-</main>
+<%= render "layouts/pagination", page: @page, total: @total_products, path: seller_products_path %></main>

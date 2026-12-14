@@ -17,4 +17,4 @@
       </tr><% end %></tbody></table></div>
     <% end %>
   </section>
-</main>
+<%= render "layouts/pagination", page: @page, total: @total_orders, path: seller_orders_path %></main>

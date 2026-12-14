@@ -3,7 +3,7 @@
   <div><p class="workspace-eyebrow">PANEL COMERCIAL</p><h1>Resumen de mis comercios</h1><p class="workspace-description">Ventas, pedidos e inventario de tus tiendas aprobadas.</p></div>
   <div class="workspace-actions">
     <%= link_to "Ver pedidos", seller_orders_path, class: "workspace-button" %>
-    <%= link_to "Administrar productos", seller_products_path, class: "workspace-button primary" %>
+    <% if @stores.one? %><%= link_to "+ Crear producto", new_seller_product_path(store_id: @stores.first.id), class: "workspace-button primary" %><% else %><%= link_to "Administrar productos", seller_products_path, class: "workspace-button primary" %><% end %>
   </div>
 </div>
 <% if @stores.length > 1 %>
