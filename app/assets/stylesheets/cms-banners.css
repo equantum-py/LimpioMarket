@@ -133,3 +133,11 @@
 .lm-banner-quick-footer{display:flex;justify-content:flex-end;padding-top:5px}
 .lm-banner-publish{min-width:180px;min-height:42px}
 @media(max-width:768px){.lm-banner-quick{padding:12px!important}.lm-banner-quick .lm-banner-dropzone{min-height:130px}.lm-banner-quick-footer{position:sticky;bottom:0;z-index:5;background:#fff;padding:8px 0}.lm-banner-publish{width:100%}}
+
+/* Public carousel: images must participate in normal layout, not sit behind a zero-height slide. */
+.lm-shop .lm-responsive-campaigns{display:block;width:100%;min-width:0}
+.lm-shop .lm-responsive-campaigns .lm-commercial-banner[hidden]{display:none!important}
+.lm-shop .lm-responsive-campaigns .lm-banner-with-image:not([hidden]){display:block;height:auto;min-height:0;isolation:auto}
+.lm-shop .lm-responsive-campaigns .lm-banner-with-image picture{position:static;inset:auto;z-index:auto;display:block;width:100%}
+.lm-shop .lm-responsive-campaigns .lm-banner-with-image picture img{display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain}
+.lm-shop .lm-responsive-campaigns .lm-banner-with-image::after{content:none}
