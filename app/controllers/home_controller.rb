@@ -2,6 +2,9 @@ class HomeController < ApplicationController
   def index
     @hero_content = MarketplaceContent.hero
     @announcement_content = MarketplaceContent.find_by(key: "home_announcement", active: true)
+    @carousel_banners = MarketplaceBanner.visible.where(placement: "home_carousel").ordered.limit(8)
+    @secondary_banners = MarketplaceBanner.visible.where(placement: "home_secondary").ordered.limit(4)
+    @campaign_banners = MarketplaceBanner.visible.where(placement: "campaign").ordered.limit(4)
     @categories = Category.visible.order(:position, :name).limit(12)
     @products = Product.joins(:store, :category)
       .where(active: true, stores: { status: Store.statuses[:approved] }, categories: { active: true })

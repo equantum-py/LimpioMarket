@@ -1,0 +1,89 @@
+module Admin
+  class BannersController < BaseController
+    before_action :find_banner, only: [:show, :edit, :update, :destroy, :duplicate, :move]
+
+    def index
+      scope = MarketplaceBanner.order(:placement, :position, :id)
+      scope = scope.where(placement: params[:placement]) if MarketplaceBanner::PLACEMENTS.include?(params[:placement])
+      @banners = scope.includes(:category, :store).limit(150)
+    end
+
+    def show; end
+
+    def new
+      @banner = MarketplaceBanner.new(placement: MarketplaceBanner::PLACEMENTS.include?(params[:placement]) ? params[:placement] : "home_carousel")
+    end
+
+    def edit; end
+
+    def create
+      @banner = MarketplaceBanner.new(banner_params)
+      @banner.updated_by = current_user
+      if @banner.save
+        redirect_to admin_banners_path, notice: "Banner guardado.", status: :see_other
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+    def update
+      @banner.updated_by = current_user
+      if @banner.update(banner_params)
+        redirect_to admin_banners_path, notice: "Banner actualizado.", status: :see_other
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
+    def destroy
+      @banner.destroy!
+      redirect_to admin_banners_path, notice: "Banner eliminado.", status: :see_other
+    end
+
+    def duplicate
+      copy = @banner.dup
+      copy.title = "#{@banner.title} (copia)"
+      copy.published = false
+      copy.updated_by = current_user
+      copy.desktop_image.attach(@banner.desktop_image.blob) if @banner.desktop_image.attached?
+      copy.mobile_image.attach(@banner.mobile_image.blob) if @banner.mobile_image.attached?
+      copy.save!
+      redirect_to edit_admin_banner_path(copy), notice: "Copia guardada como borrador.", status: :see_other
+    end
+
+    def move
+      direction = params[:direction].to_s
+      return head :unprocessable_entity unless %w[up down].include?(direction)
+      MarketplaceBanner.transaction do
+        target = MarketplaceBanner.where(placement: @banner.placement)
+          .where(direction == "up" ? "position < ? OR (position = ? AND id < ?)" : "position > ? OR (position = ? AND id > ?)",
+            @banner.position, @banner.position, @banner.id)
+          .order(direction == "up" ? { position: :desc, id: :desc } : { position: :asc, id: :asc }).first
+        if target
+          previous = @banner.position
+          @banner.update!(position: target.position, updated_by: current_user)
+          target.update!(position: previous, updated_by: current_user)
+          if previous == target.position
+            ids = MarketplaceBanner.where(placement: @banner.placement).order(:position, :id).pluck(:id)
+            ids.delete(@banner.id)
+            target_index = ids.index(target.id)
+            ids.insert(direction == "up" ? target_index : target_index + 1, @banner.id)
+            ids.each_with_index { |id, i| MarketplaceBanner.where(id: id).update_all(position: i) }
+          end
+        end
+      end
+      redirect_to admin_banners_path, notice: "Orden actualizado.", status: :see_other
+    end
+
+    private
+
+    def find_banner
+      @banner = MarketplaceBanner.find(params[:id])
+    end
+
+    def banner_params
+      params.require(:marketplace_banner).permit(:title, :description, :button_label, :button_url, :placement,
+        :category_id, :store_id, :position, :published, :starts_at, :ends_at, :desktop_image, :mobile_image)
+    end
+  end
+end

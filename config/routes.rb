@@ -9,6 +9,12 @@ Rails.application.routes.draw do
     resources :products, only: [:index]
     resources :inventory, only: [:index]
     resources :contents, only: [:index, :new, :create, :edit, :update]
+    resources :banners do
+      member do
+        post :duplicate
+        patch :move
+      end
+    end
   end
   namespace :seller do
     root to: "dashboard#index"

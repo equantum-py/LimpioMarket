@@ -1,0 +1,21 @@
+<section class="workspace-surface workspace-form-surface">
+  <%= form_with model: @banner, url: (@banner.persisted? ? admin_banner_path(@banner) : admin_banners_path), method: (@banner.persisted? ? :patch : :post) do |f| %>
+  <% if @banner.errors.any? %><p role="alert"><%= @banner.errors.full_messages.to_sentence %></p><% end %>
+  <p><%= f.label :title, "Título" %><%= f.text_field :title, required: true, maxlength: 150 %></p>
+  <p><%= f.label :description, "Descripción" %><%= f.text_area :description, maxlength: 700 %></p>
+  <p><%= f.label :placement, "Ubicación comercial" %><%= f.select :placement, MarketplaceBanner::PLACEMENTS.map { |p| [p.humanize, p] } %></p>
+  <p><%= f.label :category_id, "Categoría (para banners de categoría)" %><%= f.collection_select :category_id, Category.order(:name), :id, :name, include_blank: "Sin categoría" %></p>
+  <p><%= f.label :store_id, "Comercio (para banners de comercio)" %><%= f.collection_select :store_id, Store.approved.order(:name), :id, :name, include_blank: "Sin comercio" %></p>
+  <p><%= f.label :button_label, "Texto del botón" %><%= f.text_field :button_label, maxlength: 50 %></p>
+  <p><%= f.label :button_url, "Enlace interno" %><%= f.text_field :button_url, placeholder: "/?category=1#productos" %></p>
+  <p><%= f.label :position, "Orden" %><%= f.number_field :position, min: 0 %></p>
+  <p><%= f.label :starts_at, "Publicar a partir de" %><%= f.datetime_local_field :starts_at %></p>
+  <p><%= f.label :ends_at, "Finalizar publicación" %><%= f.datetime_local_field :ends_at %></p>
+  <% if Rails.configuration.active_storage.service != :disabled %>
+    <p><%= f.label :desktop_image, "Imagen para escritorio" %><%= f.file_field :desktop_image, accept: "image/png,image/jpeg,image/webp" %></p>
+    <p><%= f.label :mobile_image, "Imagen para móviles" %><%= f.file_field :mobile_image, accept: "image/png,image/jpeg,image/webp" %></p>
+  <% else %><p class="workspace-description">Almacenamiento de imágenes pendiente de configuración en producción.</p><% end %>
+  <p><%= f.check_box :published %><%= f.label :published, "Publicado (respetando la programación)" %></p>
+  <%= f.submit "Guardar banner" %>
+  <% end %>
+</section>

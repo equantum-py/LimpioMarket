@@ -1,0 +1,7 @@
+<% content_for :workspace_title, "Vista previa" %>
+<main class="admin-content"><div class="workspace-section-head"><div><h1>Vista previa del banner</h1><p class="workspace-description">Esta vista no publica el contenido.</p></div><%= link_to "Editar", edit_admin_banner_path(@banner), class: "workspace-button" %></div>
+<section class="workspace-surface"><h2><%= @banner.title %></h2><p><%= @banner.description %></p>
+  <p><%= admin_status(@banner.lifecycle) %></p>
+  <% if @banner.desktop_image.attached? && Rails.configuration.active_storage.service != :disabled %><%= image_tag @banner.desktop_image, style: "max-width:100%;height:auto", alt: @banner.title %><% end %>
+  <% if @banner.button_url.present? %><p><%= link_to @banner.button_label.presence || "Ver", @banner.button_url, class: "workspace-button" %></p><% end %>
+</section></main>

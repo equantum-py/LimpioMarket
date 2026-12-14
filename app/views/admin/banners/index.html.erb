@@ -1,0 +1,20 @@
+<% content_for :workspace_title, "Banners" %>
+<main class="admin-content">
+  <div class="workspace-section-head"><div><h1>Banners comerciales</h1><p class="workspace-description">Publicá campañas y gestioná sus ubicaciones, orden y vigencia.</p></div><%= link_to "+ Nuevo banner", new_admin_banner_path, class: "workspace-button primary" %></div>
+  <%= form_with url: admin_banners_path, method: :get, class: "workspace-filters" do |f| %><p><%= f.label :placement, "Ubicación" %><%= f.select :placement, [["Todas", ""]] + MarketplaceBanner::PLACEMENTS.map { |k| [k.humanize, k] }, selected: params[:placement] %></p><%= f.submit "Filtrar" %><%= link_to "Limpiar", admin_banners_path, class: "workspace-button" %><% end %>
+  <section class="workspace-surface" style="padding:0">
+    <% if @banners.empty? %><div class="workspace-empty"><strong>Sin banners</strong>Creá tu primera campaña desde el botón superior.</div><% else %>
+      <div class="workspace-table-shell"><table><thead><tr><th>Banner</th><th>Ubicación</th><th>Vigencia</th><th>Orden</th><th>Acciones</th></tr></thead><tbody>
+      <% @banners.each do |banner| %><tr>
+        <td><strong><%= banner.title %></strong></td><td><%= banner.placement.humanize %></td>
+        <td><%= admin_status(banner.lifecycle) %></td><td><%= banner.position %></td>
+        <td><div class="workspace-actions"><%= link_to "Editar", edit_admin_banner_path(banner) %><%= link_to "Vista previa", admin_banner_path(banner) %>
+          <%= button_to "Duplicar", duplicate_admin_banner_path(banner), method: :post %>
+          <%= button_to "Subir", move_admin_banner_path(banner, direction: "up"), method: :patch %>
+          <%= button_to "Bajar", move_admin_banner_path(banner, direction: "down"), method: :patch %>
+          <%= button_to "Eliminar", admin_banner_path(banner), method: :delete, form: { data: { turbo_confirm: "¿Eliminar este banner?" } } %>
+        </div></td>
+      </tr><% end %></tbody></table></div>
+    <% end %>
+  </section>
+</main>
