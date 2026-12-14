@@ -12,7 +12,7 @@
     <% if @orders.empty? %><div class="workspace-empty"><strong>Sin pedidos encontrados</strong>Modificá los filtros o consultá más adelante.</div><% else %>
       <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Pedido</th><th>Comercio</th><th>Comprador</th><th>Fecha</th><th>Estado</th><th>Total</th><th></th></tr></thead><tbody>
       <% @orders.each do |order| %><tr>
-        <td><strong>#<%= order.id %></strong></td><td><%= order.store.name %></td><td><%= order.checkout.user.email %></td><td><%= l(order.created_at, format: :short) %></td>
+        <td><h2 class="workspace-table-heading"><%= link_to "Pedido ##{order.id}", seller_order_path(order) %></h2></td><td><%= order.store.name %></td><td><%= order.checkout.user.email %></td><td><%= l(order.created_at, format: :short) %></td>
         <td><%= admin_status(order.status) %></td><td><strong><%= admin_money(order.total_pyg) %></strong></td><td><%= link_to "Abrir", seller_order_path(order) %></td>
       </tr><% end %></tbody></table></div>
     <% end %>

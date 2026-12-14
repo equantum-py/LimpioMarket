@@ -42,3 +42,14 @@
     <% @stores.each do |store| %><div class="workspace-data-row"><strong><%= store.name %></strong><span><%= admin_status(store.status) %></span></div><% end %>
   </section>
 </div>
+
+<section class="workspace-surface" style="margin-top:18px">
+<div class="workspace-surface-heading"><h2>Inventario de mis comercios</h2><%= link_to "Ver productos", seller_products_path %></div>
+<% scoped_products = Product.where(store_id: @store_scope.select(:id)).order(:name).limit(8) %>
+<% if scoped_products.empty? %><div class="workspace-empty"><strong>No hay productos registrados</strong>Agregá productos para empezar a vender.</div><% end %>
+<div class="workspace-products-list">
+<% scoped_products.each do |product| %>
+<div class="workspace-data-row"><div><h3><%= product.name %></h3><small><%= product.store.name %></small></div><%= link_to "Editar", edit_seller_product_path(product) %></div>
+<% end %>
+</div>
+</section>

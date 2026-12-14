@@ -30,3 +30,5 @@
 @media(max-width:700px){.workspace-inventory-item{grid-template-columns:1fr}.workspace-table-shell{margin-inline:0}.workspace-table-shell:focus-within{outline:none}}
 
 .workspace-form-surface{max-width:740px}.workspace-form-surface>h2{padding-bottom:12px;margin-bottom:20px;border-bottom:1px solid var(--ws-border)}.workspace-form-surface form{display:grid;gap:4px}.workspace-page .workspace-surface .admin-grid{margin:0}.workspace-page .workspace-surface .workspace-badge{font-size:11px}.workspace-page .workspace-surface .workspace-data-row strong{margin:0;font-size:12px;letter-spacing:0}.workspace-page .workspace-surface button[type=submit]{margin-top:6px}
+
+.workspace-table-heading{font-size:12px!important;font-weight:700!important;margin:0!important;white-space:nowrap}.workspace-table-heading a{color:var(--ws-green)}.workspace-products-list h3{margin:0;font-size:13px}
