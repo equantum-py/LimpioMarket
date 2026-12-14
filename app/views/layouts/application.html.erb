@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="es-PY">
 <head>
-<title>LimpioMarket | Todo Limpio, en un solo lugar</title>
+<title><%= content_for?(:page_title) ? yield(:page_title) : "LimpioMarket | Todo Limpio, en un solo lugar" %></title>
+<% if content_for?(:page_description) %><meta name="description" content="<%= yield(:page_description) %>"><% end %>
+<% if content_for?(:page_title) %><meta property="og:title" content="<%= yield(:page_title) %>"><% end %>
+<% if content_for?(:page_description) %><meta property="og:description" content="<%= yield(:page_description) %>"><% end %>
+<% if content_for?(:page_url) %><meta property="og:url" content="<%= yield(:page_url) %>"><% end %>
+<meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>

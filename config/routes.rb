@@ -10,6 +10,7 @@ Rails.application.routes.draw do
     resources :inventory, only: [:index]
     resources :contents, only: [:index, :new, :create, :edit, :update]
     resources :media_assets, only: [:index, :new, :create, :show, :edit, :update, :destroy]
+    resources :pages
     resources :home_sections do
       member { patch :move }
     end
@@ -28,5 +29,7 @@ Rails.application.routes.draw do
     resources :inventory, only: [:index, :update]
     resources :orders, only: [:index, :show, :update]
   end
+  get "paginas/:slug", to: "pages#show", as: :public_page
+  get "sitemap.xml", to: "pages#sitemap", defaults: { format: :xml }
   resources :checkouts, only: [:create]
 end

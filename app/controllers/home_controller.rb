@@ -1,5 +1,6 @@
 class HomeController < ApplicationController
   def index
+    @footer_pages = ContentPage.live.order(:title).limit(12)
     @home_sections = HomeSection.live
     @hero_content = MarketplaceContent.hero
     @announcement_content = MarketplaceContent.find_by(key: "home_announcement", active: true)
