@@ -4,6 +4,23 @@
     <div><h1>Contenido comercial</h1><p class="workspace-description">Administrá la portada de LimpioMarket sin cambiar el código.</p></div>
     <% @available_keys.each do |key| %><%= link_to "+ Crear #{key == "home_hero" ? "banner principal" : "aviso superior"}", new_admin_content_path(key: key), class: "workspace-button primary" %><% end %>
   </div>
+  <section class="workspace-surface lm-mode-settings" aria-label="Modo de funcionamiento de LimpioMarket">
+    <div class="workspace-section-head">
+      <div><h2>Modo de funcionamiento</h2>
+      <p class="workspace-description">La preapertura muestra productos de demostración; el modo comercial muestra únicamente información real.</p></div>
+      <strong><%= PreopeningMode.enabled? ? "Preapertura activa" : "Modo comercial activo" %></strong>
+    </div>
+    <% if MarketplaceModeChange.table_exists? %>
+      <%= button_to (PreopeningMode.enabled? ? "Activar modo comercial" : "Activar preapertura"),
+        admin_preopening_path, method: :patch, params: {enabled: PreopeningMode.enabled? ? "0" : "1"},
+        class: "workspace-button primary", form: {data: {turbo_confirm: "¿Cambiar el modo de funcionamiento de la tienda pública?"}} %>
+      <% if @mode_history.any? %>
+        <details><summary>Historial de cambios</summary><ul>
+          <% @mode_history.each do |event| %><li><%= l(event.created_at, format: :short) %> · <%= event.enabled? ? "Preapertura" : "Comercial" %> · <%= event.user.email %></li><% end %>
+        </ul></details>
+      <% end %>
+    <% else %><p role="alert">La actualización de la base de datos del CMS es necesaria para habilitar el cambio de modo.</p><% end %>
+  </section>
   <section class="workspace-surface" style="padding:0">
     <% if @contents.empty? %><div class="workspace-empty"><strong>No hay contenido personalizado</strong>La portada utiliza su diseño original hasta que publiques una pieza.</div><% else %>
     <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Sección</th><th>Título</th><th>Estado</th><th>Modificado</th><th></th></tr></thead><tbody>
