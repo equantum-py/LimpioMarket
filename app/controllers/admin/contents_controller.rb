@@ -10,12 +10,13 @@ module Admin
 
     def new
       @content = MarketplaceContent.new(key: params[:key])
-      return head :not_found unless MarketplaceContent::KEYS.include?(@content.key)
+      return head :not_found unless MarketplaceContent::KEYS.include?(@content.key) && @content.key != PreopeningMode::KEY
       return head :not_found if MarketplaceContent.exists?(key: @content.key)
     end
 
     def create
       @content = MarketplaceContent.new(content_params)
+      return head :forbidden if @content.key == PreopeningMode::KEY
       @content.updated_by = current_user
       unless valid_image_upload?
         @content.errors.add(:image, "debe ser JPG, PNG o WebP y pesar 5 MB o menos")
@@ -47,6 +48,7 @@ module Admin
 
     def set_content
       @content = MarketplaceContent.find(params[:id])
+      head :forbidden if @content.key == PreopeningMode::KEY
     end
 
     def valid_image_upload?
