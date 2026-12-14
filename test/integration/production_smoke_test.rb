@@ -74,6 +74,17 @@ class ProductionSmokeTest < ActionDispatch::IntegrationTest
       assert_response :not_found
     end
   end
+  test "home renders without Active Storage tables or remote uploads" do
+    original = StorageReadiness.method(:available?)
+    StorageReadiness.define_singleton_method(:available?) { false }
+    get root_path
+    assert_response :success
+    assert_select ".hero", minimum: 1
+    assert_select ".product-grid", maximum: 1
+  ensure
+    StorageReadiness.define_singleton_method(:available?, original) if original
+  end
+
   private
 
   def with_schema_override(callable)
