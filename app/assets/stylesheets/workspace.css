@@ -32,3 +32,15 @@
 .workspace-form-surface{max-width:740px}.workspace-form-surface>h2{padding-bottom:12px;margin-bottom:20px;border-bottom:1px solid var(--ws-border)}.workspace-form-surface form{display:grid;gap:4px}.workspace-page .workspace-surface .admin-grid{margin:0}.workspace-page .workspace-surface .workspace-badge{font-size:11px}.workspace-page .workspace-surface .workspace-data-row strong{margin:0;font-size:12px;letter-spacing:0}.workspace-page .workspace-surface button[type=submit]{margin-top:6px}
 
 .workspace-table-heading{font-size:12px!important;font-weight:700!important;margin:0!important;white-space:nowrap}.workspace-table-heading a{color:var(--ws-green)}.workspace-products-list h3{margin:0;font-size:13px}
+
+/* Desktop collapsible navigation and reusable pagination */
+@media(min-width:1024px){
+.workspace:has(> .workspace-sidebar-toggle:checked){grid-template-columns:76px minmax(0,1fr)}
+.workspace:has(> .workspace-sidebar-toggle:checked) .workspace-sidebar{padding-inline:8px}
+.workspace:has(> .workspace-sidebar-toggle:checked) .workspace-brand{padding-inline:9px}
+.workspace:has(> .workspace-sidebar-toggle:checked) .workspace-brand-name,.workspace:has(> .workspace-sidebar-toggle:checked) .workspace-nav-label,.workspace:has(> .workspace-sidebar-toggle:checked) .workspace-nav-caption{display:none}
+.workspace:has(> .workspace-sidebar-toggle:checked) .workspace-nav-link{justify-content:center;padding-inline:8px}
+.workspace-menu-button{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ws-muted);font-size:18px;width:34px;height:34px;border:1px solid var(--ws-border);border-radius:8px;margin-right:12px}
+.workspace-topbar{justify-content:flex-start}.workspace-topbar-account{margin-left:auto}
+}
+.workspace-pagination{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:15px 0 0;color:var(--ws-muted);font-size:12px}.workspace-pagination .workspace-button{display:inline-flex}

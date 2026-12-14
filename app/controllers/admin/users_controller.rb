@@ -3,7 +3,14 @@ module Admin
     before_action :set_user, only: [:edit, :update]
 
     def index
-      @users = User.order(created_at: :desc).limit(100)
+      scope = User.order(created_at: :desc)
+      scope = scope.where(role: :customer) if params[:role] == "customer"
+      if params[:q].present?
+        scope = scope.where("users.email ILIKE ?", "%#{User.sanitize_sql_like(params[:q].to_s.strip)}%")
+      end
+      @total_users = scope.count
+      @page = [[params[:page].to_i, 1].max, 100000].min
+      @users = scope.limit(25).offset((@page - 1) * 25)
     end
 
     def edit

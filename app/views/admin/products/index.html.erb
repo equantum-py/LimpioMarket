@@ -1,0 +1,16 @@
+<% content_for :workspace_title, "Catálogo global" %>
+<main class="admin-content"><div class="workspace-section-head"><div><h1>Catálogo del marketplace</h1><p class="workspace-description">Consulta de productos registrados en todos los comercios.</p></div></div>
+<%= form_with url: admin_products_path, method: :get, class: "workspace-filters" do |f| %>
+<p><%= f.label :q, "Producto" %><%= f.search_field :q, value: params[:q], placeholder: "Buscar por nombre" %></p>
+<p><%= f.label :store_id, "Comercio" %><%= f.select :store_id, options_from_collection_for_select(@stores, :id, :name, params[:store_id]), include_blank: "Todos" %></p>
+<p><%= f.label :status, "Publicación" %><%= f.select :status, [["Todos", ""], ["Publicado", "active"], ["Oculto", "inactive"]], selected: params[:status] %></p>
+<%= f.submit "Filtrar" %><%= link_to "Limpiar", admin_products_path, class: "workspace-button" %>
+<% end %>
+<section class="workspace-surface" style="padding:0">
+<% if @products.empty? %><div class="workspace-empty"><strong>Sin productos</strong>No hay resultados para los filtros actuales.</div><% else %>
+<div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Producto</th><th>Comercio</th><th>Categoría</th><th>Estado</th><th>Variantes</th><th>Stock</th></tr></thead><tbody>
+<% @products.each do |product| %><tr><td><strong><%= product.name %></strong></td><td><%= product.store.name %></td><td><%= product.category.name %></td><td><%= admin_status(product.active? ? "active" : "inactive") %></td><td><%= product.product_variants.length %></td><td><%= product.product_variants.sum(&:stock) %></td></tr><% end %>
+</tbody></table></div><% end %>
+</section>
+<%= render "layouts/pagination", page: @page, total: @total_products, path: admin_products_path %>
+</main>

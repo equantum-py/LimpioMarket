@@ -3,7 +3,12 @@ module Admin
     before_action :set_store, only: [:show, :edit, :update]
 
     def index
-      @stores = Store.order(created_at: :desc).limit(100)
+      scope = Store.order(created_at: :desc)
+      scope = scope.where(status: params[:status]) if Store.statuses.key?(params[:status])
+      scope = scope.where("name ILIKE ?", "%#{Store.sanitize_sql_like(params[:q].to_s.strip)}%") if params[:q].present?
+      @total_stores = scope.count
+      @page = [[params[:page].to_i, 1].max, 100000].min
+      @stores = scope.limit(25).offset((@page - 1) * 25)
     end
 
     def show

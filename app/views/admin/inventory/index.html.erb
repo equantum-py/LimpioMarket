@@ -1,0 +1,13 @@
+<% content_for :workspace_title, "Inventario global" %>
+<main class="admin-content"><div class="workspace-section-head"><div><h1>Inventario global</h1><p class="workspace-description">Consulta de existencias por comercio y variante. Los movimientos se realizan desde cada comercio.</p></div></div>
+<%= form_with url: admin_inventory_index_path, method: :get, class: "workspace-filters" do |f| %>
+<p><%= f.label :store_id, "Comercio" %><%= f.select :store_id, options_from_collection_for_select(@stores, :id, :name, params[:store_id]), include_blank: "Todos" %></p>
+<p><%= f.label :filter, "Disponibilidad" %><%= f.select :filter, [["Todas las variantes", ""], ["Stock bajo", "low"], ["Agotados", "empty"]], selected: params[:filter] %></p>
+<%= f.submit "Filtrar" %><%= link_to "Limpiar", admin_inventory_index_path, class: "workspace-button" %>
+<% end %>
+<section class="workspace-surface" style="padding:0">
+<% if @variants.empty? %><div class="workspace-empty"><strong>Sin variantes</strong>No se encontraron existencias para este filtro.</div><% else %>
+<div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Producto</th><th>Comercio</th><th>SKU</th><th>Stock</th><th>Precio</th></tr></thead><tbody>
+<% @variants.each do |variant| %><tr><td><strong><%= variant.product.name %></strong></td><td><%= variant.product.store.name %></td><td><%= variant.sku %></td><td><%= admin_status(variant.stock.zero? ? "out_of_stock" : variant.stock <= 5 ? "pending" : "active") %> · <%= variant.stock %></td><td><%= admin_money(variant.price_pyg) %></td></tr><% end %>
+</tbody></table></div><% end %>
+</section><%= render "layouts/pagination", page: @page, total: @total_variants, path: admin_inventory_index_path %></main>

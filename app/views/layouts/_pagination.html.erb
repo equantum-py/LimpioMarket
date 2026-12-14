@@ -1,0 +1,7 @@
+<% if total > 25 %>
+<nav class="workspace-pagination" aria-label="Paginación">
+  <span><%= total %> registros · Página <%= page %> de <%= (total / 25.0).ceil %></span>
+  <% if page > 1 %><%= link_to "Anterior", url_for(params.permit!.to_h.merge(page: page - 1, only_path: true, controller: path.delete_prefix("/"), action: "index")), class: "workspace-button" %><% end %>
+  <% if page * 25 < total %><%= link_to "Siguiente", request.query_parameters.merge(page: page + 1), class: "workspace-button" %><% end %>
+</nav>
+<% end %>

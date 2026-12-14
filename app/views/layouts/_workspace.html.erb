@@ -11,8 +11,11 @@
       <%= admin_nav_link("Inicio", current_user.super_admin? ? admin_root_path : seller_root_path, :home, active: controller_name == "dashboard") %>
       <% if current_user.super_admin? %>
         <%= admin_nav_link("Comercios", admin_stores_path, :store, active: controller_path == "admin/stores") %>
+        <%= admin_nav_link("Productos", admin_products_path, :box, active: controller_path == "admin/products") %>
         <%= admin_nav_link("Categorías", admin_categories_path, :layers, active: controller_path == "admin/categories") %>
-        <%= admin_nav_link("Usuarios", admin_users_path, :users, active: controller_path == "admin/users") %>
+        <%= admin_nav_link("Inventario", admin_inventory_index_path, :inventory, active: controller_path == "admin/inventory") %>
+        <%= admin_nav_link("Usuarios", admin_users_path, :users, active: controller_path == "admin/users" && params[:role] != "customer") %>
+        <%= admin_nav_link("Clientes", admin_users_path(role: "customer"), :users, active: controller_path == "admin/users" && params[:role] == "customer") %>
         <%= admin_nav_link("Pedidos", seller_orders_path, :order, active: controller_path == "seller/orders") %>
       <% else %>
         <%= admin_nav_link("Productos", seller_products_path, :box, active: controller_path == "seller/products" || controller_path == "seller/variants") %>
