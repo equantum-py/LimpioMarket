@@ -67,11 +67,12 @@ jobs:
             c = ActiveRecord::Base.connection
             abort "P0 SAFETY: wrong schema; migration cancelled" unless c.select_value("SELECT current_schema()") == "market"
             abort "P0 SAFETY: missing original tables" unless %w[users stores categories products].all? { |t| c.data_source_exists?(t) }
-            fingerprint = c.select_value(<<~SQL)
-              SELECT md5(string_agg(c.oid::text || $:$ || c.relfilenode::text, $,$ ORDER BY c.relname, c.oid))
-              FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-              WHERE n.nspname = $market$ AND c.relkind IN ($r$,$p$)
-            SQL
+            sql = "SELECT md5(string_agg(c.oid::text || " + c.quote(":") +
+              " || c.relfilenode::text, " + c.quote(",") +
+              " ORDER BY c.relname, c.oid)) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace " +
+              "WHERE n.nspname=" + c.quote("market") + " AND c.relkind IN (" +
+              c.quote("r") + "," + c.quote("p") + ")"
+            fingerprint = c.select_value(sql)
             abort "P0 SAFETY: wrong PostgreSQL database fingerprint; migration cancelled" unless fingerprint == "680171113881e41d4ec97a37f7e7be92"
             puts "P0: existing production database identity verified."
           '
@@ -118,7 +119,7 @@ jobs:
           bin/rails db:migrate:status
           bin/rails runner -e production '
             pending = CmsSchema.pending_tables
-            abort "P0 incomplete CMS migration: ${pending.join(", ")}" if pending.any?
+            abort "P0 incomplete CMS migration: " + pending.join(", ") if pending.any?
             abort "P0 incomplete category migration" unless %w[parent_id position active].all? { |column| Category.column_names.include?(column) }
             puts "P0: production catalog and CMS schema verified."
           '
