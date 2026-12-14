@@ -1,9 +1,10 @@
+<% content_for :workspace_title, "Comercios" %>
 <main class="admin-content">
-  <h1>Comercios</h1>
-  <p><%= link_to "Panel", admin_root_path %> · <%= link_to "Agregar comercio", new_admin_store_path %></p>
-  <table><thead><tr><th>Comercio</th><th>Estado</th><th>Comisión (bps)</th><th>Administrar</th></tr></thead><tbody>
-    <% @stores.each do |store| %>
-      <tr><td><%= store.name %></td><td><%= store.status %></td><td><%= store.commission_bps %></td><td><%= link_to "Abrir", admin_store_path(store) %></td></tr>
-    <% end %>
-  </tbody></table>
+  <div class="workspace-section-head"><div><h1>Comercios</h1><p class="workspace-description">Gestioná las tiendas participantes y sus condiciones comerciales.</p></div><%= link_to "+ Agregar comercio", new_admin_store_path, class: "workspace-button primary" %></div>
+  <div class="workspace-surface" style="padding:0">
+    <% if @stores.empty? %><div class="workspace-empty"><strong>Sin comercios registrados</strong>Creá tu primer comercio para comenzar.</div><% else %>
+    <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Comercio</th><th>Estado</th><th>Comisión</th><th></th></tr></thead><tbody>
+      <% @stores.each do |store| %><tr><td><strong><%= store.name %></strong></td><td><%= admin_status(store.status) %></td><td><%= number_to_percentage(store.commission_bps / 100.0, precision: 2) %></td><td><%= link_to "Administrar", admin_store_path(store) %></td></tr><% end %>
+    </tbody></table></div><% end %>
+  </div>
 </main>

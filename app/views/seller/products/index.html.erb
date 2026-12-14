@@ -1,1 +1,12 @@
-<main class="admin-content"><h1>Productos</h1><%= link_to "Panel", seller_root_path %><% @stores.each do |store| %><p><%= link_to "Nuevo producto · #{store.name}", new_seller_product_path(store_id: store.id) %></p><% end %><div class="admin-grid"><% @products.each do |product| %><article class="admin-card"><h2><%= product.name %></h2><p><%= product.store.name %> · <%= product.active? ? "Publicado" : "Oculto" %></p><p>Stock: <%= product.product_variants.sum(&:stock) %></p><%= link_to "Editar", edit_seller_product_path(product) %></article><% end %></div></main>
+<% content_for :workspace_title, "Productos" %>
+<main class="admin-content">
+  <div class="workspace-section-head"><div><h1>Productos</h1><p class="workspace-description">Catálogo, precios y disponibilidad por comercio.</p></div>
+    <div class="workspace-actions"><% @stores.each do |store| %><%= link_to "+ Nuevo · #{store.name}", new_seller_product_path(store_id: store.id), class: "workspace-button primary" %><% end %></div>
+  </div>
+  <div class="workspace-surface" style="padding:0">
+    <% if @products.empty? %><div class="workspace-empty"><strong>No hay productos registrados</strong>Agregá el primero desde el botón superior.</div><% else %>
+    <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Producto</th><th>Comercio</th><th>Estado</th><th>Variantes</th><th>Stock</th><th></th></tr></thead><tbody>
+    <% @products.each do |product| %><tr><td><strong><%= product.name %></strong></td><td><%= product.store.name %></td><td><%= admin_status(product.active? ? "active" : "inactive") %></td><td><%= product.product_variants.size %></td><td><%= product.product_variants.sum(&:stock) %></td><td><%= link_to "Editar", edit_seller_product_path(product) %></td></tr><% end %>
+    </tbody></table></div><% end %>
+  </div>
+</main>

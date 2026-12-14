@@ -1,22 +1,13 @@
+<% content_for :workspace_title, "Categorías" %>
 <main class="admin-content">
-  <h1>Categorías del mercado</h1>
-  <p><%= link_to "Administración", admin_root_path %></p>
-  <% if flash[:notice] %><p role="status"><%= flash[:notice] %></p><% end %>
-  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
-  <section class="admin-card">
-    <h2>Nueva categoría</h2>
-    <%= render "form", category: @category %>
-  </section>
-  <h2>Categorías registradas</h2>
-  <div class="admin-grid">
-    <% @categories.each do |category| %>
-      <article class="admin-card">
-        <h3><%= category.name %></h3>
-        <p><%= category.parent&.name || "Categoría principal" %> · <%= category.active? ? "Visible" : "Oculta" %></p>
-        <p>Orden: <%= category.position %> · Productos: <%= category.products.count %></p>
-        <%= link_to "Editar", edit_admin_category_path(category) %>
-        <%= button_to "Eliminar", admin_category_path(category), method: :delete, form: { data: { turbo_confirm: "¿Eliminar esta categoría?" } } %>
-      </article>
-    <% end %>
+  <div class="workspace-section-head"><div><h1>Categorías y subcategorías</h1><p class="workspace-description">Organizá el catálogo y su visibilidad.</p></div></div>
+  <section class="workspace-surface" style="margin-bottom:18px"><div class="workspace-surface-heading"><h2>Agregar categoría</h2></div><%= render "form", category: @category %></section>
+  <div class="workspace-surface" style="padding:0">
+    <% if @categories.empty? %><div class="workspace-empty"><strong>Sin categorías</strong>Agregá categorías para organizar los productos.</div><% else %>
+    <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Categoría</th><th>Jerarquía</th><th>Visibilidad</th><th>Orden</th><th>Productos</th><th>Acciones</th></tr></thead><tbody>
+    <% @categories.each do |category| %><tr>
+      <td><strong><%= category.name %></strong></td><td><%= category.parent&.name || "Principal" %></td><td><%= admin_status(category.active? ? "active" : "inactive") %></td>
+      <td><%= category.position %></td><td><%= category.products.count %></td><td class="workspace-inline-actions"><%= link_to "Editar", edit_admin_category_path(category) %> <%= button_to "Eliminar", admin_category_path(category), method: :delete, form: {data: {turbo_confirm: "¿Eliminar esta categoría?"}} %></td>
+    </tr><% end %></tbody></table></div><% end %>
   </div>
 </main>
