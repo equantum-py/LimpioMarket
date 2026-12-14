@@ -45,37 +45,84 @@ jobs:
             end
           '
       - run: bin/rails test
-      - name: P0 production database migration (existing database only)
+      - name: P0 verify exact production database identity
         if: github.ref == 'refs/heads/main'
+        env:
+          RAILS_ENV: production
+          DATABASE_URL: ${{ secrets.LIMPIOMARKET_PRODUCTION_DATABASE_URL || secrets.LIMPIOMARKET_DATABASE_URL }}
+          LIMPIOMARKET_BACKUP_PASSPHRASE: ${{ secrets.LIMPIOMARKET_BACKUP_PASSPHRASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "::warning::P0 blocked: the actual production DATABASE_URL is not connected to this GitHub repository."
+            exit 0
+          fi
+          if [ -z "${LIMPIOMARKET_BACKUP_PASSPHRASE:-}" ]; then
+            echo "::error::P0 blocked: encrypted backup passphrase is missing. No migration executed."
+            exit 1
+          fi
+          export SECRET_KEY_BASE="$(openssl rand -hex 64)"
+          bin/rails runner -e production '
+            c = ActiveRecord::Base.connection
+            abort "P0 SAFETY: wrong schema; migration cancelled" unless c.select_value("SELECT current_schema()") == "market"
+            abort "P0 SAFETY: missing original tables" unless %w[users stores categories products].all? { |t| c.data_source_exists?(t) }
+            fingerprint = c.select_value(<<~SQL)
+              SELECT md5(string_agg(c.oid::text || ''' : ''' || c.relfilenode::text, ''', ''' ORDER BY c.relname, c.oid))
+              FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname = '''market''' AND c.relkind IN ('''r''','''p''')
+            SQL
+            abort "P0 SAFETY: wrong PostgreSQL database fingerprint; migration cancelled" unless fingerprint == "680171113881e41d4ec97a37f7e7be92"
+            puts "P0: existing production database identity verified."
+          '
+          bin/rails db:migrate:status
+          echo "P0_PREFLIGHT_OK=true" >> "$GITHUB_ENV"
+
+      - name: P0 create encrypted backup of existing production market schema
+        if: github.ref == 'refs/heads/main' && env.P0_PREFLIGHT_OK == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.LIMPIOMARKET_PRODUCTION_DATABASE_URL || secrets.LIMPIOMARKET_DATABASE_URL }}
+          LIMPIOMARKET_BACKUP_PASSPHRASE: ${{ secrets.LIMPIOMARKET_BACKUP_PASSPHRASE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -e DATABASE_URL -v "$RUNNER_TEMP:/p0-backup" postgres:17 \
+            sh -ec 'pg_dump --schema=market --format=custom --no-owner --no-acl --file=/p0-backup/limpiomarket-market.dump "$DATABASE_URL"'
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -pass env:LIMPIOMARKET_BACKUP_PASSPHRASE \
+            -in "$RUNNER_TEMP/limpiomarket-market.dump" \
+            -out "$RUNNER_TEMP/limpiomarket-market.dump.enc"
+          test -s "$RUNNER_TEMP/limpiomarket-market.dump.enc"
+          rm -f "$RUNNER_TEMP/limpiomarket-market.dump"
+          echo "P0_BACKUP_OK=true" >> "$GITHUB_ENV"
+
+      - name: P0 securely retain encrypted production backup before migrating
+        if: github.ref == 'refs/heads/main' && env.P0_BACKUP_OK == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: limpiomarket-production-market-backup-encrypted
+          path: ${{ runner.temp }}/limpiomarket-market.dump.enc
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: P0 apply previously pending additive Rails migrations
+        if: github.ref == 'refs/heads/main' && env.P0_BACKUP_OK == 'true'
         env:
           RAILS_ENV: production
           DATABASE_URL: ${{ secrets.LIMPIOMARKET_PRODUCTION_DATABASE_URL || secrets.LIMPIOMARKET_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${DATABASE_URL:-}" ]; then
-            echo "::warning::Production migrations NOT applied: no LimpioMarket PostgreSQL URL is available to this workflow. This does not verify production."
-            echo "P0: production DB migration skipped — no scoped repository secret." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           export SECRET_KEY_BASE="$(openssl rand -hex 64)"
-          bin/rails runner -e production '
-            conn = ActiveRecord::Base.connection
-            schema = conn.select_value("SELECT current_schema()")
-            base_tables = %w[users stores categories products]
-            unless schema == "market" && base_tables.all? { |table| conn.data_source_exists?(table) }
-              abort "P0 safety stop: unexpected database/schema. No migration executed."
-            end
-            puts "P0 verified existing LimpioMarket schema: market."
-          '
           bin/rails db:migrate
+          bin/rails db:migrate:status
           bin/rails runner -e production '
-            remaining = CmsSchema.pending_tables
-            abort "P0 CMS schema incomplete after migration: #{remaining.join(", ")}" if remaining.any?
-            puts "P0 CMS migrations verified against existing production database."
+            pending = CmsSchema.pending_tables
+            abort "P0 incomplete CMS migration: ${pending.join(", ")}" if pending.any?
+            abort "P0 incomplete category migration" unless %w[parent_id position active].all? { |column| Category.column_names.include?(column) }
+            puts "P0: production catalog and CMS schema verified."
           '
-          echo "P0: production CMS migrations verified in existing market schema." >> "$GITHUB_STEP_SUMMARY"
-
+          echo "P0: verified production migration completed after encrypted backup." >> "$GITHUB_STEP_SUMMARY"
 
       - name: P0 live deployment smoke check
         if: github.ref == 'refs/heads/main'
