@@ -176,3 +176,14 @@ button,input[type=submit],.primary,.btn{font-size:var(--type-button);font-weight
   .lm-auth-card { padding: 26px 20px; }
   .lm-auth h1 { font-size: 22px; }
 }
+
+/* CMS-powered promotional placements; no empty placeholders. */
+.lm-banner-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:4px;overscroll-behavior-inline:contain;padding:3px 2px 12px;scrollbar-width:thin}
+.lm-banner-track>.lm-commercial-banner{flex:0 0 min(85vw,720px);scroll-snap-align:start}
+.lm-banner-secondary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.lm-commercial-banner{position:relative;isolation:isolate;overflow:hidden;border:1px solid #e2e7e3;background:#ebf3ed;color:#1c3927;border-radius:14px;min-height:175px;display:flex;align-items:center}
+.lm-commercial-banner picture{position:absolute;inset:0;z-index:-1}.lm-commercial-banner img{height:100%;width:100%;object-fit:cover;display:block}
+.lm-commercial-banner:has(picture){color:white;background:#173624}.lm-commercial-banner:has(picture)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#112d22b8,transparent)}
+.lm-commercial-banner-copy{padding:24px;max-width:75%}.lm-commercial-banner-copy h3{font-size:clamp(17px,2.1vw,27px);font-weight:750;line-height:1.15;margin:0 0 8px;color:inherit}.lm-commercial-banner-copy p{margin:0 0 12px;line-height:1.5;font-size:13px}.lm-commercial-banner-copy .primary{display:inline-flex;text-decoration:none;background:#fff;color:#1b4c32;border-radius:7px;padding:9px 14px;font-size:12px;font-weight:700}
+.lm-banner-section{min-width:0}.lm-banner-section .section-head{margin-bottom:13px}
+@media(max-width:600px){.lm-banner-track{gap:9px}.lm-banner-track>.lm-commercial-banner{flex-basis:88vw}.lm-commercial-banner{min-height:166px}.lm-commercial-banner-copy{padding:16px;max-width:85%}}
