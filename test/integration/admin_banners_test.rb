@@ -33,8 +33,8 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
 
   test "programmed banners are hidden until start and after expiry" do
     sign_in @admin
-    banner = MarketplaceBanner.create!(title: "Campaña futura", published: true, placement: "home_carousel",
-      starts_at: 3.days.from_now, updated_by: @admin, published: false)
+    banner = MarketplaceBanner.create!(title: "Campaña futura", published: false, placement: "home_carousel",
+      starts_at: 3.days.from_now, updated_by: @admin)
     assert_equal "Borrador", banner.lifecycle
     get root_path
     assert_select ".lm-commercial-banner h3", text: "Campaña futura", count: 0
@@ -95,6 +95,12 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     assert banner.reload.mobile_image.attached?
     assert banner.desktop_image.blob.service.exist?(banner.desktop_image.blob.key)
     assert banner.mobile_image.blob.service.exist?(banner.mobile_image.blob.key)
+    assert_equal "image/png", banner.desktop_image.blob.content_type
+    assert banner.desktop_image.blob.service.download(banner.desktop_image.blob.key).bytesize.positive?
+    get admin_banners_path
+    assert_response :success
+    assert_select ".lm-banner-campaign img[alt='Vista Desktop de Campaña visual']", 1
+    assert_select ".lm-banner-campaign img[alt='Vista Mobile de Campaña visual']", 1
     get root_path
     assert_response :success
     assert_select ".lm-commercial-banner.lm-banner-with-image picture", minimum: 1
@@ -110,10 +116,18 @@ class AdminBannersTest < ActionDispatch::IntegrationTest
     banner.reload
     assert_equal "desktop-nuevo.png", banner.desktop_image.filename.to_s
     assert_equal "mobile-nuevo.png", banner.mobile_image.filename.to_s
+    assert banner.desktop_image.blob.service.exist?(banner.desktop_image.blob.key)
+    get root_path
+    assert_select ".lm-banner-with-image picture", minimum: 1
     patch admin_banner_path(banner), params: {marketplace_banner: {published: "0"}, remove_mobile_image: "1"}
     assert_response :see_other
     assert_not banner.reload.mobile_image.attached?
     assert banner.desktop_image.attached?
+    patch admin_banner_path(banner), params: {marketplace_banner: {published: "1"}}
+    assert_response :see_other
+    assert banner.reload.published?
+    get root_path
+    assert_select ".lm-banner-with-image picture", minimum: 1
   end
 
   test "admins can select and replace existing images from the visual library" do
