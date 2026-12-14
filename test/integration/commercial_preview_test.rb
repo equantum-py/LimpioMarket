@@ -1,6 +1,7 @@
 require "test_helper"
 
 class CommercialPreviewTest < ActionDispatch::IntegrationTest
+  include Devise::Test::IntegrationHelpers
   test "catalog has sixty isolated products and twelve merchants" do
     assert_equal 60, PreviewCatalog.products.length
     assert_equal 12, PreviewCatalog.stores.length
