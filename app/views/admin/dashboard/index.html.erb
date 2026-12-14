@@ -1,26 +1,62 @@
-<div class="admin-panel">
-  <header class="admin-header">
-    <strong>LimpioMarket | Administración</strong>
-    <%= link_to "Ver marketplace", root_path %>
-  </header>
-  <main class="admin-content">
-    <h1>Panel de control</h1>
-    <p>Resumen general de LimpioMarket</p>
-    <p><%= link_to "Administrar comercios", admin_stores_path %> · <%= link_to "Administrar usuarios", admin_users_path %> · <%= link_to "Categorías", admin_categories_path %></p>
-    <div class="admin-grid">
-      <% {
-        "Usuarios" => @users,
-        "Comercios" => @stores,
-        "Comercios aprobados" => @approved_stores,
-        "Comercios pendientes" => @pending_stores,
-        "Productos" => @products,
-        "Pedidos" => @orders
-      }.each do |label, value| %>
-        <article class="admin-card">
-          <span><%= label %></span>
-          <strong><%= value %></strong>
-        </article>
-      <% end %>
-    </div>
-  </main>
+<% content_for :workspace_title, "Resumen general" %>
+<div class="workspace-section-head">
+  <div><p class="workspace-eyebrow">CENTRO DE CONTROL</p><h1>Resumen del marketplace</h1><p class="workspace-description">Actividad comercial real de LimpioMarket.</p></div>
+  <div class="workspace-actions"><%= link_to "Comercios", admin_stores_path, class: "workspace-button" %><%= link_to "+ Nuevo comercio", new_admin_store_path, class: "workspace-button primary" %></div>
+</div>
+<nav class="workspace-periods" aria-label="Período de análisis">
+  <% [7,30,90].each do |days| %><%= link_to "#{days} días", admin_root_path(days: days), class: "workspace-period#{' is-current' if @period == days}" %><% end %>
+</nav>
+<section class="workspace-kpi-grid" aria-label="Indicadores principales">
+  <% [["Ventas totales", admin_money(@total_sales), "Pedidos no cancelados"],
+      ["Pedidos recibidos", @order_count, "En el período"],
+      ["Ticket promedio", admin_money(@average_ticket), "Por pedido no cancelado"],
+      ["Comisiones generadas", admin_money(@commissions), "Importe del marketplace"],
+      ["Comercios activos", @approved_stores, "Aprobados"],
+      ["Pendientes", @pending_stores, "Requieren revisión"],
+      ["Productos publicados", @published_products, "Catálogo visible por estado"],
+      ["Usuarios registrados", @users, "Cuentas registradas"]].each do |label,value,note| %>
+    <article class="workspace-kpi"><small><%= label %></small><strong><%= value %></strong><p class="workspace-kpi-note"><%= note %></p></article>
+  <% end %>
+</section>
+<div class="workspace-panels">
+  <section class="workspace-surface">
+    <div class="workspace-surface-heading"><h2>Evolución de ventas</h2><span class="workspace-subtle">Últimos <%= @period %> días</span></div>
+    <% if @timeline.empty? %>
+      <div class="workspace-empty"><strong>Sin ventas registradas</strong>Las ventas aparecerán cuando existan pedidos en este período.</div>
+    <% else %>
+      <% maximum = @timeline.values.max.to_f %>
+      <div class="workspace-bars" role="img" aria-label="Ventas diarias en guaraníes">
+        <% @timeline.each do |date, amount| %>
+          <div class="workspace-bar-col" title="<%= date %>: <%= admin_money(amount) %>">
+            <span class="workspace-bar" style="height: <%= [(amount.to_f / maximum * 100).round, 3].max %>%"></span>
+            <small><%= date.strftime("%d/%m") %></small>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+  <section class="workspace-surface">
+    <div class="workspace-surface-heading"><h2>Alertas y pendientes</h2></div>
+    <div class="workspace-data-row"><div><strong>Comercios para aprobar</strong><small>Solicitudes pendientes</small></div><%= link_to @pending_stores, admin_stores_path %></div>
+    <div class="workspace-data-row"><div><strong>Pedidos pendientes</strong><small>En el período seleccionado</small></div><%= link_to @pending_orders, seller_orders_path(status: "pending") %></div>
+    <div class="workspace-data-row"><div><strong>Variantes agotadas</strong><small>Inventario global</small></div><strong><%= @out_of_stock %></strong></div>
+    <div class="workspace-list-actions" style="margin-top:16px"><%= link_to "Gestionar comercios", admin_stores_path %><%= link_to "Gestionar categorías", admin_categories_path %></div>
+  </section>
+</div>
+<div class="workspace-panels">
+  <section class="workspace-surface">
+    <div class="workspace-surface-heading"><h2>Últimos pedidos</h2><%= link_to "Ver pedidos", seller_orders_path %></div>
+    <% if @recent_orders.empty? %><div class="workspace-empty"><strong>Sin pedidos recientes</strong>Los nuevos pedidos aparecerán aquí.</div><% end %>
+    <% @recent_orders.each do |order| %>
+      <div class="workspace-data-row"><div><strong>Pedido #<%= order.id %> · <%= order.store.name %></strong><small><%= l(order.created_at, format: :short) %></small></div><div><%= admin_status(order.status) %><small><%= admin_money(order.total_pyg) %></small></div></div>
+    <% end %>
+  </section>
+  <section class="workspace-surface">
+    <div class="workspace-surface-heading"><h2>Comercios destacados</h2><span class="workspace-subtle">Por ventas</span></div>
+    <% if @top_stores.empty? %><div class="workspace-empty"><strong>Sin datos de ventas</strong>No hay comercios con ventas en este período.</div><% end %>
+    <% @top_stores.each do |name, total| %><div class="workspace-data-row"><strong><%= name %></strong><span><%= admin_money(total) %></span></div><% end %>
+    <h2 style="margin-top:20px">Productos más vendidos</h2>
+    <% if @top_products.empty? %><p class="workspace-subtle">Aún no hay productos vendidos.</p><% end %>
+    <% @top_products.each do |name,qty| %><div class="workspace-data-row"><strong><%= name %></strong><span><%= qty %> unidades</span></div><% end %>
+  </section>
 </div>

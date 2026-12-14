@@ -1,26 +1,44 @@
-<main class="admin-content">
-  <h1>Mi comercio</h1>
-  <%= link_to "Marketplace", root_path %> ·
-  <%= link_to "Administrar productos", seller_products_path %> ·
-  <%= link_to "Control de inventario", seller_inventory_index_path %> · <%= link_to "Pedidos", seller_orders_path %>
-  <div class="admin-grid">
-    <article class="admin-card">Productos <strong><%= @products.size %></strong></article>
-    <article class="admin-card">Pedidos <strong><%= @orders %></strong></article>
-    <article class="admin-card">Variantes con stock bajo <strong><%= @low_stock %></strong></article>
+<% content_for :workspace_title, "Mi comercio" %>
+<div class="workspace-section-head">
+  <div><p class="workspace-eyebrow">PANEL COMERCIAL</p><h1>Resumen de mis comercios</h1><p class="workspace-description">Ventas, pedidos e inventario de tus tiendas aprobadas.</p></div>
+  <div class="workspace-actions">
+    <%= link_to "Ver pedidos", seller_orders_path, class: "workspace-button" %>
+    <%= link_to "Administrar productos", seller_products_path, class: "workspace-button primary" %>
   </div>
-  <h2>Indicadores comerciales</h2>
-  <% values = Order.where(store_id: @stores.select(:id)) %>
-  <% valid_sales = values.where.not(status: "cancelled") %>
-  <div class="admin-grid">
-    <article class="admin-card">Recibidos hoy <strong><%= values.where(created_at: Time.zone.today.all_day).count %></strong></article>
-    <% %w[pending preparing delivered cancelled].each do |status| %><article class="admin-card"><%= status.humanize %> <strong><%= values.where(status: status).count %></strong></article><% end %>
-    <article class="admin-card">Ventas <strong>Gs. <%= number_with_delimiter(valid_sales.sum("subtotal_pyg + delivery_pyg"), delimiter: ".") %></strong></article>
-    <article class="admin-card">Comisiones <strong>Gs. <%= number_with_delimiter(valid_sales.sum(:commission_pyg), delimiter: ".") %></strong></article>
-    <article class="admin-card">Neto comercios <strong>Gs. <%= number_with_delimiter(valid_sales.sum("subtotal_pyg + delivery_pyg - commission_pyg"), delimiter: ".") %></strong></article>
-  </div>
-  <h2>Mis comercios</h2>
-  <% if @stores.empty? %><p>No tenés comercios aprobados asignados.</p><% end %>
-  <% @stores.each do |store| %><p><%= store.name %></p><% end %>
-  <h2>Inventario</h2>
-  <div class="admin-grid"><% @products.each do |product| %><article class="admin-card"><h3><%= product.name %></h3><p><%= product.store.name %></p><p>Stock: <%= product.product_variants.sum(&:stock) %></p></article><% end %></div>
-</main>
+</div>
+<% if @stores.length > 1 %>
+<form action="<%= seller_root_path %>" method="get" class="workspace-store-filter">
+  <label for="store_id">Comercio</label><select id="store_id" name="store_id"><option value="">Todos mis comercios</option>
+  <% @stores.each do |store| %><option value="<%= store.id %>" <%= "selected" if params[:store_id].to_s == store.id.to_s %>><%= store.name %></option><% end %>
+  </select><button type="submit">Filtrar</button>
+</form>
+<% end %>
+<% if @stores.empty? %><div class="workspace-surface workspace-empty"><strong>Sin comercios aprobados</strong>Cuando tengas comercios habilitados, vas a ver sus indicadores acá.</div><% end %>
+<section class="workspace-kpi-grid" aria-label="Indicadores de mis comercios">
+  <% [["Ventas registradas", admin_money(@total_sales), "Pedidos no cancelados"],
+      ["Ingreso neto", admin_money(@net_sales), "Importe del comercio"],
+      ["Pedidos recibidos", @order_count, "Historial total"],
+      ["Comisiones", admin_money(@commissions), "Comisión del marketplace"],
+      ["Pendientes", @pending_orders, "Por confirmar"],
+      ["En preparación", @preparing_orders, "Pedidos activos"],
+      ["Entregados", @delivered_orders, "Pedidos finalizados"],
+      ["Productos publicados", @products_count, "Catálogo activo"]].each do |label,value,note| %>
+    <article class="workspace-kpi"><small><%= label %></small><strong><%= value %></strong><p class="workspace-kpi-note"><%= note %></p></article>
+  <% end %>
+</section>
+<div class="workspace-panels">
+  <section class="workspace-surface">
+    <div class="workspace-surface-heading"><h2>Últimos pedidos</h2><%= link_to "Ver todos", seller_orders_path %></div>
+    <% if @recent_orders.empty? %><div class="workspace-empty"><strong>Sin pedidos todavía</strong>Las ventas de tus comercios aparecerán aquí.</div><% end %>
+    <% @recent_orders.each do |order| %>
+      <div class="workspace-data-row"><div><strong><%= link_to "Pedido ##{order.id}", seller_order_path(order) %></strong><small><%= order.store.name %> · <%= l(order.created_at, format: :short) %></small></div><div><%= admin_status(order.status) %><small><%= admin_money(order.total_pyg) %></small></div></div>
+    <% end %>
+  </section>
+  <section class="workspace-surface">
+    <div class="workspace-surface-heading"><h2>Atención de inventario</h2></div>
+    <div class="workspace-data-row"><div><strong>Variantes agotadas</strong><small>Sin existencias</small></div><%= link_to @out_of_stock, seller_inventory_index_path(filter: "empty") %></div>
+    <div class="workspace-data-row"><div><strong>Stock bajo</strong><small>De 1 a 5 unidades</small></div><%= link_to @low_stock, seller_inventory_index_path(filter: "low") %></div>
+    <div class="workspace-list-actions" style="margin-top:16px"><%= link_to "Controlar inventario", seller_inventory_index_path %><%= link_to "Administrar productos", seller_products_path %></div>
+    <% @stores.each do |store| %><div class="workspace-data-row"><strong><%= store.name %></strong><span><%= admin_status(store.status) %></span></div><% end %>
+  </section>
+</div>
