@@ -190,5 +190,18 @@ jobs:
             puts "LIVE MAIN BANNERS RENDERED: #{heroes.length}"
             puts "LIVE EXISTING banner principal: #{banner ? "PRESENT" : "NOT FOUND"}"
             puts "LIVE banner principal image: #{banner&.at_css("picture img") ? "PRESENT" : "NOT FOUND"}"
+            if banner
+              require "net/http"
+              require "uri"
+              {"Desktop" => banner.at_css("picture img")&.[]("src"),
+               "Mobile" => banner.at_css("picture source")&.[]("srcset")}.each do |kind, src|
+                abort "LIVE #{kind}: image missing" if src.to_s.empty?
+                uri = URI.join("https://limpiomarket.vercel.app/", src.split(",").first.strip.split(" ").first)
+                abort "LIVE #{kind}: unexpected host" unless uri.scheme == "https" && uri.host == "limpiomarket.vercel.app" && uri.path.start_with?("/rails/active_storage/")
+                response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 15) { |http| http.get(uri.request_uri) }
+                puts "LIVE #{kind} image GET: HTTP #{response.code}, type=#{response["content-type"]}"
+                abort "LIVE #{kind}: file cannot be displayed" unless response.code == "200" && response["content-type"].to_s.start_with?("image/") && response.body.bytesize.positive?
+              end
+            end
           '
 
