@@ -5,6 +5,7 @@
 <%= form_with url: admin_media_assets_path, method: :post, multipart: true do |f| %>
   <p><%= label_tag "media_asset_files", "Seleccionar imágenes" %><%= file_field_tag "media_asset[files][]", multiple: true, accept: "image/jpeg,image/png,image/webp", required: true, class: "workspace-drop-target" %></p>
   <p><%= label_tag "media_asset_alt_text", "Texto alternativo" %><%= text_field_tag "media_asset[alt_text]", nil, maxlength: 250 %></p>
+  <div data-media-preview class="workspace-media-upload-preview" aria-live="polite">Arrastrá imágenes al selector o elegilas desde tu equipo.</div>
   <%= f.submit "Subir imágenes" %>
 <% end %><% end %>
 </section></main>

@@ -4,3 +4,4 @@ import "notice_dismiss"
 
 Application.start()
 import "cms_sort"
+import "media_dropzone"

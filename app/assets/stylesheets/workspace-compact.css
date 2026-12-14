@@ -61,3 +61,9 @@ body:not(.workspace-page) .workspace-flash-dismiss{background:transparent;border
 .workspace-drop-target{border:2px dashed #c3d6c9!important;background:#f5faf6!important;padding:18px!important;min-height:75px!important;border-radius:10px!important}
 
 .workspace-page [data-sort-id]{cursor:grab}.workspace-page [data-sort-id]:active{cursor:grabbing}.workspace-page [data-sort-id].is-dragging{opacity:.55;background:#eaf4ed}
+
+.workspace-media-upload-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px;color:#596f5e;font-size:11px;margin:12px 0}
+.workspace-media-upload-item{border:1px solid #dce7df;border-radius:8px;overflow:hidden;padding:5px;min-width:0}
+.workspace-media-upload-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px}
+.workspace-media-upload-item span{display:block;margin-top:4px;overflow-wrap:anywhere}
+.workspace-drop-target.is-drop-hover{border-color:#28543a!important;background:#e9f6ee!important}
