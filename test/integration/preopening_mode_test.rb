@@ -8,7 +8,8 @@ class PreopeningModeTest < ActionDispatch::IntegrationTest
     get root_path
     assert_response :success
     assert_match(/Estamos preparando LimpioMarket/, response.body)
-    assert_select ".lm-category-rail a[href]", minimum: 12
+    assert_select ".lm-category-rail a[href]", count: 10
+    assert_select ".lm-commercial-home .goods", 4
     assert_select ".goods a[href*='/productos/demo-']", minimum: 5
     assert_select "form[action='/carrito']", 0
     assert_match(/noindex/, response.headers.fetch("X-Robots-Tag"))
