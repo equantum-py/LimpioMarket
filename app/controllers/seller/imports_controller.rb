@@ -1,5 +1,4 @@
 require "csv"
-require "digest"
 
 module Seller
   class ImportsController < ApplicationController
@@ -25,10 +24,12 @@ module Seller
       @store = @stores.find(params.require(:store_id))
       upload = params[:file]
       raise InvalidImport, "Seleccioná un archivo CSV." unless upload.respond_to?(:read) && File.extname(upload.original_filename).downcase == ".csv"
-      raise InvalidImport, "El archivo supera 2 MB." if upload.size > MAX_BYTES
+      raise InvalidImport, "El archivo está vacío o supera 2 MB." unless upload.size.between?(1, MAX_BYTES)
       content = upload.read.force_encoding(Encoding::UTF_8).sub(/\A\uFEFF/, "")
       raise InvalidImport, "El archivo no tiene una codificación válida." unless content.valid_encoding?
       table = CSV.parse(content, headers: true, col_sep: content.lines.first.to_s.include?(";") ? ";" : ",")
+      required = %w[codigo nombre categoria precio_gs stock]
+      raise InvalidImport, "La plantilla no tiene las columnas necesarias." unless (required - table.headers.map { |h| h.to_s.strip.downcase }).empty?
       raise InvalidImport, "El archivo debe contener entre 1 y 500 productos." unless table.size.between?(1, MAX_ROWS)
       @rows = table.each_with_index.map { |row, index| prepare_row(row.to_h, index + 2) }
       @errors = @rows.flat_map { |row| row[:errors].map { |error| "Fila #{row[:line]}: #{error}" } }
@@ -57,6 +58,8 @@ module Seller
         end
       end
       redirect_to seller_products_path, notice: "Importación finalizada: #{@created} creados, #{@updated} actualizados.", status: :see_other
+    rescue ActiveRecord::RecordInvalid, InventoryAdjuster::InvalidAdjustment
+      redirect_to new_seller_import_path, alert: "No se importó ningún producto. Revisá los datos.", status: :see_other
     rescue CSV::MalformedCSVError
       redirect_to new_seller_import_path, alert: "El CSV está dañado o tiene columnas inválidas.", status: :see_other
     rescue InvalidImport => e
@@ -86,8 +89,6 @@ module Seller
       errors << "Precio inválido." unless price && price >= 0
       errors << "Stock inválido." unless stock && stock >= 0
       variant = ProductVariant.where(store_id: @store.id, sku: sku).order(:id).first if sku.present?
-      duplicate = ProductVariant.where(store_id: @store.id, sku: sku).where.not(id: variant&.id).exists? if variant
-      errors << "Código duplicado." if duplicate
       {line: line, sku: sku, name: name, category: category, price: price, stock: stock,
        description: fields["descripcion"].to_s, published: fields["publicado"].to_s.strip.downcase.in?(%w[si sí 1 true publicado]),
        variant: variant, product: variant&.product, errors: errors}
