@@ -1,0 +1,23 @@
+/* Panel simplificado: solamente dentro del espacio de vendedores. */
+.seller-simple .workspace-section-head h1{margin-bottom:3px}
+.seller-attention{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#f1f7f1;border:1px solid #c7e1cb;border-radius:10px;padding:12px 14px;margin-bottom:12px;color:#23573b}
+.seller-attention a{color:#23573b;font-weight:700;text-decoration:underline}
+.seller-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seller-kpis .workspace-kpi{min-height:72px}
+.seller-simple .workspace-table-shell td small{display:block;color:#738077;margin-top:3px}
+.seller-simple .workspace-table-shell form{margin:0}
+.seller-simple .seller-quick-button{white-space:nowrap;min-height:34px!important;padding:7px 10px!important}
+.seller-more-filters{flex:1 1 100%;font-size:12px}
+.seller-more-filters summary,.seller-history summary{cursor:pointer;font-weight:700;color:#28543a;padding:6px 0}
+.seller-more-filters[open] p{display:inline-block;vertical-align:bottom;min-width:145px;margin:8px 12px 8px 0}
+.seller-history{margin-top:12px}
+.workspace-page .seller-cancel-button{background:white!important;color:#9e2a2a!important;border:1px solid #eacaca!important;margin-top:12px!important}
+.seller-product-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.seller-product-fields .seller-field-full{grid-column:1 / -1}
+.seller-product-fields details{grid-column:1 / -1}
+.seller-product-fields details summary{cursor:pointer;color:#28543a;font-weight:700;padding:10px 0}
+.seller-product-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seller-product-actions label{display:inline-flex!important;align-items:center;gap:7px;margin:0!important}
+.seller-product-photo{width:46px;height:46px;object-fit:cover;border-radius:6px;background:#f2f3f2}
+@media(max-width:1100px){.seller-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.seller-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-attention{flex-wrap:wrap}.seller-product-fields{grid-template-columns:1fr}.seller-product-fields .seller-field-full{grid-column:auto}.seller-simple .workspace-table-shell table{min-width:560px}}

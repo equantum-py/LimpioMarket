@@ -1,20 +1,27 @@
 <% content_for :workspace_title, "Pedidos" %>
-<main class="admin-content">
-  <div class="workspace-section-head"><div><h1>Gestión de pedidos</h1><p class="workspace-description">Seguí las ventas y gestioná su preparación y entrega.</p></div></div>
+<main class="admin-content seller-simple">
+  <div class="workspace-section-head"><div><h1>Pedidos</h1><p class="workspace-description">Primero los pedidos que necesitan atención.</p></div>
+    <%= link_to "Descargar CSV", seller_orders_path(request.query_parameters.except("page").merge(format: :csv)), class: "workspace-button" %>
+  </div>
+  <% if @new_orders.positive? %><div class="seller-attention" role="status"><strong><%= @new_orders %> pedido<%= "s" if @new_orders != 1 %> nuevo<%= "s" if @new_orders != 1 %></strong><%= link_to "Ver pendientes", seller_orders_path(status: "pending") %></div><% end %>
   <%= form_with url: seller_orders_path, method: :get, class: "workspace-filters" do |f| %>
-    <p><%= f.label :q, "Buscar pedido, cliente o SKU" %><%= f.search_field :q, value: params[:q], placeholder: "Número, correo, producto..." %></p>
-    <p><%= f.label :status, "Estado" %><%= f.select :status, [["Todos", ""]] + Order::STATUSES.map { |s| [s.humanize, s] }, selected: params[:status] %></p>
-    <p><%= f.label :from, "Desde" %><%= f.date_field :from, value: params[:from] %></p>
-    <p><%= f.label :to, "Hasta" %><%= f.date_field :to, value: params[:to] %></p>
-    <%= f.submit "Filtrar" %><%= link_to "Limpiar", seller_orders_path, class: "workspace-button" %>
+    <p><%= f.label :q, "Buscar pedido o cliente" %><%= f.search_field :q, value: params[:q], placeholder: "Número, correo o producto" %></p>
+    <p><%= f.label :status, "Estado" %><%= f.select :status, [["Todos", ""]] + Order::STATUSES.map { |s| [seller_order_status(s), s] }, selected: params[:status] %></p>
+    <%= f.submit "Buscar" %><%= link_to "Limpiar", seller_orders_path, class: "workspace-button" %>
+    <details class="seller-more-filters"><summary>Filtrar por fecha</summary><p><%= f.label :from, "Desde" %><%= f.date_field :from, value: params[:from] %></p><p><%= f.label :to, "Hasta" %><%= f.date_field :to, value: params[:to] %></p><%= f.submit "Aplicar" %></details>
   <% end %>
   <section class="workspace-surface" style="padding:0">
-    <% if @orders.empty? %><div class="workspace-empty"><strong>Sin pedidos encontrados</strong>Modificá los filtros o consultá más adelante.</div><% else %>
-      <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Pedido</th><th>Comercio</th><th>Comprador</th><th>Fecha</th><th>Estado</th><th>Total</th><th></th></tr></thead><tbody>
-      <% @orders.each do |order| %><tr>
-        <td><h2 class="workspace-table-heading"><%= link_to "Pedido ##{order.id}", seller_order_path(order) %></h2></td><td><%= order.store.name %></td><td><%= order.checkout.user.email %></td><td><%= l(order.created_at, format: :short) %></td>
-        <td><%= admin_status(order.status) %></td><td><strong><%= admin_money(order.total_pyg) %></strong></td><td><%= link_to "Abrir", seller_order_path(order) %></td>
-      </tr><% end %></tbody></table></div>
+    <% if @orders.empty? %><div class="workspace-empty"><strong>Sin pedidos encontrados</strong>Probá con otro filtro.</div><% else %>
+      <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th>Total</th><th>Acción</th></tr></thead><tbody>
+        <% @orders.each do |order| %><tr>
+          <td><h2 class="workspace-table-heading"><%= link_to "Pedido ##{order.id}", seller_order_path(order) %></h2><small><%= order.store.name %></small></td>
+          <td><%= order.checkout.user.email %></td><td><%= l(order.created_at, format: :short) %></td>
+          <td><%= seller_order_status(order.status) %></td><td><strong><%= admin_money(order.total_pyg) %></strong></td>
+          <td><% if (next_status = seller_next_order_status(order)) %>
+            <%= button_to seller_order_action(next_status), seller_order_path(order), method: :patch, params: {order: {status: next_status}}, form: {data: {turbo_confirm: "¿Confirmás este cambio?"}}, class: "seller-quick-button" %>
+          <% else %><%= link_to "Ver", seller_order_path(order) %><% end %></td>
+        </tr><% end %></tbody></table></div>
     <% end %>
   </section>
-<%= render "layouts/pagination", page: @page, total: @total_orders, path: seller_orders_path %></main>
+  <%= render "layouts/pagination", page: @page, total: @total_orders, path: seller_orders_path %>
+</main>

@@ -1,55 +1,24 @@
-<% content_for :workspace_title, "Mi comercio" %>
-<div class="workspace-section-head">
-  <div><p class="workspace-eyebrow">PANEL COMERCIAL</p><h1>Resumen de mis comercios</h1><p class="workspace-description">Ventas, pedidos e inventario de tus tiendas aprobadas.</p></div>
-  <div class="workspace-actions">
-    <%= link_to "Ver pedidos", seller_orders_path, class: "workspace-button" %>
-    <% if @stores.one? %><%= link_to "+ Crear producto", new_seller_product_path(store_id: @stores.first.id), class: "workspace-button primary" %><% else %><%= link_to "Administrar productos", seller_products_path, class: "workspace-button primary" %><% end %>
+<% content_for :workspace_title, "Inicio" %>
+<div class="seller-simple">
+  <div class="workspace-section-head"><div><h1>Mi comercio</h1><p class="workspace-description">Lo importante para vender y atender pedidos.</p></div>
+    <div class="workspace-actions">
+      <%= link_to "Ver pedidos", seller_orders_path, class: "workspace-button" %>
+      <%= link_to "Agregar producto", @stores.one? ? new_seller_product_path(store_id: @stores.first.id) : seller_products_path, class: "workspace-button primary" %>
+    </div>
   </div>
-</div>
-<% if @stores.length > 1 %>
-<form action="<%= seller_root_path %>" method="get" class="workspace-store-filter">
-  <label for="store_id">Comercio</label><select id="store_id" name="store_id"><option value="">Todos mis comercios</option>
-  <% @stores.each do |store| %><option value="<%= store.id %>" <%= "selected" if params[:store_id].to_s == store.id.to_s %>><%= store.name %></option><% end %>
-  </select><button type="submit">Filtrar</button>
-</form>
-<% end %>
-<% if @stores.empty? %><div class="workspace-surface workspace-empty"><strong>Sin comercios aprobados</strong>Cuando tengas comercios habilitados, vas a ver sus indicadores acá.</div><% end %>
-<section class="workspace-kpi-grid" aria-label="Indicadores de mis comercios">
-  <% [["Ventas registradas", admin_money(@total_sales), "Pedidos no cancelados"],
-      ["Ingreso neto", admin_money(@net_sales), "Importe del comercio"],
-      ["Pedidos recibidos", @order_count, "Historial total"],
-      ["Comisiones", admin_money(@commissions), "Comisión del marketplace"],
-      ["Pendientes", @pending_orders, "Por confirmar"],
-      ["En preparación", @preparing_orders, "Pedidos activos"],
-      ["Entregados", @delivered_orders, "Pedidos finalizados"],
-      ["Productos publicados", @products_count, "Catálogo activo"]].each do |label,value,note| %>
-    <article class="workspace-kpi"><small><%= label %></small><strong><%= value %></strong><p class="workspace-kpi-note"><%= note %></p></article>
-  <% end %>
-</section>
-<div class="workspace-panels">
-  <section class="workspace-surface">
-    <div class="workspace-surface-heading"><h2>Últimos pedidos</h2><%= link_to "Ver todos", seller_orders_path %></div>
-    <% if @recent_orders.empty? %><div class="workspace-empty"><strong>Sin pedidos todavía</strong>Las ventas de tus comercios aparecerán aquí.</div><% end %>
-    <% @recent_orders.each do |order| %>
-      <div class="workspace-data-row"><div><strong><%= link_to "Pedido ##{order.id}", seller_order_path(order) %></strong><small><%= order.store.name %> · <%= l(order.created_at, format: :short) %></small></div><div><%= admin_status(order.status) %><small><%= admin_money(order.total_pyg) %></small></div></div>
+  <% if @stores.many? %><%= form_with url: seller_root_path, method: :get, class: "workspace-store-filter" do |f| %><%= f.label :store_id, "Comercio" %><%= f.collection_select :store_id, @stores, :id, :name, include_blank: "Todos" %><%= f.submit "Ver" %><% end %><% end %>
+  <% if @stores.empty? %><div class="workspace-surface workspace-empty"><strong>Tu tienda está pendiente de habilitación</strong>Cuando esté aprobada podrás cargar productos.</div><% end %>
+  <% if @new_orders.positive? %><div class="seller-attention" role="status"><strong>Tenés <%= @new_orders %> pedidos nuevos.</strong><%= link_to "Atender ahora", seller_orders_path(status: "pending") %></div><% end %>
+  <section class="workspace-kpi-grid seller-kpis">
+    <% [["Pedidos nuevos", @new_orders], ["Pedidos pendientes", @pending_orders],
+        ["Ventas del mes", admin_money(@month_sales)], ["Productos activos", @products_count],
+        ["Productos sin stock", @out_of_stock]].each do |label, value| %>
+      <article class="workspace-kpi"><small><%= label %></small><strong><%= value %></strong></article>
     <% end %>
   </section>
   <section class="workspace-surface">
-    <div class="workspace-surface-heading"><h2>Atención de inventario</h2></div>
-    <div class="workspace-data-row"><div><strong>Variantes agotadas</strong><small>Sin existencias</small></div><%= link_to @out_of_stock, seller_inventory_index_path(filter: "empty") %></div>
-    <div class="workspace-data-row"><div><strong>Stock bajo</strong><small>De 1 a 5 unidades</small></div><%= link_to @low_stock, seller_inventory_index_path(filter: "low") %></div>
-    <div class="workspace-list-actions" style="margin-top:16px"><%= link_to "Controlar inventario", seller_inventory_index_path %><%= link_to "Administrar productos", seller_products_path %></div>
-    <% @stores.each do |store| %><div class="workspace-data-row"><strong><%= store.name %></strong><span><%= admin_status(store.status) %></span></div><% end %>
+    <div class="workspace-surface-heading"><h2>Pedidos recientes</h2><%= link_to "Ver todos", seller_orders_path %></div>
+    <% if @recent_orders.empty? %><div class="workspace-empty"><strong>Aún no hay pedidos</strong>Los nuevos pedidos aparecerán acá.</div><% end %>
+    <% @recent_orders.each do |order| %><div class="workspace-data-row"><div><strong><%= link_to "Pedido ##{order.id}", seller_order_path(order) %></strong><small><%= order.store.name %> · <%= l(order.created_at, format: :short) %></small></div><div><span><%= seller_order_status(order.status) %></span><small><%= admin_money(order.total_pyg) %></small></div></div><% end %>
   </section>
 </div>
-
-<section class="workspace-surface" style="margin-top:18px">
-<div class="workspace-surface-heading"><h2>Inventario de mis comercios</h2><%= link_to "Ver productos", seller_products_path %></div>
-<% scoped_products = Product.where(store_id: @store_scope.select(:id)).order(:name).limit(8) %>
-<% if scoped_products.empty? %><div class="workspace-empty"><strong>No hay productos registrados</strong>Agregá productos para empezar a vender.</div><% end %>
-<div class="workspace-products-list">
-<% scoped_products.each do |product| %>
-<div class="workspace-data-row"><div><h3><%= product.name %></h3><small><%= product.store.name %></small></div><%= link_to "Editar", edit_seller_product_path(product) %></div>
-<% end %>
-</div>
-</section>

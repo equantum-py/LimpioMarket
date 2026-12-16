@@ -1,26 +1,18 @@
 module Seller
   class DashboardController < ApplicationController
     before_action :authenticate_user!
+
     def index
       return head :forbidden unless current_user.seller?
       @stores = current_user.stores.approved.order(:name)
-      @store_scope = @stores
-      if params[:store_id].present?
-        @store_scope = @stores.where(id: params[:store_id])
-      end
+      @store_scope = params[:store_id].present? ? @stores.where(id: params[:store_id]) : @stores
       @orders_scope = Order.where(store_id: @store_scope.select(:id))
-      @sales_scope = @orders_scope.where.not(status: "cancelled")
-      @total_sales = @sales_scope.sum("subtotal_pyg + delivery_pyg")
-      @commissions = @sales_scope.sum(:commission_pyg)
-      @net_sales = @total_sales - @commissions
-      @order_count = @orders_scope.count
-      @pending_orders = @orders_scope.where(status: "pending").count
-      @preparing_orders = @orders_scope.where(status: "preparing").count
-      @delivered_orders = @orders_scope.where(status: "delivered").count
+      @new_orders = @orders_scope.where(status: "pending").count
+      @pending_orders = @orders_scope.where(status: %w[confirmed preparing ready_for_pickup in_transit]).count
+      @month_sales = @orders_scope.where(status: "delivered", created_at: Time.current.beginning_of_month..Time.current.end_of_month).sum("subtotal_pyg + delivery_pyg")
       @products_count = Product.where(store_id: @store_scope.select(:id), active: true).count
-      @low_stock = ProductVariant.where(store_id: @store_scope.select(:id), stock: 1..5).count
-      @out_of_stock = ProductVariant.where(store_id: @store_scope.select(:id), stock: 0).count
-      @recent_orders = @orders_scope.includes(:store).order(created_at: :desc).limit(6)
+      @out_of_stock = Product.where(store_id: @store_scope.select(:id), id: ProductVariant.where(stock: 0).select(:product_id)).distinct.count
+      @recent_orders = @orders_scope.includes(:store).order(created_at: :desc).limit(5)
     end
   end
 end

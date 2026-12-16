@@ -1,36 +1,29 @@
-<% content_for :workspace_title, "Detalle del pedido" %>
-<main class="admin-content">
-<div class="workspace-section-head"><div><p class="workspace-eyebrow">PEDIDO #<%= @order.id %></p><h1>Detalle de pedido</h1><p class="workspace-description"><%= @order.store.name %> · <%= l(@order.created_at, format: :short) %></p></div><%= admin_status(@order.status) %></div>
-<div class="workspace-panels">
-  <section class="workspace-surface">
-    <h2>Resumen de la compra</h2>
-    <div class="workspace-data-row"><span>Comprador</span><strong><%= @order.checkout.user.email %></strong></div>
-    <div class="workspace-data-row"><span>Modalidad</span><strong><%= @order.fulfillment.humanize %></strong></div>
-    <div class="workspace-data-row"><span>Medio de pago</span><strong><%= @order.payment_method.humanize %></strong></div>
-    <div class="workspace-data-row"><span>Subtotal</span><strong><%= admin_money(@order.subtotal_pyg) %></strong></div>
-    <div class="workspace-data-row"><span>Envío</span><strong><%= admin_money(@order.delivery_pyg) %></strong></div>
-    <div class="workspace-data-row"><span>Comisión</span><strong><%= admin_money(@order.commission_pyg) %></strong></div>
-    <div class="workspace-data-row"><strong>Total</strong><strong><%= admin_money(@order.total_pyg) %></strong></div>
-    <div class="workspace-data-row"><span>Neto comercio</span><strong><%= admin_money(@order.net_pyg) %></strong></div>
-  </section>
-  <section class="workspace-surface"><h2>Actualizar estado</h2><p class="workspace-description">Solo podés avanzar según el flujo permitido.</p>
-    <% if OrderTransition.allowed(@order).empty? %><div class="workspace-empty"><strong>Pedido finalizado</strong>No hay más transiciones disponibles.</div><% else %>
-      <%= form_with url: seller_order_path(@order), method: :patch, data: { turbo_confirm: "¿Confirmás este cambio de estado?" } do |f| %>
-        <%= f.fields_for :order do |o| %><p><%= o.label :status, "Nuevo estado" %><%= o.select :status, OrderTransition.allowed(@order).map { |s| [s.humanize, s] } %></p><% end %>
-        <%= f.submit "Confirmar cambio" %>
+<% content_for :workspace_title, "Pedido ##{@order.id}" %>
+<main class="admin-content seller-simple">
+  <div class="workspace-section-head"><div><p class="workspace-eyebrow">PEDIDO #<%= @order.id %></p><h1>Detalle del pedido</h1><p class="workspace-description"><%= @order.store.name %> · <%= l(@order.created_at, format: :short) %></p></div><%= link_to "Volver a pedidos", seller_orders_path, class: "workspace-button" %></div>
+  <div class="workspace-panels">
+    <section class="workspace-surface">
+      <h2>Compra</h2>
+      <div class="workspace-data-row"><span>Cliente</span><strong><%= @order.checkout.user.email %></strong></div>
+      <div class="workspace-data-row"><span>Entrega</span><strong><%= @order.fulfillment == "pickup" ? "Retiro en tienda" : "Envío" %></strong></div>
+      <div class="workspace-data-row"><span>Pago</span><strong><%= @order.payment_method.humanize %></strong></div>
+      <div class="workspace-data-row"><span>Total</span><strong><%= admin_money(@order.total_pyg) %></strong></div>
+      <div class="workspace-data-row"><span>Estado</span><strong><%= seller_order_status(@order.status) %></strong></div>
+    </section>
+    <section class="workspace-surface"><h2>Acciones</h2>
+      <% if (next_status = seller_next_order_status(@order)) %>
+        <%= button_to seller_order_action(next_status), seller_order_path(@order), method: :patch, params: {order: {status: next_status}}, form: {data: {turbo_confirm: "¿Confirmás el cambio?"}} %>
       <% end %>
-    <% end %>
-  </section>
-</div>
-<section class="workspace-surface" style="margin-bottom:18px"><div class="workspace-surface-heading"><h2>Productos del pedido</h2></div>
-  <div class="workspace-table-shell"><table><thead><tr><th>Producto</th><th>SKU</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody>
-    <% @order.order_items.each do |item| %><tr><td><strong><%= item.product_name %></strong></td><td><%= item.product_variant.sku %></td><td><%= item.quantity %></td><td><%= admin_money(item.unit_price_pyg) %></td><td><%= admin_money(item.unit_price_pyg * item.quantity) %></td></tr><% end %>
-  </tbody></table></div>
-</section>
-<section class="workspace-surface"><h2>Historial de estados</h2>
-  <% if @order.order_events.empty? %><div class="workspace-empty"><strong>Sin cambios anteriores</strong>Este pedido todavía no tiene movimientos de estado.</div><% end %>
-  <% @order.order_events.order(created_at: :desc).each do |event| %>
-    <div class="workspace-data-row"><div><strong><%= event.from_status.humanize %> → <%= event.to_status.humanize %></strong><small><%= event.user.email %></small></div><small><%= l(event.created_at, format: :short) %></small></div>
-  <% end %>
-</section>
+      <% if OrderTransition.allowed(@order).include?("cancelled") %>
+        <%= button_to "Cancelar pedido", seller_order_path(@order), method: :patch, params: {order: {status: "cancelled"}}, form: {data: {turbo_confirm: "¿Cancelar el pedido y devolver el stock?"}}, class: "seller-cancel-button" %>
+      <% end %>
+      <% if OrderTransition.allowed(@order).empty? %><p class="workspace-description">Pedido finalizado.</p><% end %>
+    </section>
+  </div>
+  <section class="workspace-surface"><h2>Productos</h2><div class="workspace-table-shell"><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th></tr></thead><tbody>
+    <% @order.order_items.each do |item| %><tr><td><strong><%= item.product_name %></strong><small> · <%= item.product_variant.sku %></small></td><td><%= item.quantity %></td><td><%= admin_money(item.unit_price_pyg * item.quantity) %></td></tr><% end %>
+  </tbody></table></div></section>
+  <details class="workspace-surface seller-history"><summary>Historial de estados (<%= @order.order_events.size %>)</summary>
+    <% @order.order_events.order(created_at: :desc).each do |event| %><div class="workspace-data-row"><span><%= seller_order_status(event.from_status) %> → <%= seller_order_status(event.to_status) %></span><small><%= l(event.created_at, format: :short) %></small></div><% end %>
+  </details>
 </main>
