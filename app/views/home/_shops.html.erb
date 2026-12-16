@@ -1,4 +1,4 @@
-<% if stores.to_a.any? %><section><h2><%= title %></h2><div class="tiles">
+<% if stores.to_a.any? %><section class="lm-store-section"><div class="row"><h2><%= title %></h2><%= link_to "Ver todos los comercios", shops_path %></div><div class="tiles">
   <% stores.each do |s| %><% if s.is_a?(Hash) %><%= link_to shop_path("demo-#{s[:id]}"), class: "tile lm-demo-store-card" do %>
       <div class="lm-demo-store-cover"><%= image_tag s[:image], alt: "", loading: "lazy" %></div>
       <div class="lm-demo-store-brand" style="--store-accent: <%= s[:color] %>">
