@@ -15,6 +15,7 @@
       <div class="workspace-table-shell"><table><thead><tr><th>Fila</th><th>Código</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Acción</th></tr></thead><tbody>
       <% @rows.first(100).each do |row| %><tr><td><%= row[:line] %></td><td><%= row[:sku] %></td><td><%= row[:name] %></td><td><%= row[:price] %></td><td><%= row[:stock] %></td><td><%= row[:errors].any? ? row[:errors].join(", ") : row[:variant] ? "Actualizar" : "Crear" %></td></tr><% end %></tbody></table></div>
       <p class="workspace-description">Se muestran las primeras 100 filas.</p>
+      <% if @errors.empty? %><%= form_with url: seller_imports_path, multipart: true do |f| %><%= f.hidden_field :store_id, value: @store.id %><%= f.hidden_field :confirm, value: "1" %><%= f.hidden_field :digest, value: @digest %><p><%= f.label :file, "Seleccioná el mismo archivo para confirmar" %><%= f.file_field :file, accept: ".csv,text/csv", required: true %></p><%= f.submit "Confirmar importación" %><% end %><% end %>
     </section>
   <% end %>
 </main>
