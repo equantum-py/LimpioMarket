@@ -1,0 +1,20 @@
+<% content_for :workspace_title, "Importar productos" %>
+<main class="admin-content seller-simple">
+  <div class="workspace-section-head"><div><h1>Importar productos</h1><p class="workspace-description">Descargá la plantilla, completala y revisá los datos antes de importar.</p></div><%= link_to "Descargar plantilla CSV", template_seller_imports_path, class: "workspace-button" %></div>
+  <section class="workspace-surface workspace-form-surface">
+  <%= form_with url: seller_imports_path, multipart: true do |f| %>
+    <p><%= f.label :store_id, "Comercio" %><%= f.collection_select :store_id, @stores, :id, :name, selected: @store&.id %></p>
+    <p><%= f.label :file, "Archivo CSV (hasta 500 productos)" %><%= f.file_field :file, accept: ".csv,text/csv", required: true %></p>
+    <p class="workspace-description">Campos: código, nombre, categoría, precio en guaraníes, stock, descripción y publicado.</p>
+    <%= f.submit "Revisar archivo" %>
+  <% end %>
+  </section>
+  <% if @rows %>
+    <section class="workspace-surface"><h2>Vista previa (<%= @rows.size %> filas)</h2>
+      <% if @errors.any? %><div role="alert" class="workspace-flash is-danger"><strong><%= @errors.size %> errores:</strong><%= @errors.first(30).join(" · ") %></div><% else %><p>La información está lista para importar. Los productos existentes se actualizarán solo dentro de tu comercio.</p><% end %>
+      <div class="workspace-table-shell"><table><thead><tr><th>Fila</th><th>Código</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Acción</th></tr></thead><tbody>
+      <% @rows.first(100).each do |row| %><tr><td><%= row[:line] %></td><td><%= row[:sku] %></td><td><%= row[:name] %></td><td><%= row[:price] %></td><td><%= row[:stock] %></td><td><%= row[:errors].any? ? row[:errors].join(", ") : row[:variant] ? "Actualizar" : "Crear" %></td></tr><% end %></tbody></table></div>
+      <p class="workspace-description">Se muestran las primeras 100 filas.</p>
+    </section>
+  <% end %>
+</main>
