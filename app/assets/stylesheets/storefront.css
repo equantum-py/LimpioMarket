@@ -301,3 +301,19 @@ body:has(.lm-shop){background:#f7f8fa}
 .lm-shop .lm-demo-store-brand small{display:block;font-size:10px;color:#6b7280;line-height:1.4;margin-top:3px}
 .lm-shop .lm-demo-store-explore{padding:8px 10px;border-top:1px solid #eef0ef;font-size:11px;font-weight:700;color:#b91820}
 @media(max-width:767px){.lm-shop .lm-demo-store-cover{height:65px}.lm-shop .lm-demo-store-brand{padding:7px;gap:6px}.lm-shop .lm-demo-store-monogram{width:35px;height:35px;font-size:11px}.lm-shop .lm-demo-store-brand strong{font-size:12px}.lm-shop .lm-demo-store-brand small{font-size:10px}}
+
+/* Compact commercial homepage */
+.lm-shop .lm-commercial-home>section{margin-block:18px}
+.lm-shop .lm-commercial-home h2{font-size:22px;font-weight:600}
+.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 60px)/6);scrollbar-width:none;scroll-snap-type:x proximity}
+.lm-shop .lm-commercial-home .goods article{min-width:0;scroll-snap-align:start}
+.lm-shop .lm-commercial-home .goods article h3{font-size:14px;font-weight:500;line-height:1.35;min-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lm-shop .lm-commercial-home .goods article .merchant{font-size:12px;font-weight:400}
+.lm-shop .lm-commercial-home .goods article strong{font-size:20px;font-weight:700}
+.lm-shop .lm-commercial-home .goods article .cta{font-size:13px;font-weight:600}
+.lm-shop .lm-commercial-home .lm-category-rail .tile img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.lm-shop .lm-commercial-home .lm-store-section .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/5);grid-template-columns:none;overflow-x:auto;scrollbar-width:none}
+.lm-shop .lm-commercial-home .lm-home-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:1439px){.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 48px)/5)}}
+@media(max-width:1023px){.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 36px)/4)}}
+@media(max-width:767px){.lm-shop .lm-commercial-home>section{margin-block:14px}.lm-shop .lm-commercial-home h2{font-size:18px}.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 8px)/2)}.lm-shop .lm-commercial-home .goods article h3{font-size:13px}.lm-shop .lm-commercial-home .goods article .merchant{font-size:11px}.lm-shop .lm-commercial-home .goods article strong{font-size:18px}.lm-shop .lm-commercial-home .goods article .cta{font-size:12px}.lm-shop .lm-commercial-home .lm-store-section .tiles{grid-auto-columns:calc((100% - 8px)/2)}.lm-shop .lm-commercial-home .lm-home-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-shop .lm-commercial-home .lm-featured-panel{margin-block:14px}}
