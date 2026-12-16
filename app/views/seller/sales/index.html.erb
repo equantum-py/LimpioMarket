@@ -1,0 +1,7 @@
+<% content_for :workspace_title, "Mis ventas" %>
+<main class="admin-content seller-simple"><div class="workspace-section-head"><div><h1>Mis ventas</h1><p class="workspace-description">Solo pedidos entregados, sin estimaciones.</p></div></div>
+  <nav class="workspace-filter-pills" aria-label="Período"><% [7, 30, 90].each do |days| %><%= link_to "#{days} días", seller_sales_path(days: days), class: "workspace-period#{' is-current' if @period == days}" %><% end %></nav>
+  <section class="workspace-kpi-grid"><article class="workspace-kpi"><small>Ventas realizadas</small><strong><%= admin_money(@sales) %></strong></article><article class="workspace-kpi"><small>Pedidos entregados</small><strong><%= @count %></strong></article></section>
+  <section class="workspace-surface"><h2>Productos más vendidos</h2><% if @best_products.empty? %><div class="workspace-empty">Todavía no hay ventas en este período.</div><% end %><% @best_products.each do |name, quantity| %><div class="workspace-data-row"><strong><%= name %></strong><span><%= quantity %> unidades</span></div><% end %></section>
+  <p class="workspace-description">Las comisiones y liquidaciones se mostrarán cuando estén definidas las condiciones comerciales.</p>
+</main>

@@ -1,0 +1,17 @@
+<% content_for :workspace_title, "Editar mi tienda" %>
+<main class="admin-content seller-simple"><div class="workspace-section-head"><div><h1>Datos de mi tienda</h1><p class="workspace-description"><%= @store.name %></p></div><%= link_to "Ver tienda", shop_path(@store), class: "workspace-button" %></div>
+<section class="workspace-surface workspace-form-surface">
+  <%= form_with model: [:seller, @store] do |f| %>
+    <% if @store.errors.any? %><p role="alert"><%= @store.errors.full_messages.to_sentence %></p><% end %>
+    <div class="seller-product-fields">
+      <% if StorageReadiness.available? %><p><%= f.label :logo, "Logo" %><%= f.file_field :logo, accept: "image/jpeg,image/png,image/webp", class: "workspace-drop-target" %></p><p><%= f.label :cover, "Banner de la tienda" %><%= f.file_field :cover, accept: "image/jpeg,image/png,image/webp", class: "workspace-drop-target" %></p><% end %>
+      <p class="seller-field-full"><%= f.label :name, "Nombre comercial" %><%= f.text_field :name, required: true %></p>
+      <p class="seller-field-full"><%= f.label :description, "Descripción" %><%= f.text_area :description, rows: 3 %></p>
+      <p><%= f.label :contact, "Teléfono o WhatsApp" %><%= f.text_field :contact, maxlength: 200 %></p>
+      <p><%= f.label :opening_hours, "Horarios" %><%= f.text_field :opening_hours, maxlength: 200 %></p>
+      <p class="seller-field-full"><%= f.label :address, "Dirección o ubicación" %><%= f.text_field :address, maxlength: 200 %></p>
+    </div>
+    <%= f.submit "Guardar cambios" %>
+  <% end %>
+</section>
+</main>

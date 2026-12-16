@@ -1,0 +1,5 @@
+<% content_for :workspace_title, "Mi tienda" %>
+<main class="admin-content seller-simple"><div class="workspace-section-head"><div><h1>Mi tienda</h1><p class="workspace-description">Datos e imágenes que ven tus compradores.</p></div></div>
+  <% if @stores.empty? %><div class="workspace-surface workspace-empty"><strong>Todavía no tenés un comercio habilitado.</strong></div><% end %>
+  <% @stores.each do |store| %><section class="workspace-surface seller-store-row"><div><h2><%= store.name %></h2><p class="workspace-description"><%= store.contact.presence || "Sin teléfono" %> · <%= store.address.presence || "Sin dirección" %></p></div><div class="workspace-actions"><%= link_to "Editar", edit_seller_store_path(store), class: "workspace-button primary" %><%= link_to "Ver tienda", shop_path(store), class: "workspace-button" %></div></section><% end %>
+</main>
