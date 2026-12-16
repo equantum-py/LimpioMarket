@@ -3,7 +3,8 @@
   <section class="lm-category-section" aria-label="Categorías demostrativas">
     <div class="row"><h2><%= title %></h2><small>Vista demostrativa</small></div>
     <div class="rail lm-category-rail">
-      <% PreviewCatalog::CATEGORIES.each_with_index do |(name, _description, photo_id), index| %>
+      <% (local_assigns[:compact_home] ? [2, 6, 3, 5, 4, 0, 8, 1, 7, 11] : (0...PreviewCatalog::CATEGORIES.size).to_a).each do |index| %>
+        <% name, _description, photo_id = PreviewCatalog::CATEGORIES.fetch(index) %>
         <%= link_to catalog_path(category: index), class: "tile" do %>
           <%= image_tag PreviewCatalog.image(photo_id, width: 240), alt: name, loading: "lazy" %>
           <span><%= name %></span>
