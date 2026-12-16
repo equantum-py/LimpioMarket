@@ -65,7 +65,8 @@ GEM
     activesupport (8.1.4.1)
       base64
       bigdecimal
-      concurrent-ruby (~> 1.0, >= 1.3.1)
+      csv (3.3.5)
+    concurrent-ruby (~> 1.0, >= 1.3.1)
       connection_pool (>= 2.2.5)
       drb
       i18n (>= 1.6, < 2)
@@ -320,6 +321,7 @@ PLATFORMS
 DEPENDENCIES
   aws-sdk-s3
   bcrypt
+  csv
   devise
   image_processing (~> 1.2)
   importmap-rails
