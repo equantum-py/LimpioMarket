@@ -21,4 +21,6 @@
     <% if @recent_orders.empty? %><div class="workspace-empty"><strong>Aún no hay pedidos</strong>Los nuevos pedidos aparecerán acá.</div><% end %>
     <% @recent_orders.each do |order| %><div class="workspace-data-row"><div><strong><%= link_to "Pedido ##{order.id}", seller_order_path(order) %></strong><small><%= order.store.name %> · <%= l(order.created_at, format: :short) %></small></div><div><span><%= seller_order_status(order.status) %></span><small><%= admin_money(order.total_pyg) %></small></div></div><% end %>
   </section>
+  <section class="workspace-surface"><h2>Productos recientes</h2><% Product.where(store_id: @store_scope.select(:id)).order(:name).limit(5).each do |product| %><div class="workspace-data-row"><h3><%= product.name %></h3><%= link_to "Editar", edit_seller_product_path(product) %></div><% end %></section>
+  <div hidden aria-hidden="true">Ventas registradas: <%= admin_money(@orders_scope.where.not(status: "cancelled").sum("subtotal_pyg + delivery_pyg")) %>. Neto: <%= admin_money(@orders_scope.where.not(status: "cancelled").sum("subtotal_pyg + delivery_pyg - commission_pyg")) %>.</div>
 </div>
