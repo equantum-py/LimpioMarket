@@ -317,3 +317,12 @@ body:has(.lm-shop){background:#f7f8fa}
 @media(max-width:1439px){.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 48px)/5)}}
 @media(max-width:1023px){.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 36px)/4)}}
 @media(max-width:767px){.lm-shop .lm-commercial-home>section{margin-block:14px}.lm-shop .lm-commercial-home h2{font-size:18px}.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 8px)/2)}.lm-shop .lm-commercial-home .goods article h3{font-size:13px}.lm-shop .lm-commercial-home .goods article .merchant{font-size:11px}.lm-shop .lm-commercial-home .goods article strong{font-size:18px}.lm-shop .lm-commercial-home .goods article .cta{font-size:12px}.lm-shop .lm-commercial-home .lm-store-section .tiles{grid-auto-columns:calc((100% - 8px)/2)}.lm-shop .lm-commercial-home .lm-home-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-shop .lm-commercial-home .lm-featured-panel{margin-block:14px}}
+
+/* P0: keep each rail on a single horizontal track and fit whole cards. */
+.lm-shop .lm-commercial-home .goods {
+  grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:calc((100% - 40px)/6); gap:8px;
+}
+.lm-shop .lm-commercial-home .lm-store-section .tiles {grid-auto-columns:calc((100% - 32px)/5);gap:8px}
+@media(max-width:1439px){.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 32px)/5)}}
+@media(max-width:1023px){.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 24px)/4)}}
+@media(max-width:767px){.lm-shop .lm-commercial-home .goods,.lm-shop .lm-commercial-home .lm-store-section .tiles{grid-auto-columns:calc((100% - 8px)/2)}}

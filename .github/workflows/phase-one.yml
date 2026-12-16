@@ -236,3 +236,31 @@ jobs:
           path: screenshots/home-*.png
           if-no-files-found: warn
           retention-days: 1
+
+      - name: P0 commercial visual evidence (production and isolated admin)
+        if: github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[commercial-validation]')
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RAILS_ENV" = test
+          test "$DATABASE_URL" = 'postgres://postgres:postgres@localhost:5432/limpiomarket_test'
+          export CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          export VISUAL_TEST_PASSWORD="$(openssl rand -hex 20)"
+          bin/rails runner 'raise "Not test" unless Rails.env.test?; MarketplaceContent.find_or_initialize_by(key: "preopening_mode").update!(title: "Modo preapertura", active: true); User.create!(email: "visual-admin@example.test", password: ENV.fetch("VISUAL_TEST_PASSWORD"), role: :super_admin)'
+          bin/rails server -b 127.0.0.1 -p 3000 > "$RUNNER_TEMP/limpiomarket-visual-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            if curl --silent --fail http://127.0.0.1:3000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node --version
+          node --experimental-websocket script/commercial_visual_check.cjs
+      - name: P0 retain commercial evidence
+        if: always() && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[commercial-validation]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: limpiomarket-commercial-validation
+          path: commercial-evidence/*.png
+          if-no-files-found: error
+          retention-days: 1

@@ -37,8 +37,15 @@ class CommercialPreviewTest < ActionDispatch::IntegrationTest
     headings = css_select("h2").map(&:text)
     ["Encontrá lo mejor de la semana", "Todo para tu día a día", "Tecnología y hogar", "Moda y belleza"].each { |title| assert_includes headings, title }
     assert_select ".lm-commercial-home .goods", 4
+    preview_headings = css_select(".lm-commercial-home h2").map(&:text)
+    preview_cards = css_select(".lm-commercial-home .goods article h3 a").map { |link| link["href"] }
+    assert_equal preview_cards.uniq, preview_cards
+    assert_select ".lm-commercial-home .goods", 4
+    assert_select ".lm-footer-grid > div", 4
     get root_path
     assert_response :success
+    assert_equal preview_headings, css_select(".lm-commercial-home h2").map(&:text)
+    assert_equal preview_cards, css_select(".lm-commercial-home .goods article h3 a").map { |link| link["href"] }
     assert_select ".goods a[href*=\'/productos/demo-\']", minimum: 1
     assert_select ".lm-home-benefits", 1
   end

@@ -37,7 +37,7 @@
   <%= render "home/category_drawer" %>
   <% if @preopening %><div class="lm-preopening-notice" role="status">Estamos preparando LimpioMarket. Explorá nuestra experiencia comercial antes del lanzamiento.</div><% end %>
   <main class="bounds">
-    <% if @title %><nav class="crumb"><a href="/">Inicio</a> / <%= link_to "Catálogo", catalog_path %> / <%= @title %></nav><% end %>
+    <% if @title && action_name != "commercial_preview" %><nav class="crumb"><a href="/">Inicio</a> / <%= link_to "Catálogo", catalog_path %> / <%= @title %></nav><% end %>
     <%= yield %>
   </main>
   <footer class="lm-commercial-footer" aria-label="Información de LimpioMarket">
@@ -79,6 +79,6 @@
     <% [[:home,"Inicio","/"],[:grid,"Categorías","/catalogo#filtros"],[:shop,"Comercios","/comercios"],[:bag,"Carrito","/carrito"]].each do |icon,label,path| %>
       <% if label == "Categorías" %><button type="button" data-category-open aria-controls="lm-category-drawer" aria-expanded="false"><%= shop_icon(icon) %><%= label %></button><% else %><a href="<%= path %>" class="<%= 'here' if request.path == path.split('#').first %>"><%= shop_icon(icon) %><%= label %></a><% end %>
     <% end %>
-    <button data-account><%= shop_icon(:user) %>Mi cuenta</button>
+    <% if user_signed_in? %><button type="button" data-account><%= shop_icon(:user) %>Mi cuenta</button><% else %><%= link_to new_user_session_path do %><%= shop_icon(:user) %>Mi cuenta<% end %><% end %>
   </nav>
 </div>
