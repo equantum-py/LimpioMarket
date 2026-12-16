@@ -1,7 +1,7 @@
 <% content_for :workspace_title, "Editar producto" %>
 <main class="admin-content seller-simple">
   <div class="workspace-section-head"><div><h1>Editar producto</h1><p class="workspace-description"><%= @product.name %></p></div><%= link_to "Productos", seller_products_path, class: "workspace-button" %></div>
-  <section class="workspace-surface workspace-form-surface"><%= render "form" %></section>
+  <section class="workspace-surface workspace-form-surface"><%= render "seller/products/form" %></section>
   <details class="workspace-surface seller-history"><summary>Más variantes (<%= @product.product_variants.count %>)</summary>
     <% @product.product_variants.order(:id).each do |variant| %><h3><%= variant.sku %></h3><%= render "seller/products/variant", variant: variant %><% end %>
     <h3>Agregar variante</h3><%= render "seller/products/variant", variant: @product.product_variants.build %>
