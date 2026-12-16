@@ -32,12 +32,11 @@ module Seller
       raise InvalidImport, "El archivo debe contener entre 1 y 500 productos." unless table.size.between?(1, MAX_ROWS)
       @rows = table.each_with_index.map { |row, index| prepare_row(row.to_h, index + 2) }
       @errors = @rows.flat_map { |row| row[:errors].map { |error| "Fila #{row[:line]}: #{error}" } }
-      if params[:confirm] != "1"
-        return render :new
+      duplicate_codes = @rows.group_by { |row| row[:sku] }.select { |code, items| code.present? && items.size > 1 }.keys
+      @errors += duplicate_codes.map { |code| "Código repetido en el archivo: #{code}" }
+      if @errors.any?
+        return render :new, status: :unprocessable_entity
       end
-      raise InvalidImport, "Corregí los errores antes de importar." if @errors.any?
-      digest = Digest::SHA256.hexdigest(content)
-      raise InvalidImport, "Volvé a revisar el archivo antes de confirmar." unless ActiveSupport::SecurityUtils.secure_compare(digest, params[:digest].to_s)
       @created = 0
       @updated = 0
       Product.transaction do
