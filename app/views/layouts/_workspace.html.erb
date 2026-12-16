@@ -12,7 +12,7 @@
         <%= admin_nav_link("Inicio", seller_root_path, :home, active: controller_path == "seller/dashboard") %>
         <%= admin_nav_link("Pedidos", seller_orders_path, :order, active: controller_path == "seller/orders") %>
         <%= admin_nav_link("Productos", seller_products_path, :box, active: controller_path.start_with?("seller/products", "seller/variants", "seller/inventory", "seller/imports")) %>
-        <div class="seller-inventory-subnav"><%= link_to "Stock e inventario", seller_inventory_index_path %></div>
+        <div class="seller-inventory-subnav"><%= link_to "Inventario", seller_inventory_index_path %></div>
         <%= admin_nav_link("Mi tienda", seller_stores_path, :store, active: controller_path == "seller/stores") %>
         <%= admin_nav_link("Mis ventas", seller_sales_path, :chart, active: controller_path == "seller/sales") %>
         <%= admin_nav_link("Ayuda", seller_help_path, :settings, active: controller_path == "seller/help") %>

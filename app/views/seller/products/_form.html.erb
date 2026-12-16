@@ -1,7 +1,7 @@
 <%= form_with model: [:seller, @product] do |f| %>
   <% if @product.errors.any? %><p role="alert"><%= @product.errors.full_messages.to_sentence %></p><% end %>
   <%= hidden_field_tag :store_id, @product.store_id %>
-  <% variant = @product.product_variants.order(:id).first %>
+  <% variant = @product.product_variants.to_a.find(&:persisted?) || @product.product_variants.first %>
   <div class="seller-product-fields">
     <% if StorageReadiness.available? %><p class="seller-field-full"><%= f.label :images, "Fotos (hasta 8)" %><%= f.file_field :images, multiple: true, accept: "image/jpeg,image/png,image/webp", class: "workspace-drop-target" %><span data-media-preview class="workspace-media-upload-preview"></span></p><% end %>
     <p class="seller-field-full"><%= f.label :name, "Nombre del producto" %><%= f.text_field :name, required: true, placeholder: "Ej.: Remera blanca" %></p>
