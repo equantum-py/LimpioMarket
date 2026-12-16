@@ -1,1 +1,18 @@
-<%= form_with model: [:seller, @product] do |f| %><% if @product.errors.any? %><p role="alert"><%= @product.errors.full_messages.to_sentence %></p><% end %><%= hidden_field_tag :store_id, @product.store_id %><p><%= f.label :name, "Nombre" %><%= f.text_field :name, required: true %></p><p><%= f.label :description, "Descripción" %><%= f.text_area :description %></p><p><%= f.label :category_id, "Categoría" %><%= f.collection_select :category_id, Category.order(:name), :id, :name %></p><p><%= f.check_box :active %><%= f.label :active, "Publicado" %></p><% if StorageReadiness.available? %><p><%= f.label :images, "Agregar fotos (hasta 8 en total)" %><%= f.file_field :images, multiple: true, accept: "image/jpeg,image/png,image/webp" %></p><% end %><%= f.submit "Guardar" %><% end %>
+<%= form_with model: [:seller, @product] do |f| %>
+  <% if @product.errors.any? %><p role="alert"><%= @product.errors.full_messages.to_sentence %></p><% end %>
+  <%= hidden_field_tag :store_id, @product.store_id %>
+  <% variant = @product.product_variants.order(:id).first %>
+  <div class="seller-product-fields">
+    <% if StorageReadiness.available? %><p class="seller-field-full"><%= f.label :images, "Fotos (hasta 8)" %><%= f.file_field :images, multiple: true, accept: "image/jpeg,image/png,image/webp", class: "workspace-drop-target" %><span data-media-preview class="workspace-media-upload-preview"></span></p><% end %>
+    <p class="seller-field-full"><%= f.label :name, "Nombre del producto" %><%= f.text_field :name, required: true, placeholder: "Ej.: Remera blanca" %></p>
+    <p><%= f.label :category_id, "Categoría" %><%= f.collection_select :category_id, Category.visible.order(:name), :id, :name %></p>
+    <p><%= label_tag "simple_variant_price_pyg", "Precio (Gs.)" %><%= number_field_tag "simple_variant[price_pyg]", variant&.price_pyg, min: 0, step: 1, required: true, id: "simple_variant_price_pyg" %></p>
+    <p><%= label_tag "simple_variant_stock", "Stock disponible" %><%= number_field_tag "simple_variant[stock]", variant&.stock || 0, min: 0, step: 1, required: true, id: "simple_variant_stock" %></p>
+    <p class="seller-field-full"><%= f.label :description, "Descripción" %><%= f.text_area :description, rows: 3, placeholder: "Información útil para el comprador" %></p>
+    <details><summary>Opciones adicionales</summary><p><%= label_tag "simple_variant_sku", "Código del producto (opcional)" %><%= text_field_tag "simple_variant[sku]", variant&.sku, id: "simple_variant_sku" %></p><p>Para más variantes, guardá el producto y entrá a Editar.</p></details>
+  </div>
+  <div class="seller-product-actions">
+    <%= f.button "Guardar borrador", name: "product[active]", value: "0" %>
+    <%= f.button "Publicar producto", name: "product[active]", value: "1" %>
+  </div>
+<% end %>

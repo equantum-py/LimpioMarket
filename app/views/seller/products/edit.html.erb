@@ -1,14 +1,10 @@
-<% content_for :workspace_title, "Editar producto" %><main class="admin-content">
-<div class="workspace-section-head"><div><h1>Editar producto</h1><p class="workspace-description"><%= @product.name %></p></div><%= link_to "Volver a productos", seller_products_path, class: "workspace-button" %></div>
-<div class="workspace-panels">
-<section class="workspace-surface"><h2>Información del producto</h2><%= render "seller/products/form" %></section>
-<section class="workspace-surface"><h2>Acciones del producto</h2><p class="workspace-description">Podés ocultar productos sin perder su historial comercial.</p><%= button_to "Eliminar producto", seller_product_path(@product), method: :delete, form: { data: { turbo_confirm: "¿Eliminar este producto? Esta acción no se puede deshacer." } } %></section></div>
-<div class="workspace-section-head"><h2>Variantes y precios</h2></div>
-<div class="admin-grid">
-  <% @product.product_variants.order(:id).each do |variant| %>
-    <section class="workspace-surface"><h3><%= variant.sku %></h3><%= render "seller/products/variant", variant: variant %>
-      <%= button_to "Eliminar variante", seller_product_variant_path(@product, variant), method: :delete, form: { data: { turbo_confirm: "¿Eliminar esta variante?" } } %></section>
-  <% end %>
-  <section class="workspace-surface"><h3>Agregar variante</h3><%= render "seller/products/variant", variant: @product.product_variants.build %></section>
-</div>
+<% content_for :workspace_title, "Editar producto" %>
+<main class="admin-content seller-simple">
+  <div class="workspace-section-head"><div><h1>Editar producto</h1><p class="workspace-description"><%= @product.name %></p></div><%= link_to "Productos", seller_products_path, class: "workspace-button" %></div>
+  <section class="workspace-surface workspace-form-surface"><%= render "form" %></section>
+  <details class="workspace-surface seller-history"><summary>Más variantes (<%= @product.product_variants.count %>)</summary>
+    <% @product.product_variants.order(:id).each do |variant| %><h3><%= variant.sku %></h3><%= render "seller/products/variant", variant: variant %><% end %>
+    <h3>Agregar variante</h3><%= render "seller/products/variant", variant: @product.product_variants.build %>
+  </details>
+  <details class="workspace-surface seller-history"><summary>Eliminar producto</summary><p>Podés guardar un borrador para ocultar el producto sin eliminarlo.</p><%= button_to "Eliminar producto", seller_product_path(@product), method: :delete, form: {data: {turbo_confirm: "¿Eliminar? No se puede deshacer."}} %></details>
 </main>

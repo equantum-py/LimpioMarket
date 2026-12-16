@@ -1,12 +1,30 @@
 <% content_for :workspace_title, "Productos" %>
-<main class="admin-content">
-  <div class="workspace-section-head"><div><h1>Productos</h1><p class="workspace-description">Catálogo, precios y disponibilidad por comercio.</p></div>
-    <div class="workspace-actions"><% @stores.each do |store| %><%= link_to "+ Nuevo · #{store.name}", new_seller_product_path(store_id: store.id), class: "workspace-button primary" %><% end %></div>
+<main class="admin-content seller-simple">
+  <div class="workspace-section-head"><div><h1>Productos</h1><p class="workspace-description">Cargá productos y actualizá precios o existencias.</p></div>
+    <div class="workspace-actions">
+      <%= link_to "Agregar producto", @stores.one? ? new_seller_product_path(store_id: @stores.first.id) : (@stores.first ? new_seller_product_path(store_id: @stores.first.id) : seller_root_path), class: "workspace-button primary" %>
+      <%= link_to "Importar productos", new_seller_import_path, class: "workspace-button" %>
+    </div>
   </div>
-  <div class="workspace-surface" style="padding:0">
-    <% if @products.empty? %><div class="workspace-empty"><strong>No hay productos registrados</strong>Agregá el primero desde el botón superior.</div><% else %>
-    <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Producto</th><th>Comercio</th><th>Estado</th><th>Variantes</th><th>Stock</th><th></th></tr></thead><tbody>
-    <% @products.each do |product| %><tr><td><strong><%= product.name %></strong></td><td><%= product.store.name %></td><td><%= admin_status(product.active? ? "active" : "inactive") %></td><td><%= product.product_variants.size %></td><td><%= product.product_variants.sum(&:stock) %></td><td><%= link_to "Editar", edit_seller_product_path(product) %></td></tr><% end %>
-    </tbody></table></div><% end %>
-  </div>
-<%= render "layouts/pagination", page: @page, total: @total_products, path: seller_products_path %></main>
+  <% if @stores.many? %><%= form_with url: seller_products_path, method: :get, class: "workspace-store-filter" do |f| %><%= f.label :store_id, "Comercio" %><%= f.collection_select :store_id, @stores, :id, :name, include_blank: "Todos" %><%= f.submit "Filtrar" %><% end %><% end %>
+  <%= form_with url: seller_products_path, method: :get, class: "workspace-filters" do |f| %><p><%= f.label :q, "Buscar producto" %><%= f.search_field :q, value: params[:q], placeholder: "Nombre del producto" %></p><%= f.submit "Buscar" %><%= link_to "Stock e inventario", seller_inventory_index_path, class: "workspace-button" %><% end %>
+  <section class="workspace-surface" style="padding:0">
+    <% if @products.empty? %><div class="workspace-empty"><strong>No hay productos</strong>Usá Agregar producto o Importar productos.</div><% else %>
+      <div class="workspace-table-shell" style="border:0"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+      <% @products.each do |product| %><% variant = product.product_variants.min_by(&:id) %><tr>
+        <td><div class="seller-product-list-name"><% if StorageReadiness.available? && product.images.attached? %><%= image_tag product.images.first, class: "seller-product-photo", alt: "" %><% end %><div><strong><%= product.name %></strong><small><%= product.store.name %></small></div></div></td>
+        <td><%= variant ? admin_money(variant.price_pyg) : "Sin precio" %></td><td><%= variant ? product.product_variants.sum(&:stock) : "Sin stock" %></td>
+        <td><%= product.active? ? "Publicado" : "Borrador" %></td>
+        <td><%= link_to "Editar", edit_seller_product_path(product) %>
+          <% if variant %><details class="seller-inline-edit"><summary>Precio / stock</summary>
+          <%= form_with url: quick_update_seller_product_path(product), method: :patch do |f| %>
+            <p><%= f.label :price_pyg, "Precio (Gs.)" %><%= f.number_field :price_pyg, value: variant.price_pyg, min: 0, required: true %></p>
+            <p><%= f.label :stock, "Stock" %><%= f.number_field :stock, value: variant.stock, min: 0, required: true %></p>
+            <%= f.submit "Guardar" %>
+          <% end %><small><%= "Edita la primera variante." if product.product_variants.size > 1 %></small></details><% end %>
+        </td>
+      </tr><% end %></tbody></table></div>
+    <% end %>
+  </section>
+  <%= render "layouts/pagination", page: @page, total: @total_products, path: seller_products_path %>
+</main>

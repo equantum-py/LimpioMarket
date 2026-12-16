@@ -42,12 +42,19 @@ Rails.application.routes.draw do
   namespace :seller do
     root to: "dashboard#index"
     resources :products, except: [:show] do
+      member { patch :quick_update }
       resources :variants, only: [:create, :update, :destroy]
     end
     resources :inventory, only: [:index, :update]
     resources :orders, only: [:index, :show, :update]
+    resources :imports, only: [:new, :create] do
+      collection { get :template }
+    end
+    resources :stores, only: [:index, :edit, :update]
+    get "ventas", to: "sales#index", as: :sales
+    get "ayuda", to: "help#index", as: :help
   end
   get "paginas/:slug", to: "pages#show", as: :public_page
-  get "sitemap.xml", to: "pages#sitemap", defaults: { format: :xml }
+  get "sitemap.xml", to: "pages#sitemap", defaults: {format: :xml}
   resources :checkouts, only: [:create]
 end
