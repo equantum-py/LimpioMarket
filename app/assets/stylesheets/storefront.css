@@ -326,3 +326,9 @@ body:has(.lm-shop){background:#f7f8fa}
 @media(max-width:1439px){.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 32px)/5)}}
 @media(max-width:1023px){.lm-shop .lm-commercial-home .goods{grid-auto-columns:calc((100% - 24px)/4)}}
 @media(max-width:767px){.lm-shop .lm-commercial-home .goods,.lm-shop .lm-commercial-home .lm-store-section .tiles{grid-auto-columns:calc((100% - 8px)/2)}}
+
+/* P0 visual evidence: white cards in the green panel need their own text color. */
+.lm-shop .lm-commercial-home .lm-featured-panel .goods article {color:#202420}
+.lm-shop .lm-commercial-home .lm-featured-panel .goods article h3 a {color:#202420}
+.lm-shop .lm-commercial-home .lm-featured-panel .goods article h3 a:hover {color:#b91820}
+.lm-shop .lm-commercial-home .invite .cta {color:#fff}
