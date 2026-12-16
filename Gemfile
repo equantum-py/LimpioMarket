@@ -1,5 +1,6 @@
 source "https://rubygems.org"
 gem "rails", "~> 8.1.0"
+gem "csv"
 gem "pg", "~> 1.5"
 gem "puma"
 gem "propshaft"
