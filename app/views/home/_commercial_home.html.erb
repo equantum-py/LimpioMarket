@@ -49,6 +49,7 @@ end %>
 <%= render "secondary_banner_composition", title: nil, banners: @banners.where(placement: "home_secondary").limit(2), topics: [3, 2] %>
 <%= render "grid", items: select_items.call([0, 1, 3, 7], %w[tecnolog electro hogar muebles ferreter]), title: "Tecnología y hogar" %>
 <%= render "grid", items: select_items.call([4, 5], %w[moda belleza calzado cuidado]), title: "Moda y belleza" %>
+<%= render partial: "dynamic_section", collection: @sections.select { |section| %w[benefits text_image].include?(section.kind) }, as: :section %>
 <section class="invite row" id="vender">
   <%= shop_icon(:shop) %><div><h2>¿Tenés un comercio en Limpio?</h2><p>Sumá tu negocio a LimpioMarket y llegá a más clientes de nuestra ciudad.</p></div>
   <%= link_to "Quiero vender", user_signed_in? ? (current_user.seller? ? seller_root_path : current_user.super_admin? ? admin_root_path : edit_user_registration_path) : new_user_session_path, class: "cta" unless current_user&.customer? %>
