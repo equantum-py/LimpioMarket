@@ -1,4 +1,5 @@
 require "csv"
+require "digest"
 
 module Seller
   class ImportsController < ApplicationController
@@ -32,12 +33,18 @@ module Seller
       raise InvalidImport, "La plantilla no tiene las columnas necesarias." unless (required - table.headers.map { |h| h.to_s.strip.downcase }).empty?
       raise InvalidImport, "El archivo debe contener entre 1 y 500 productos." unless table.size.between?(1, MAX_ROWS)
       @rows = table.each_with_index.map { |row, index| prepare_row(row.to_h, index + 2) }
+      @digest = Digest::SHA256.hexdigest(content)
       @errors = @rows.flat_map { |row| row[:errors].map { |error| "Fila #{row[:line]}: #{error}" } }
       duplicate_codes = @rows.group_by { |row| row[:sku] }.select { |code, items| code.present? && items.size > 1 }.keys
       @errors += duplicate_codes.map { |code| "Código repetido en el archivo: #{code}" }
+      if params[:confirm] != "1"
+        return render :new, status: (@errors.any? ? :unprocessable_entity : :ok)
+      end
       if @errors.any?
         return render :new, status: :unprocessable_entity
       end
+      digest = Digest::SHA256.hexdigest(content)
+      raise InvalidImport, "Revisá nuevamente el archivo antes de importar." unless ActiveSupport::SecurityUtils.secure_compare(digest, params[:digest].to_s)
       @created = 0
       @updated = 0
       Product.transaction do
