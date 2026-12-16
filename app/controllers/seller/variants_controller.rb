@@ -38,6 +38,7 @@ module Seller
         redirect_to edit_seller_product_path(@product), status: :see_other
       else
         flash.now[:alert] = variant.errors.full_messages.to_sentence
+        @product.errors.add(:base, variant.errors.full_messages.to_sentence)
         render "seller/products/edit", status: :unprocessable_entity
       end
     end
