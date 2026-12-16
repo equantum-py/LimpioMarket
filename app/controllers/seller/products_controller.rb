@@ -25,7 +25,7 @@ module Seller
     end
 
     def create
-      @product = stores.find(params.require(:store_id)).products.new(product_params)
+      @product = stores.find(params.require(:store_id)).products.new
       authorize @product
       if save_product_with_variant
         redirect_to seller_products_path, notice: "Producto guardado.", status: :see_other
@@ -47,15 +47,15 @@ module Seller
       authorize @product, :update?
       variant = @product.product_variants.order(:id).first
       raise ActiveRecord::RecordNotFound unless variant
-      if params[:price_pyg].present?
-        price = Integer(params[:price_pyg], exception: false)
-        return redirect_to seller_products_path, alert: "Precio inválido.", status: :see_other unless price && price >= 0
-        variant.update!(price_pyg: price)
+      price = Integer(params[:price_pyg], exception: false)
+      target = Integer(params[:stock], exception: false)
+      unless price && price >= 0 && target && target >= 0
+        return redirect_to seller_products_path, alert: "Ingresá precio y stock válidos.", status: :see_other
       end
-      if params[:stock].present?
-        target = Integer(params[:stock], exception: false)
-        return redirect_to seller_products_path, alert: "Stock inválido.", status: :see_other unless target && target >= 0
-        delta = target - variant.reload.stock
+      ProductVariant.transaction do
+        variant.lock!
+        variant.update!(price_pyg: price)
+        delta = target - variant.stock
         InventoryAdjuster.call(variant: variant, user: current_user, delta: delta, reason: "correction", note: "Cambio desde productos") unless delta.zero?
       end
       redirect_to seller_products_path, notice: "Producto actualizado.", status: :see_other
@@ -119,6 +119,7 @@ module Seller
           end
           variant = @product.product_variants.order(:id).first
           if variant
+            variant.lock!
             if !variant.update(price_pyg: price)
               @product.errors.add(:base, variant.errors.full_messages.to_sentence)
               raise ActiveRecord::Rollback
