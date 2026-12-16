@@ -1,7 +1,7 @@
 <% if items.to_a.any? %>
 <section>
-  <% if title.present? %><div class="row"><h2><%= title %></h2><%= link_to "Ver catálogo →", catalog_path %></div><% end %>
-  <p><%= local_assigns[:subtitle] %></p>
+  <% if title.present? %><div class="row"><h2><%= title %></h2><%= link_to "Ver todos", catalog_path %></div><% end %>
+  <% if local_assigns[:subtitle].present? %><p><%= local_assigns[:subtitle] %></p><% end %>
   <div class="goods">
     <% items.each do |p| %>
       <% if p.is_a?(Hash) %>
